@@ -114,6 +114,45 @@ def submit_shipment_reqbody(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# PUT Method
+@app.put("/shipment")
+def shipment_update(id: int, content: str, weight: float, status: str) -> dict[str, Any]:
+    shipments[id] = {
+        "weight": weight,
+        "content": content,
+        "status": status
+    }
+
+    return shipments[id]
+
+
+# PATCH Method
+@app.patch("/shipment")
+def shipment_patch(id: int, content: str | None = None, weight: float | None = None, status: str | None = None) -> dict[str, Any]:
+    shipment = shipments[id]
+
+    if content:
+        shipment["content"] = content
+    if weight:
+        shipment["weight"] = weight
+    if status:
+        shipment["status"] = status
+
+    # could have used reqbody + .update method on the dictionary instead for better code.
+    
+    shipments[id] = shipment
+
+    return shipment
+
+
+# DELETE Method
+@app.delete("/shipment")
+def delete_shipment(id: int) -> dict[str, Any]:
+    shipments.pop(id)
+
+    return {
+        "detail": f"Deleted shipment with id: {id}"
+    }
 
 @app.get('/scalar_docs', include_in_schema = False)
 def get_scalar_docs():
