@@ -1,13 +1,12 @@
 import sqlite3
 from typing import Any
-
+from contextlib import contextmanager
 from schemas import ShipmentCreate, ShipmentRead, ShipmentUpdate
 
 class Database:
-    def __init__(self):
+    def connect_to_db(self):
         self.connection = sqlite3.connect("sqlite.db", check_same_thread = False)
         self.cursor = self.connection.cursor()
-        self.create_table()
 
 
     def create_table(self):
@@ -89,3 +88,25 @@ class Database:
 
     def close(self):
         self.connection.close()
+
+    # def __enter__(self):
+    #     self.connect_to_db()
+    #     self.create_table()
+    #     return self
+
+    # def __exit__(self, exc_type, exc, tb):
+    #     self.close()
+
+@contextmanager
+def managed_db():
+    db = Database()
+    db.connect_to_db()
+    db.create_table()
+
+    yield db
+
+    db.close()
+
+with managed_db() as db:
+    print(db.get(12701))
+    print(db.get(12702))
