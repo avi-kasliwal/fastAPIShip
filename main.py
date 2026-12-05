@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException, status
 from typing import Any
+from schemas import ShipmentRead, ShipmentCreate, ShipmentUpdate, ShipmentStatus
 from scalar_fastapi import get_scalar_api_reference
 
 app = FastAPI()
@@ -13,12 +14,12 @@ shipments = {
     12702: {
         "weight": 1.2,
         "content": "wooden table",
-        "status": "in transit"
+        "status": "in_transit"
     },
     12703: {
         "weight": 2.5,
         "content": "ceramic tiles",
-        "status": "packed"
+        "status": "out_for_delivery"
     },
     12704: {
         "weight": 0.8,
@@ -28,30 +29,26 @@ shipments = {
     12705: {
         "weight": 3.1,
         "content": "office chair",
-        "status": "in transit"
+        "status": "in_transit"
     },
     12706: {
         "weight": 1.7,
         "content": "computer parts",
-        "status": "packed"
+        "status": "delivered"
     },
     12707: {
-        "weight": 0.4,
+        "weight": 0.5,
         "content": "documents",
-        "status": "dispatched"
+        "status": "in_transit"
     }
 }
 
-@app.get("/shipment/latest")
-def get_latest_shipment() -> dict[str, Any]:
-    id = max(shipments.keys())
-    return shipments[id]
 
 # Query Parameters
-@app.get("/shipment")
-def get_shipment(id: int | None = None) -> dict[str, Any]:
+@app.get("/shipment", response_model = ShipmentRead)
+def get_shipment(id: int | None = None):
 
-    if not id:
+    if id is None:
         id = max(shipments.keys())
         return shipments[id]
 
@@ -63,47 +60,14 @@ def get_shipment(id: int | None = None) -> dict[str, Any]:
 
     return shipments[id]
 
-# POST Method
-# @app.post("/shipment")
-# def submit_shipment(content: str, weight: float) -> dict[str, str]:
-
-#     if weight > 25:
-#         raise HTTPException (
-#             status_code = status.HTTP_406_NOT_ACCEPTABLE,
-#             detail = "Max weight allowed is 25.0 Kilos"
-#         )
-
-#     new_id = max(shipments.keys()) + 1
-#     shipment = {
-#         "weight": weight,
-#         "content": content,
-#         "status": "placed"
-#     }
-
-#     shipments[new_id] = shipment
-
-#     return {
-#         "msg": f"added shipment, id: {new_id}"
-#     }
-
 
 # Request Body
 @app.post("/shipment")
-def submit_shipment_reqbody(data: dict[str, Any]) -> dict[str, Any]:
-
-    content = data["content"]
-    weight = data["weight"]
-
-    if weight > 25:
-        raise HTTPException (
-            status_code = status.HTTP_406_NOT_ACCEPTABLE,
-            detail = "Max weight allowed is 25.0 Kilos"
-        )
+def submit_shipment(data: ShipmentCreate) -> dict[str, Any]:
 
     new_id = max(shipments.keys()) + 1
     shipment = {
-        "weight": weight,
-        "content": content,
+        **data.model_dump(),
         "status": "placed"
     }
 
@@ -112,47 +76,37 @@ def submit_shipment_reqbody(data: dict[str, Any]) -> dict[str, Any]:
     return {
         "msg": f"added shipment, id: {new_id}"
     }
-
-
-# PUT Method
-@app.put("/shipment")
-def shipment_update(id: int, content: str, weight: float, status: str) -> dict[str, Any]:
-    shipments[id] = {
-        "weight": weight,
-        "content": content,
-        "status": status
-    }
-
-    return shipments[id]
-
+## Set response_model = None for skipping validations
 
 # PATCH Method
-@app.patch("/shipment")
-def shipment_patch(id: int, content: str | None = None, weight: float | None = None, status: str | None = None) -> dict[str, Any]:
-    shipment = shipments[id]
+@app.patch("/shipment", response_model = ShipmentRead)
+def patch_shipment(id: int, body: ShipmentUpdate):
+    if id not in shipments:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Given ID does not exist!"
+        )
 
-    if content:
-        shipment["content"] = content
-    if weight:
-        shipment["weight"] = weight
-    if status:
-        shipment["status"] = status
-
-    # could have used reqbody + .update method on the dictionary instead for better code.
-    
-    shipments[id] = shipment
-
-    return shipment
+    updates = body.model_dump(exclude_unset=True, exclude_none=True)
+    shipments[id].update(updates)
+    return shipments[id]
 
 
 # DELETE Method
 @app.delete("/shipment")
 def delete_shipment(id: int) -> dict[str, Any]:
+    if id not in shipments:
+        raise HTTPException(
+            status_code = status.HTTP_404_NOT_FOUND,
+            detail = "Given ID does not exist!"
+        )
+
     shipments.pop(id)
 
     return {
         "detail": f"Deleted shipment with id: {id}"
     }
+
 
 @app.get('/scalar_docs', include_in_schema = False)
 def get_scalar_docs():
