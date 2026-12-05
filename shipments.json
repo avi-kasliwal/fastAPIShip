@@ -1,0 +1,51 @@
+[
+    {
+        "id": 12701,
+        "weight": 0.6,
+        "content": "glassware",
+        "status": "placed"
+    },
+    {
+        "id": 12702,
+        "weight": 1.2,
+        "content": "wooden table",
+        "status": "in_transit"
+    },
+    {
+        "id": 12703,
+        "weight": 2.5,
+        "content": "ceramic tiles",
+        "status": "out_for_delivery"
+    },
+    {
+        "id": 12704,
+        "weight": 0.8,
+        "content": "textbooks",
+        "status": "placed"
+    },
+    {
+        "id": 12705,
+        "weight": 3.1,
+        "content": "office chair",
+        "status": "in_transit"
+    },
+    {
+        "id": 12706,
+        "weight": 1.7,
+        "content": "computer parts",
+        "status": "delivered"
+    },
+    {
+        "id": 12707,
+        "weight": 0.5,
+        "content": "documents",
+        "status": "in_transit"
+    },
+    {
+        "content": "updated persistent test",
+        "weight": 1.1,
+        "destination": 90210,
+        "id": 12708,
+        "status": "out_for_delivery"
+    }
+]

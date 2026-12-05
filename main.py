@@ -1,47 +1,11 @@
 from fastapi import FastAPI, HTTPException, status
 from typing import Any
-from schemas import ShipmentRead, ShipmentCreate, ShipmentUpdate, ShipmentStatus
+from schemas import ShipmentRead, ShipmentCreate, ShipmentUpdate
 from scalar_fastapi import get_scalar_api_reference
+from database import save, shipments
 
 app = FastAPI()
 
-shipments = {
-    12701: {
-        "weight": 0.6,
-        "content": "glassware",
-        "status": "placed"
-    },
-    12702: {
-        "weight": 1.2,
-        "content": "wooden table",
-        "status": "in_transit"
-    },
-    12703: {
-        "weight": 2.5,
-        "content": "ceramic tiles",
-        "status": "out_for_delivery"
-    },
-    12704: {
-        "weight": 0.8,
-        "content": "textbooks",
-        "status": "placed"
-    },
-    12705: {
-        "weight": 3.1,
-        "content": "office chair",
-        "status": "in_transit"
-    },
-    12706: {
-        "weight": 1.7,
-        "content": "computer parts",
-        "status": "delivered"
-    },
-    12707: {
-        "weight": 0.5,
-        "content": "documents",
-        "status": "in_transit"
-    }
-}
 
 
 # Query Parameters
@@ -68,10 +32,12 @@ def submit_shipment(data: ShipmentCreate) -> dict[str, Any]:
     new_id = max(shipments.keys()) + 1
     shipment = {
         **data.model_dump(),
+        "id": new_id,
         "status": "placed"
     }
 
     shipments[new_id] = shipment
+    save()
 
     return {
         "msg": f"added shipment, id: {new_id}"
@@ -80,7 +46,7 @@ def submit_shipment(data: ShipmentCreate) -> dict[str, Any]:
 
 # PATCH Method
 @app.patch("/shipment", response_model = ShipmentRead)
-def patch_shipment(id: int, body: ShipmentUpdate):
+def update_shipment(id: int, body: ShipmentUpdate):
     if id not in shipments:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -89,6 +55,7 @@ def patch_shipment(id: int, body: ShipmentUpdate):
 
     updates = body.model_dump(exclude_unset=True, exclude_none=True)
     shipments[id].update(updates)
+    save()
     return shipments[id]
 
 
@@ -102,6 +69,7 @@ def delete_shipment(id: int) -> dict[str, Any]:
         )
 
     shipments.pop(id)
+    save()
 
     return {
         "detail": f"Deleted shipment with id: {id}"
