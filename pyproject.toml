@@ -7,4 +7,5 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi[standard]>=0.165.1",
     "scalar-fastapi>=1.13.1",
+    "sqlmodel>=0.0.50",
 ]
