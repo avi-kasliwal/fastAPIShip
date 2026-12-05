@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, status
 from typing import Any
 from scalar_fastapi import get_scalar_api_reference
 
@@ -42,28 +42,78 @@ shipments = {
     }
 }
 
-@app.get("/shipment")
-def get_shipment():
-    return {
-        "content": "wooden table",
-        "status": "in transit"
-    }
-
 @app.get("/shipment/latest")
 def get_latest_shipment() -> dict[str, Any]:
     id = max(shipments.keys())
     return shipments[id]
 
-# Path Parameters
-@app.get("/shipment/{id}")
-def get_shipment(id: int) -> dict[str, Any]:
+# Query Parameters
+@app.get("/shipment")
+def get_shipment(id: int | None = None) -> dict[str, Any]:
+
+    if not id:
+        id = max(shipments.keys())
+        return shipments[id]
 
     if id not in shipments:
-        return {
-            "Error": "Given ID does not exist!"
-        }
+        raise HTTPException (
+            status_code = status.HTTP_404_NOT_FOUND,
+            detail = "Given ID does not exist!"
+        )
 
     return shipments[id]
+
+# POST Method
+# @app.post("/shipment")
+# def submit_shipment(content: str, weight: float) -> dict[str, str]:
+
+#     if weight > 25:
+#         raise HTTPException (
+#             status_code = status.HTTP_406_NOT_ACCEPTABLE,
+#             detail = "Max weight allowed is 25.0 Kilos"
+#         )
+
+#     new_id = max(shipments.keys()) + 1
+#     shipment = {
+#         "weight": weight,
+#         "content": content,
+#         "status": "placed"
+#     }
+
+#     shipments[new_id] = shipment
+
+#     return {
+#         "msg": f"added shipment, id: {new_id}"
+#     }
+
+
+# Request Body
+@app.post("/shipment")
+def submit_shipment_reqbody(data: dict[str, Any]) -> dict[str, Any]:
+
+    content = data["content"]
+    weight = data["weight"]
+
+    if weight > 25:
+        raise HTTPException (
+            status_code = status.HTTP_406_NOT_ACCEPTABLE,
+            detail = "Max weight allowed is 25.0 Kilos"
+        )
+
+    new_id = max(shipments.keys()) + 1
+    shipment = {
+        "weight": weight,
+        "content": content,
+        "status": "placed"
+    }
+
+    shipments[new_id] = shipment
+
+    return {
+        "msg": f"added shipment, id: {new_id}"
+    }
+
+
 
 @app.get('/scalar_docs', include_in_schema = False)
 def get_scalar_docs():
