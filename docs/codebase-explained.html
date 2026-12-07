@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fastAPIShip Code Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, friendly Hinglish, a patient senior explaining at a whiteboard
+   IDEA a courier route map: one HTTP request is a parcel moving through sorting stations (files)
+   PICTURE the route of POST /shipment/ through 7 stations, with a parcel you step forward
+   COLOUR white ground, near-black ink, courier blue fields, parcel orange for "you are here"
+   TYPE Archivo 800 headings + Atkinson Hyperlegible body + JetBrains Mono code
+   LAYOUT blue band with title + route map full width; sections below each pair a diagram with its text; phone stacks, wide diagrams scroll */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1120);--ink:light-dark(#15171d,#e7e9f1);--mut:light-dark(#5b6170,#9aa1b5);
+--panel:light-dark(#f1f4fb,#161c30);--line:light-dark(#cfd6e6,#2d3654);
+--blue:light-dark(#1d4ed8,#7ea3ff);--band:light-dark(#1d4ed8,#132a73);
+--orange:light-dark(#e2580f,#ff8a4c);--otint:light-dark(#fff1e8,#3a2214);--btint:light-dark(#e6edff,#1a2550);
+--code:light-dark(#f6f7fa,#11162a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.4vw,38px);font-weight:800}
+h3{font-size:21px;font-weight:600;margin-top:1.4em}
+p{margin:0 0 1em;max-width:70ch}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--band);color:#fff}
+.hero p{color:#e3e9ff;font-size:18px}
+.hero a{color:#fff}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;background:var(--bg)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.nav a{text-decoration:none;color:var(--ink);white-space:nowrap}
+.nav a:hover{color:var(--blue)}
+section{border-bottom:1px solid var(--line)}
+.two{display:grid;gap:28px 40px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:18px 0 26px}
+figcaption{font-size:15px;color:var(--mut);margin-top:8px;max-width:75ch}
+.dia{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px}
+.dia svg{display:block;width:100%;height:auto}
+.w7 svg{min-width:700px}.w6 svg{min-width:600px}.w5 svg{min-width:520px}
+.hero .dia{background:transparent;border-color:rgba(255,255,255,.25)}
+svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--ink);font-size:14px}
+svg .b{font-weight:700}
+svg .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+svg .s{font-size:12.5px}
+svg .mu{fill:var(--mut)}
+svg .or{fill:var(--orange)}
+svg .bl{fill:var(--blue)}
+svg .wt{fill:#fff}
+svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+svg .bx{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+svg .bxo{fill:var(--otint);stroke:var(--orange);stroke-width:2}
+svg .bxb{fill:var(--btint);stroke:var(--blue);stroke-width:1.5}
+svg .ln{stroke:var(--ink);stroke-width:1.6;fill:none}
+svg .lnb{stroke:var(--blue);stroke-width:2;fill:none}
+svg .lno{stroke:var(--orange);stroke-width:2;fill:none}
+svg .dash{stroke-dasharray:5 5}
+svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 6}
+svg .ah{fill:var(--ink)}
+svg .ahb{fill:var(--blue)}
+svg .aho{fill:var(--orange)}
+/* hero route */
+.route text{fill:#15171d}
+.route .lab{fill:#fff;font-size:13px}
+.route .st rect{fill:#fff;stroke:#fff;stroke-width:2;transition:stroke .3s,fill .3s}
+.route .st.on rect{stroke:var(--orange);stroke-width:4;fill:#fff4ec}
+.route .rl{stroke:#fff;stroke-width:2.5;fill:none}
+.route .tok{transition:transform .5s cubic-bezier(.5,0,.2,1)}
+@media(prefers-reduced-motion:reduce){.route .tok{transition:none}}
+.step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center;margin-top:16px;background:rgba(255,255,255,.1);border-radius:12px;padding:16px 18px}
+.step h3{margin:0 0 4px;color:#fff;font-size:20px}
+.step p{margin:0;color:#e9eeff;font-size:16.5px}
+.step .ctr{display:flex;gap:8px;align-items:center}
+@media(max-width:600px){.step{grid-template-columns:minmax(0,1fr)}}
+button{font:600 16px "Atkinson Hyperlegible",sans-serif;min-height:44px;min-width:44px;padding:0 16px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
+button:hover{background:rgba(255,255,255,.15)}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+button.fill{background:#fff;color:var(--band)}
+.dots{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.dots button{min-width:44px;padding:0;font-size:14px;border-width:1.5px}
+.dots button[aria-current=true]{background:var(--orange);border-color:var(--orange)}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:14px/1.55 "JetBrains Mono",ui-monospace,monospace;margin:0 0 1em;position:relative}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+p code,li code,td code{background:var(--panel);padding:1px 5px;border-radius:5px}
+pre .c{color:var(--mut)}
+pre .k{color:var(--blue);font-weight:600}
+pre .hl{background:var(--otint);display:inline-block;width:100%}
+pre .hb{background:var(--btint);display:inline-block;width:100%}
+.cp{position:absolute;top:6px;right:6px;min-height:32px;padding:0 10px;font-size:13px;border:1px solid var(--line);color:var(--mut);background:var(--bg);border-radius:7px}
+.cp:hover{background:var(--panel)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap;vertical-align:1px}
+.t-entry{background:var(--btint);color:var(--blue)}
+.t-api{background:var(--otint);color:var(--orange)}
+.t-db{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.t-old{background:transparent;color:var(--mut);border:1px dashed var(--mut)}
+.tree{list-style:none;padding:0;margin:0;font-size:16px}
+.tree li{padding:9px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 14px}
+.tree li.in{padding-left:1.4em}
+.tree li.in2{padding-left:2.8em}
+.tree .f{font-family:"JetBrains Mono",monospace;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:600px){.tree li{grid-template-columns:minmax(0,1fr)}}
+.note{background:var(--otint);border-left:0;border-radius:12px;padding:14px 18px;margin:0 0 1em}
+.note.b{background:var(--btint)}
+.note p:last-child{margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Archivo,sans-serif;font-weight:600;font-size:15px}
+ol.steps{padding-left:1.3em;margin:0}
+ol.steps li{margin-bottom:.7em}
+.era{display:flex;border-radius:10px;overflow:hidden;margin:10px 0 18px;font-size:13.5px;font-weight:700;color:#fff}
+.era div{padding:10px 8px;text-align:center;line-height:1.2}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.hist code{font-size:13px}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px}
+.gl div{background:var(--panel);border-radius:10px;padding:12px 14px;font-size:15.5px}
+.gl b{display:block;font-family:"JetBrains Mono",monospace;font-size:14px;margin-bottom:3px}
+.foot{background:var(--band);color:#e3e9ff;font-size:15px}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:7px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<h1>fastAPIShip: ek request ka safar, file by file</h1>
+<p>Socho tumhara API ek courier company hai. Har HTTP request ek parcel hai jo alag-alag stations (files) se guzarta hai. Neeche wala route map <b>POST /shipment/</b> ka poora safar dikhata hai. <b>Next</b> dabao aur parcel ko aage badhao.</p>
+
+<figure style="margin:20px 0 0">
+<div class="dia w7">
+<svg class="route" viewBox="0 0 1100 280" role="img" aria-label="Route of one request: Client, main.py, router.py, dependencies.py, ShipmentService, AsyncSession, PostgreSQL, and the response coming back to the client">
+<defs><marker id="arH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>
+<line class="rl" x1="80" y1="70" x2="1004" y2="70" marker-end="url(#arH)"/>
+<g id="ticks"></g>
+<g id="labs"></g>
+<path class="rl" d="M1010 176 V222 Q1010 236 996 236 H94 Q80 236 80 222 V182" marker-end="url(#arH)"/>
+<text class="lab b" x="545" y="262" text-anchor="middle">Response (JSON) wapas client tak, phir session band</text>
+<g id="stations"></g>
+<g class="tok" id="tok"><circle r="13" fill="var(--orange)" stroke="#fff" stroke-width="3"/><rect x="-6" y="-5" width="12" height="10" rx="1.5" fill="#fff"/></g>
+</svg>
+</div>
+</figure>
+
+<div class="step" aria-live="polite">
+<div><h3 id="stT">Step 1</h3><p id="stP"></p></div>
+<div class="ctr"><button id="prev" aria-label="Previous step">← Pichhla</button><button id="next" class="fill" aria-label="Next step">Agla →</button></div>
+</div>
+<div class="dots" id="dots"></div>
+</div>
+</header>
+
+<nav class="nav scroll" aria-label="Sections">
+<a href="#folders">Folders</a><a href="#startup">Startup</a><a href="#config">Config</a><a href="#session">Engine &amp; Session</a><a href="#deps">Dependencies</a><a href="#async">Async</a><a href="#walk">POST walkthrough</a><a href="#endpoints">Endpoints</a><a href="#schemas">Schemas vs Models</a><a href="#history">History</a><a href="#gotchas">Kya badla</a><a href="#cheat">Cheat sheet</a>
+</nav>
+
+<!-- ============ FOLDERS ============ -->
+<section id="folders" class="band"><div class="wrap">
+<h2>Har folder ka ek kaam hai: HTTP, business logic, ya database</h2>
+<p>Code teen layers mein bata hua hai. Upar wali layer sirf neeche wali ko bulati hai, ulta kabhi nahi. Isse har file chhoti aur samajhne layak rehti hai.</p>
+<div>
+<figure style="margin-top:0">
+<div class="dia w5">
+<svg style="max-width:980px;margin:0 auto" viewBox="0 0 900 470" role="img" aria-label="Layer diagram: main.py and router.py on top, dependencies.py below, then the service, then session and config, then PostgreSQL. Schemas and models sit on the side as data shapes.">
+<defs><marker id="arL" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="bxb" x="20" y="20" width="600" height="62" rx="10"/>
+<text class="b" x="40" y="46">HTTP darwaza</text><text class="m" x="40" y="68">main.py · api/router.py</text>
+<text class="s mu" x="600" y="46" text-anchor="end">URL sunna, jawab dena</text>
+<rect class="bxo" x="20" y="104" width="600" height="62" rx="10"/>
+<text class="b" x="40" y="130">Glue (jodne wala)</text><text class="m" x="40" y="152">api/dependencies.py</text>
+<text class="s mu" x="600" y="130" text-anchor="end">Depends: cheezein bana ke dena</text>
+<rect class="bx" x="20" y="188" width="600" height="62" rx="10"/>
+<text class="b" x="40" y="214">Business logic</text><text class="m" x="40" y="236">api/services/shipment.py</text>
+<text class="s mu" x="600" y="214" text-anchor="end">asli kaam: add, update, delete</text>
+<rect class="bx" x="20" y="272" width="600" height="62" rx="10"/>
+<text class="b" x="40" y="298">DB connection</text><text class="m" x="40" y="320">database/session.py · database/config.py</text>
+<text class="s mu" x="600" y="298" text-anchor="end">engine, session, .env</text>
+<path class="bx" d="M170 380 a150 16 0 0 1 300 0 v54 a150 16 0 0 1 -300 0z"/>
+<path class="ln" d="M170 380 a150 16 0 0 0 300 0" style="stroke:var(--line)"/>
+<text class="b" x="320" y="424" text-anchor="middle">PostgreSQL</text>
+<g class="ln"><line x1="320" y1="82" x2="320" y2="102" marker-end="url(#arL)"/><line x1="320" y1="166" x2="320" y2="186" marker-end="url(#arL)"/><line x1="320" y1="250" x2="320" y2="270" marker-end="url(#arL)"/><line x1="320" y1="334" x2="320" y2="364" marker-end="url(#arL)"/></g>
+<text class="s halo" x="330" y="98">ServiceDep maanga</text>
+<text class="s halo" x="330" y="182">ShipmentService(session)</text>
+<text class="s halo" x="330" y="266">await session.get / commit</text>
+<text class="s halo" x="330" y="356">asyncpg se SQL</text>
+<rect class="bx" x="650" y="20" width="230" height="200" rx="10" style="stroke-dasharray:6 5"/>
+<text class="b" x="668" y="48">Request/response</text><text class="b" x="668" y="68">ka shape</text>
+<text class="m" x="668" y="96">api/schemas/</text><text class="m" x="668" y="114">  shipment.py</text>
+<text class="s mu" x="668" y="146">Pydantic classes:</text><text class="s mu" x="668" y="166">kya aa sakta hai,</text><text class="s mu" x="668" y="186">kya wapas jayega</text>
+<rect class="bx" x="650" y="240" width="230" height="200" rx="10" style="stroke-dasharray:6 5"/>
+<text class="b" x="668" y="268">Table ka shape</text>
+<text class="m" x="668" y="296">database/models.py</text>
+<text class="s mu" x="668" y="328">SQLModel class</text><text class="s mu" x="668" y="348">= Postgres table</text><text class="s mu" x="668" y="368">+ ShipmentStatus</text><text class="s mu" x="668" y="388">enum</text>
+</svg>
+</div>
+<figcaption>Beech ka stack request ka raasta hai. Side wale dono dabbe "shape" batate hain, aur har layer inhe use karti hai.</figcaption>
+</figure>
+<ul class="tree">
+<li><span class="f">main.py</span><span><span class="tag t-entry">Entry</span> App yahin banta hai: <code>FastAPI(lifespan=...)</code>, router jodta hai, aur <code>/scalar_docs</code> page deta hai.</span></li>
+<li><span class="f">api/</span><span><span class="tag t-api">API layer</span> HTTP se related sab kuch.</span></li>
+<li class="in"><span class="f">router.py</span><span>4 endpoints (GET, POST, PATCH, DELETE). Sirf request lena, service ko bolna, jawab dena.</span></li>
+<li class="in"><span class="f">dependencies.py</span><span><code>SessionDep</code> aur <code>ServiceDep</code>: FastAPI ko batata hai ki session aur service kaise banane hain.</span></li>
+<li class="in"><span class="f">schemas/shipment.py</span><span>Pydantic models: <code>ShipmentCreate</code>, <code>ShipmentRead</code>, <code>ShipmentUpdate</code>. Validation yahin hoti hai.</span></li>
+<li class="in"><span class="f">services/shipment.py</span><span><code>ShipmentService</code> class: database ke saath asli kaam (get, add, update, delete).</span></li>
+<li><span class="f">database/</span><span><span class="tag t-db">DB layer</span> Database se baat karne ka setup.</span></li>
+<li class="in"><span class="f">config.py</span><span><code>.env</code> padh ke Postgres URL banata hai (pydantic-settings).</span></li>
+<li class="in"><span class="f">session.py</span><span><code>engine</code>, session template <code>async_session</code>, <code>create_db_tables()</code>, aur <code>get_session()</code>.</span></li>
+<li class="in"><span class="f">models.py</span><span><code>Shipment</code> table aur <code>ShipmentStatus</code> enum.</span></li>
+<li><span class="f">*/__init__.py</span><span>Khaali files. Python ko batati hain ki yeh folder ek package hai, taaki <code>from api.router import ...</code> chale.</span></li>
+<li><span class="f">.env</span><span><span class="tag t-db">Config</span> Postgres ka server, port, user, password, DB naam.</span></li>
+<li><span class="f">pyproject.toml, uv.lock</span><span>Dependencies ki list (uv package manager). <code>uv.lock</code> exact versions lock karta hai.</span></li>
+<li><span class="f">database.py, decorators.py, shipments.json, sqlite.db</span><span><span class="tag t-old">Purana / practice</span> Pichhle lessons ke files. Ab app inhe use nahi karta. <a href="#history">History</a> dekho.</span></li>
+</ul>
+</div>
+</div></section>
+
+<!-- ============ STARTUP ============ -->
+<section id="startup" class="band"><div class="wrap">
+<h2>Server start: pehle tables bante hain, phir requests aati hain</h2>
+<p><code>uv run fastapi dev main.py</code> chalate hi Python saari files import karta hai. Import ke time hi <code>config.py</code> <code>.env</code> padhta hai, aur <code>session.py</code> mein <code>engine</code> aur session ka template (<code>async_session</code>) ban jaate hain. Uske baad FastAPI <b>lifespan</b> function chalata hai.</p>
+<figure>
+<div class="dia w7">
+<svg viewBox="0 0 1000 230" role="img" aria-label="Timeline: import time creates settings and engine, lifespan code before yield creates tables, during yield the app serves requests, after yield the stop message prints">
+<defs><marker id="arT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<line class="ln" x1="20" y1="150" x2="985" y2="150" marker-end="url(#arT)"/>
+<text class="s mu" x="20" y="28">uv run fastapi dev main.py</text>
+<text class="s mu" x="810" y="28">Ctrl + C</text>
+<rect class="bx" x="20" y="44" width="170" height="90" rx="8"/>
+<text class="b" x="34" y="70">Import time</text><text class="s" x="34" y="94">.env padha</text><text class="s" x="34" y="114">engine bana</text>
+<rect class="bxo" x="200" y="44" width="200" height="90" rx="8"/>
+<text class="b" x="214" y="70">yield se pehle</text><text class="s" x="214" y="94">"Server is starting"</text><text class="s" x="214" y="114">await create_db_tables()</text>
+<rect class="bxb" x="410" y="44" width="390" height="90" rx="8"/>
+<text class="b" x="424" y="70">yield: app chal raha hai</text><text class="s" x="424" y="94">GET, POST, PATCH, DELETE requests</text>
+<g class="lnb"><line x1="440" y1="108" x2="440" y2="126"/><line x1="480" y1="108" x2="480" y2="126"/><line x1="530" y1="108" x2="530" y2="126"/><line x1="560" y1="108" x2="560" y2="126"/><line x1="620" y1="108" x2="620" y2="126"/><line x1="690" y1="108" x2="690" y2="126"/><line x1="720" y1="108" x2="720" y2="126"/><line x1="770" y1="108" x2="770" y2="126"/></g>
+<rect class="bx" x="810" y="44" width="170" height="90" rx="8"/>
+<text class="b" x="824" y="70">yield ke baad</text><text class="s" x="824" y="94">"Server is stopped"</text>
+<text class="s mu" x="34" y="180">config.py, session.py</text>
+<text class="s mu" x="214" y="180">main.py lifespan_handler</text>
+<text class="s mu" x="424" y="180">har tick = ek request</text>
+<text class="s mu" x="824" y="180">cleanup ki jagah</text>
+<text class="s mu" x="20" y="214">Ek hi function (lifespan_handler) <tspan class="b" style="fill:var(--ink)">yield</tspan> ke upar aur neeche, poore server ki zindagi ko gher leta hai.</text>
+</svg>
+</div>
+<figcaption>Orange dabba = startup code, blue = server zinda hai, aakhri dabba = shutdown code.</figcaption>
+</figure>
+<div class="two">
+<div>
+<pre><span class="k">@asynccontextmanager</span>
+<span class="k">async def</span> lifespan_handler(app: FastAPI):
+<span class="hl">    print(panel.Panel("Server is starting..."))  <span class="c"># START</span></span>
+<span class="hl">    await create_db_tables()</span>
+    <span class="k">yield</span>                       <span class="c"># server yahan "ruka" rehta hai</span>
+<span class="hb">    print(panel.Panel("...Server is stopped"))  <span class="c"># STOP</span></span>
+
+app = FastAPI(lifespan=lifespan_handler)
+app.include_router(router)</pre>
+</div>
+<div>
+<p><b><code>@asynccontextmanager</code></b> ek normal function ko "setup + cleanup" wali cheez bana deta hai. <code>yield</code> se pehle = setup, <code>yield</code> ke baad = cleanup. Yeh bilkul wahi pattern hai jo tumne <code>database.py</code> ke <code>managed_db()</code> mein seekha tha, bas async version.</p>
+<p><b><code>create_db_tables()</code></b> ke andar:</p>
+<ul>
+<li><code>async with engine.begin() as connection</code>: Postgres se ek connection lo aur transaction shuru karo. Block khatam hote hi commit.</li>
+<li><code>from database.models import Shipment</code>: import karne se <code>Shipment</code> class <code>SQLModel.metadata</code> mein register ho jaati hai, taaki create_all ko pata ho kaunsi table banani hai.</li>
+<li><code>connection.run_sync(SQLModel.metadata.create_all)</code>: <code>create_all</code> purana sync function hai. <code>run_sync</code> use async connection ke andar safely chala deta hai. Table pehle se hai to kuch nahi karta.</li>
+</ul>
+<p><code>app.include_router(router)</code> router ke saare endpoints app mein jod deta hai. Router ka <code>prefix="/shipment"</code> + route <code>"/"</code> = final URL <code>/shipment/</code>.</p>
+</div>
+</div>
+</div></section>
+
+<!-- ============ CONFIG ============ -->
+<section id="config" class="band"><div class="wrap">
+<h2>.env se database URL tak: pydantic-settings type check bhi karta hai</h2>
+<figure>
+<div class="dia w7">
+<svg viewBox="0 0 1000 250" role="img" aria-label="Config flow: .env file goes into DatabaseSettings, which builds POSTGRES_URL, which is passed to create_async_engine">
+<defs><marker id="arC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="bx" x="20" y="30" width="220" height="180" rx="10"/>
+<text class="b" x="36" y="56">.env file</text>
+<text class="m" x="36" y="86">POSTGRES_SERVER=…</text><text class="m" x="36" y="108">POSTGRES_PORT=5432</text><text class="m" x="36" y="130">POSTGRES_USER=…</text><text class="m" x="36" y="152">POSTGRES_PASSWORD=…</text><text class="m" x="36" y="174">POSTGRES_DB=…</text>
+<text class="s mu" x="36" y="198">sab kuch text hai</text>
+<line class="ln" x1="242" y1="120" x2="290" y2="120" marker-end="url(#arC)"/>
+<rect class="bxo" x="295" y="30" width="230" height="180" rx="10"/>
+<text class="b" x="311" y="56">DatabaseSettings</text>
+<text class="m" x="311" y="86">SERVER: str</text><text class="m" x="311" y="108">PORT: int</text><text class="m" x="311" y="130">USER: str</text><text class="m" x="311" y="152">PASSWORD: str</text><text class="m" x="311" y="174">DB: str</text>
+<text class="s or" x="311" y="198">"5432" → 5432 (int)</text>
+<line class="ln" x1="527" y1="80" x2="575" y2="80" marker-end="url(#arC)"/>
+<rect class="bx" x="580" y="30" width="400" height="100" rx="10"/>
+<text class="b" x="596" y="56">settings.POSTGRES_URL</text>
+<text class="m" x="596" y="84"><tspan class="bl">postgresql</tspan><tspan class="or">+asyncpg</tspan>://USER:PASS@SERVER:PORT/DB</text>
+<text class="s mu" x="596" y="112"><tspan class="bl">kaunsa database</tspan> · <tspan class="or">kaunsa driver (async wala)</tspan></text>
+<line class="ln" x1="780" y1="130" x2="780" y2="158" marker-end="url(#arC)"/>
+<rect class="bxb" x="580" y="162" width="400" height="58" rx="10"/>
+<text class="m" x="596" y="186">create_async_engine(url, echo=True)</text>
+<text class="s mu" x="596" y="208">echo=True: har SQL query terminal mein dikhegi</text>
+</svg>
+</div>
+<figcaption>Agar <code>.env</code> mein koi key missing hai ya PORT number nahi hai, app start hote hi saaf error deta hai. Yahi pydantic-settings ka fayda hai.</figcaption>
+</figure>
+<p><code>settings = DatabaseSettings()</code> module level pe ek hi baar banta hai. <code>extra="ignore"</code> matlab <code>.env</code> mein faltu keys ho to ignore karo. <code>POSTGRES_URL</code> ek <code>@property</code> hai, yaani function jo attribute ki tarah padha jaata hai: <code>settings.POSTGRES_URL</code> (bina brackets ke).</p>
+</div></section>
+
+<!-- ============ ENGINE & SESSION ============ -->
+<section id="session" class="band"><div class="wrap">
+<h2>Engine ek baar banta hai, session har request ke liye naya</h2>
+<p>Yeh teen naam sabse zyada confuse karte hain. Courier company se socho:</p>
+<div class="two" style="margin-bottom:8px">
+<ul style="margin:0">
+<li><b>Engine</b> = courier depot. Iske paas vans ka ek <b>pool</b> hai (Postgres connections). Poori app mein ek hi depot.</li>
+<li><b>async_sessionmaker</b> = trip ka form/template. Batata hai har nayi trip kaise banegi: kis depot se, kya settings. Ek hi baar banta hai, phir har request pe isse naya <code>AsyncSession</code> nikalta hai.</li>
+<li><b>Session</b> = ek delivery boy ki ek trip. Ek request ke liye depot se van udhaar leta hai, kaam karta hai, van wapas karta hai.</li>
+</ul>
+<div class="note b"><p>Session ek <b>notebook</b> bhi hai: <code>session.add()</code> sirf notebook mein likhta hai. Database tak kuch tab jaata hai jab tum <code>await session.commit()</code> karte ho.</p></div>
+</div>
+<figure>
+<div class="dia w7">
+<svg viewBox="0 0 1000 260" role="img" aria-label="async_sessionmaker creates one session per request; each session borrows one connection from the engine's pool">
+<defs><marker id="arS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="bxo" x="20" y="80" width="300" height="100" rx="10"/>
+<text class="b" x="36" y="106">async_sessionmaker(…)</text>
+<text class="m" x="36" y="130">bind=engine</text><text class="m" x="36" y="148">expire_on_commit=False</text><text class="s mu" x="36" y="166">app start pe ek hi baar</text>
+<g class="ln"><path d="M320 130 C370 130 370 60 416 60" marker-end="url(#arS)"/><line x1="320" y1="130" x2="416" y2="130" marker-end="url(#arS)"/><path d="M320 130 C370 130 370 200 416 200" marker-end="url(#arS)"/></g>
+<text class="s halo mu" x="330" y="236">async_session()</text>
+<g><rect class="bx" x="420" y="35" width="280" height="50" rx="8"/><text class="b" x="436" y="58">Request A ka session</text><text class="s mu" x="436" y="76">GET ?id=5</text></g>
+<g><rect class="bx" x="420" y="105" width="280" height="50" rx="8"/><text class="b" x="436" y="128">Request B ka session</text><text class="s mu" x="436" y="146">POST naya shipment</text></g>
+<g><rect class="bx" x="420" y="175" width="280" height="50" rx="8"/><text class="b" x="436" y="198">Request C ka session</text><text class="s mu" x="436" y="216">DELETE ?id=7</text></g>
+<g class="lnb dash"><line x1="700" y1="60" x2="798" y2="60"/><line x1="700" y1="130" x2="798" y2="130"/><line x1="700" y1="200" x2="798" y2="200"/></g>
+<text class="s halo bl" x="706" y="52">van udhaar</text>
+<rect class="bxb" x="780" y="10" width="200" height="240" rx="12"/>
+<text class="b" x="796" y="32">engine (depot)</text>
+<g><rect x="800" y="48" width="160" height="24" rx="12" fill="var(--blue)"/><text class="s wt" x="880" y="65" text-anchor="middle">connection 1</text></g>
+<g><rect x="800" y="83" width="160" height="24" rx="12" fill="none" stroke="var(--blue)" stroke-width="1.5"/><text class="s bl" x="880" y="100" text-anchor="middle">khaali</text></g>
+<g><rect x="800" y="118" width="160" height="24" rx="12" fill="var(--blue)"/><text class="s wt" x="880" y="135" text-anchor="middle">connection 2</text></g>
+<g><rect x="800" y="153" width="160" height="24" rx="12" fill="none" stroke="var(--blue)" stroke-width="1.5"/><text class="s bl" x="880" y="170" text-anchor="middle">khaali</text></g>
+<g><rect x="800" y="188" width="160" height="24" rx="12" fill="var(--blue)"/><text class="s wt" x="880" y="205" text-anchor="middle">connection 3</text></g>
+<text class="s mu" x="796" y="238">pool: reuse hote hain</text>
+</svg>
+</div>
+<figcaption>Connection kholna mehenga hai (network + login). Pool unhe khula rakhta hai aur sessions ko baari-baari udhaar deta hai.</figcaption>
+</figure>
+
+<h3>Ek session ki zindagi (service.add ke andar)</h3>
+<figure>
+<div class="dia w7">
+<svg viewBox="0 0 1000 190" role="img" aria-label="Session lifecycle: create object, session.add puts it in memory, commit sends INSERT, refresh reads back the id, close returns the connection">
+<defs><marker id="arU" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<g class="ln"><line x1="182" y1="95" x2="208" y2="95" marker-end="url(#arU)"/><line x1="382" y1="95" x2="408" y2="95" marker-end="url(#arU)"/><line x1="582" y1="95" x2="608" y2="95" marker-end="url(#arU)"/><line x1="782" y1="95" x2="808" y2="95" marker-end="url(#arU)"/></g>
+<rect class="bx" x="12" y="55" width="170" height="80" rx="8"/><text class="m b" x="26" y="82">Shipment(...)</text><text class="s" x="26" y="104">Python object bana</text><text class="s mu" x="26" y="122">id = None</text>
+<rect class="bx" x="212" y="55" width="170" height="80" rx="8"/><text class="m b" x="226" y="82">session.add()</text><text class="s" x="226" y="104">notebook mein likha</text><text class="s mu" x="226" y="122">"pending"</text>
+<rect class="bxo" x="412" y="55" width="170" height="80" rx="8"/><text class="m b" x="426" y="82">await commit()</text><text class="s" x="426" y="104">INSERT + COMMIT</text><text class="s mu" x="426" y="122">Postgres mein save</text>
+<rect class="bxo" x="612" y="55" width="170" height="80" rx="8"/><text class="m b" x="626" y="82">await refresh()</text><text class="s" x="626" y="104">DB se dobara padha</text><text class="s mu" x="626" y="122">ab id = 1</text>
+<rect class="bx" x="812" y="55" width="176" height="80" rx="8"/><text class="m b" x="826" y="82">close</text><text class="s" x="826" y="104">async with khatam</text><text class="s mu" x="826" y="122">van depot wapas</text>
+<text class="s mu" x="26" y="30">DB trip: nahi</text><text class="s mu" x="226" y="30">DB trip: nahi</text><text class="s or b" x="426" y="30">DB trip: haan</text><text class="s or b" x="626" y="30">DB trip: haan</text><text class="s mu" x="826" y="30">get_session() karta hai</text>
+<text class="s mu" x="12" y="172">Rule: jahan DB trip hai wahan <tspan class="b" style="fill:var(--ink)">await</tspan> lagta hai. session.add() memory mein hai, isliye uspe await nahi.</text>
+</svg>
+</div>
+</figure>
+
+<div class="two">
+<div>
+<h3 style="margin-top:0">Tumhara get_session(), line by line</h3>
+<pre><span class="c"># 1. template: module level pe, app start pe ek baar</span>
+async_session = async_sessionmaker(
+    bind=engine,
+    expire_on_commit=False,
+)
+
+<span class="k">async def</span> get_session():
+    <span class="k">async with</span> async_session() <span class="k">as</span> session:  <span class="c"># 2. har request pe naya session</span>
+        <span class="k">yield</span> session                  <span class="c"># 3. route ko diya, yahin ruka</span>
+    <span class="c"># 4. route khatam → async with band → session.close()</span></pre>
+<p><b>Pehle kya tha?</b> <code>sessionmaker(...)</code> <code>get_session()</code> ke andar tha, to har request pe naya template banta tha. Template kabhi badalta nahi, isliye ab woh bahar hai. <code>async_sessionmaker</code> async ke liye bana version hai, use <code>class_=AsyncSession</code> batana nahi padta.</p>
+</div>
+<div>
+<p><b><code>expire_on_commit=False</code> kyun?</b> Default mein SQLAlchemy commit ke baad object ke saare fields "expire" kar deta hai, yaani agli baar <code>shipment.content</code> padhoge to woh chupke se DB se dobara laayega. Async mein aisa chupke se DB call allowed nahi hai, error aata hai (<code>MissingGreenlet</code>). <code>False</code> karne se commit ke baad bhi fields memory mein rehte hain.</p>
+<p><b>Sync se async mein kya badla?</b> Pichhle commit mein yeh tha:</p>
+<pre>engine = create_engine("sqlite:///sqlite.db")
+<span class="k">def</span> get_session():
+    <span class="k">with</span> Session(bind=engine) <span class="k">as</span> session:
+        <span class="k">yield</span> session</pre>
+<p>Ab: <code>create_async_engine</code>, <code>async_sessionmaker</code>, <code>AsyncSession</code>, <code>async def</code>, <code>async with</code>. Idea same hai, bas har DB kaam ab <code>await</code> hota hai.</p>
+</div>
+</div>
+</div></section>
+
+<!-- ============ DEPENDENCIES ============ -->
+<section id="deps" class="band"><div class="wrap">
+<h2>Depends ka matlab: "FastAPI, yeh cheez mujhe bana ke do"</h2>
+<p>Tumhare route function kabhi khud session ya service nahi banate. Woh sirf <b>maangte</b> hain (<code>service: ServiceDep</code>), aur FastAPI har request pe poori chain khud bana ke de deta hai. Neeche-se-upar.</p>
+<div class="two">
+<figure style="margin-top:0">
+<div class="dia w5">
+<svg viewBox="0 0 560 420" role="img" aria-label="Dependency tree: submit_shipment needs ServiceDep, which is get_shipment_service, which needs SessionDep, which is get_session, which uses the engine. Needs go down, values come back up.">
+<defs>
+<marker id="arD1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="arD2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="aho" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bxb" x="80" y="20" width="400" height="66" rx="10"/>
+<text class="m b" x="100" y="46">submit_shipment(data, service)</text><text class="s mu" x="100" y="70">router.py · tumhara endpoint</text>
+<rect class="bxo" x="80" y="140" width="400" height="66" rx="10"/>
+<text class="m b" x="100" y="166">get_shipment_service(session)</text><text class="s mu" x="100" y="190">ServiceDep · dependencies.py</text>
+<rect class="bxo" x="80" y="260" width="400" height="66" rx="10"/>
+<text class="m b" x="100" y="286">get_session()</text><text class="s mu" x="100" y="310">SessionDep · function session.py mein</text>
+<rect class="bx" x="180" y="366" width="200" height="40" rx="8"/>
+<text class="m b" x="280" y="391" text-anchor="middle">engine</text>
+<g class="ln dash"><line x1="150" y1="86" x2="150" y2="136" marker-end="url(#arD1)"/><line x1="150" y1="206" x2="150" y2="256" marker-end="url(#arD1)"/><line x1="280" y1="326" x2="280" y2="362" marker-end="url(#arD1)"/></g>
+<g class="lno"><line x1="410" y1="138" x2="410" y2="90" marker-end="url(#arD2)"/><line x1="410" y1="258" x2="410" y2="210" marker-end="url(#arD2)"/></g>
+<text class="s halo" x="160" y="117">service chahiye</text>
+<text class="s halo" x="160" y="237">session chahiye</text>
+<text class="s halo or b" x="400" y="117" text-anchor="end">service diya</text>
+<text class="s halo or b" x="400" y="237" text-anchor="end">session diya</text>
+</svg>
+</div>
+<figcaption>Dashed = "mujhe chahiye" (neeche jaata hai). Orange = "yeh lo" (upar aata hai).</figcaption>
+</figure>
+<div>
+<h3 style="margin-top:0">Har request pe exact order</h3>
+<ol class="steps">
+<li>FastAPI dekhta hai: <code>submit_shipment</code> ko <code>ServiceDep</code> chahiye, aur uske liye <code>SessionDep</code>.</li>
+<li><code>get_session()</code> chalta hai aur <code>yield session</code> pe <b>ruk jaata hai</b>.</li>
+<li><code>get_shipment_service(session)</code> chalta hai: <code>ShipmentService(session)</code> return.</li>
+<li>Ab tumhara <code>submit_shipment(data, service)</code> chalta hai.</li>
+<li>Response ban gaya. FastAPI <code>get_session()</code> ko wapas jagata hai: <code>yield</code> ke baad ka code chalta hai, <code>async with</code> khatam, session band.</li>
+</ol>
+<div class="note"><p>Ek request mein agar do jagah same dependency maangi jaaye, FastAPI use <b>ek hi baar</b> chalata hai aur wahi value dono ko deta hai. Isliye ek request = ek session.</p></div>
+</div>
+</div>
+
+<h3>Annotated: type + recipe ek saath</h3>
+<div class="two">
+<pre><span class="c"># api/dependencies.py</span>
+SessionDep = Annotated[AsyncSession, Depends(get_session)]
+<span class="c">#                      ↑ type (editor ke liye)  ↑ recipe (FastAPI ke liye)</span>
+
+<span class="k">def</span> get_shipment_service(session: SessionDep):
+    <span class="k">return</span> ShipmentService(session)
+
+ServiceDep = Annotated[ShipmentService, Depends(get_shipment_service)]</pre>
+<div>
+<p><code>Annotated[X, extra]</code> Python ko bolta hai "type X hai", aur FastAPI ko extra info deta hai. <code>Depends(func)</code> = "is value ke liye func chalao". Isse ek alias banta hai, jise har route mein reuse kar sakte ho: <code>service: ServiceDep</code>. Bar-bar <code>Depends(...)</code> likhne ki zaroorat nahi.</p>
+<p><b>Fayda kya?</b> Route ko pata hi nahi ki session kahan se aaya. Kal tum testing ke liye fake session dena chaho to sirf dependency badlo (<code>app.dependency_overrides</code>), routes ko chhuna nahi padega.</p>
+</div>
+</div>
+
+<h3>FastAPI kaise decide karta hai kaunsa parameter kahan se aayega?</h3>
+<figure>
+<div class="dia w7">
+<svg viewBox="0 0 1000 220" role="img" aria-label="Parameter sources for update_shipment: id comes from the URL query, body from the JSON body, service from Depends">
+<defs><marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="m b" x="20" y="28">async def update_shipment(</text>
+<rect class="bx" x="40" y="44" width="260" height="44" rx="8"/><text class="m b" x="170" y="71" text-anchor="middle">id: int</text>
+<rect class="bx" x="370" y="44" width="260" height="44" rx="8"/><text class="m b" x="500" y="71" text-anchor="middle">body: ShipmentUpdate</text>
+<rect class="bx" x="700" y="44" width="260" height="44" rx="8"/><text class="m b" x="830" y="71" text-anchor="middle">service: ServiceDep</text>
+<g class="ln"><line x1="170" y1="88" x2="170" y2="124" marker-end="url(#arP)"/><line x1="500" y1="88" x2="500" y2="124" marker-end="url(#arP)"/><line x1="830" y1="88" x2="830" y2="124" marker-end="url(#arP)"/></g>
+<rect class="bxb" x="40" y="128" width="260" height="56" rx="8"/><text class="b" x="170" y="152" text-anchor="middle">URL query</text><text class="m" x="170" y="172" text-anchor="middle">/shipment/?id=5</text>
+<rect class="bxo" x="370" y="128" width="260" height="56" rx="8"/><text class="b" x="500" y="152" text-anchor="middle">Request ki JSON body</text><text class="m" x="500" y="172" text-anchor="middle">{"status": "delivered"}</text>
+<rect class="bx" x="700" y="128" width="260" height="56" rx="8"/><text class="b" x="830" y="152" text-anchor="middle">Depends</text><text class="s" x="830" y="172" text-anchor="middle">FastAPI khud banata hai</text>
+<text class="s mu" x="170" y="208" text-anchor="middle">simple type (int, str)</text>
+<text class="s mu" x="500" y="208" text-anchor="middle">Pydantic BaseModel</text>
+<text class="s mu" x="830" y="208" text-anchor="middle">Annotated[…, Depends()]</text>
+</svg>
+</div>
+<figcaption>Tumhe kuch batana nahi padta. Type dekh ke FastAPI samajh jaata hai.</figcaption>
+</figure>
+
+<h3>Yeh yield pattern tum pehle hi seekh chuke ho</h3>
+<div class="two">
+<div>
+<p class="s"><b>database.py (purana, sync)</b></p>
+<pre><span class="k">@contextmanager</span>
+<span class="k">def</span> managed_db():
+<span class="hl">    db = Database()</span>
+<span class="hl">    db.connect_to_db()</span>
+    <span class="k">yield</span> db
+<span class="hb">    db.close()</span></pre>
+</div>
+<div>
+<p class="s"><b>session.py (naya, async)</b></p>
+<pre><span class="k">async def</span> get_session():
+<span class="hl">    async with async_session() as session:</span>
+        <span class="k">yield</span> session
+<span class="hb">    # async with yahan session band karta hai</span></pre>
+</div>
+</div>
+<p>Orange = setup, <code>yield</code> = "lo, use karo, main yahin wait kar raha hoon", blue = cleanup. <code>lifespan_handler</code>, <code>managed_db</code> aur <code>get_session</code> teeno ek hi idea hain. Farak sirf itna ki <code>get_session</code> ke liye <code>with</code> FastAPI khud lagata hai, har request pe.</p>
+</div></section>
+
+<!-- ============ ASYNC ============ -->
+<section id="async" class="band"><div class="wrap">
+<h2>Async: DB ke jawab ka wait karte hue doosre customer ko serve karo</h2>
+<p>Ek counter clerk socho. Database query bhejne ke baad jawab aane mein time lagta hai (network). <b>Bina await</b> clerk khada intezaar karta hai. <b>await ke saath</b> clerk bolta hai "jab jawab aaye bata dena" aur agle customer ko dekhta hai. Yeh "bata dena" wala system <b>event loop</b> hai.</p>
+<figure>
+<div class="dia w7">
+<svg viewBox="0 0 1000 300" role="img" aria-label="Timeline: three requests handled one after another without await take 21 units; with await the database waits overlap and all three finish in 9 units">
+<defs>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--btint)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--blue)" stroke-width="1.5" opacity=".5"/></pattern>
+</defs>
+<text class="b" x="20" y="24">Bina await (ek-ek karke)</text>
+<text class="b" x="20" y="164">await ke saath (event loop)</text>
+<g id="syncL"></g><g id="asyncL"></g>
+<line class="lno" x1="464" y1="270" x2="896" y2="270"/><line class="lno" x1="464" y1="262" x2="464" y2="278"/><line class="lno" x1="896" y1="262" x2="896" y2="278"/>
+<text class="s or b halo" x="680" y="292" text-anchor="middle">itna time bacha</text>
+<rect x="620" y="12" width="16" height="14" fill="var(--blue)" rx="2"/><text class="s" x="642" y="24">Python ka kaam</text>
+<rect x="770" y="12" width="16" height="14" fill="url(#hatch)" stroke="var(--blue)" rx="2"/><text class="s" x="792" y="24">DB ka wait (await)</text>
+</svg>
+</div>
+<figcaption>Teen requests, har ek mein thoda Python kaam aur lamba DB wait. Await ke saath teeno ka wait ek saath hota hai.</figcaption>
+</figure>
+<div class="two">
+<div>
+<h3 style="margin-top:0">Teen keywords</h3>
+<ul>
+<li><b><code>async def</code></b>: yeh function "coroutine" hai. Isse call karne se kaam turant nahi hota, ek promise milta hai.</li>
+<li><b><code>await</code></b>: "is kaam ka result chahiye; jab tak aata hai, event loop doosra kaam kar le." Sirf <code>async def</code> ke andar likh sakte ho.</li>
+<li><b><code>async with</code></b>: wahi <code>with</code>, bas setup/cleanup bhi await ho sakte hain (jaise session close karna).</li>
+</ul>
+<p><b>asyncpg</b> woh driver hai jo Postgres se async tarike se baat karta hai. URL ka <code>+asyncpg</code> isi ko chunta hai.</p>
+<div class="note"><p><b>Galti mat karna:</b> <code>async def</code> route ke andar blocking cheez (jaise <code>time.sleep(5)</code> ya sync DB driver) poore server ko rok degi, kyunki event loop ek hi hai. Agar code async nahi hai, route ko normal <code>def</code> rakho. FastAPI <code>def</code> routes ko alag thread mein chalata hai (jaise tumhara <code>get_scalar_docs</code>).</p></div>
+</div>
+<div>
+<h3 style="margin-top:0">Tumhare code mein await kahan hai?</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Line</th><th>await?</th><th>Kyun</th></tr></thead>
+<tbody>
+<tr><td data-l="Line"><code>session.get(Shipment, id)</code></td><td data-l="await?">Haan</td><td data-l="Kyun">SELECT query, DB trip</td></tr>
+<tr><td data-l="Line"><code>session.add(obj)</code></td><td data-l="await?">Nahi</td><td data-l="Kyun">Sirf memory (notebook)</td></tr>
+<tr><td data-l="Line"><code>session.commit()</code></td><td data-l="await?">Haan</td><td data-l="Kyun">INSERT/UPDATE + COMMIT</td></tr>
+<tr><td data-l="Line"><code>session.refresh(obj)</code></td><td data-l="await?">Haan</td><td data-l="Kyun">DB se dobara padhna</td></tr>
+<tr><td data-l="Line"><code>session.delete(obj)</code></td><td data-l="await?">Haan</td><td data-l="Kyun">AsyncSession mein yeh async hai</td></tr>
+<tr><td data-l="Line"><code>service.add(data)</code></td><td data-l="await?">Haan</td><td data-l="Kyun">Khud <code>async def</code> hai</td></tr>
+<tr><td data-l="Line"><code>body.model_dump()</code></td><td data-l="await?">Nahi</td><td data-l="Kyun">Normal Python</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">Seedha rule: jo function <code>async def</code> hai, use <code>await</code> karo. Bhool gaye to tumhe result ki jagah ek coroutine object milega aur "was never awaited" warning aayegi.</p>
+</div>
+</div>
+</div></section>
+
+<!-- ============ WALKTHROUGH ============ -->
+<section id="walk" class="band"><div class="wrap">
+<h2>POST /shipment/ shuru se aakhir tak: 14 kadam</h2>
+<p>Ab sab ko jodte hain. Ek naya shipment banane mein kaun kisko kya bolta hai. Upar se neeche padho.</p>
+<figure>
+<div class="dia w7">
+<svg viewBox="0 0 1000 650" role="img" aria-label="Sequence diagram of POST /shipment/ across Client, FastAPI and router, get_session, ShipmentService, AsyncSession and PostgreSQL" id="seq"></svg>
+</div>
+<figcaption>Solid arrow = call, dashed = jawab wapas. Orange = database tak jaane wale kadam.</figcaption>
+</figure>
+</div></section>
+
+<!-- ============ ENDPOINTS ============ -->
+<section id="endpoints" class="band"><div class="wrap">
+<h2>Chaar endpoints, sab ek hi pattern follow karte hain</h2>
+<p>Har endpoint: input lo, <code>service</code> ko bolo, result ya error do. Docs dekhne ke liye server chala ke <code>/docs</code> (Swagger) ya <code>/scalar_docs</code> kholo.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Method + URL</th><th>Input</th><th>Service kya karta hai</th><th>Response</th><th>Errors</th></tr></thead>
+<tbody>
+<tr><td data-l="Endpoint"><code>GET /shipment/?id=5</code></td><td data-l="Input">id (query)</td><td data-l="Service"><code>session.get(Shipment, id)</code></td><td data-l="Response"><code>ShipmentRead</code> (id nahi dikhega)</td><td data-l="Errors">404 agar id nahi mila</td></tr>
+<tr><td data-l="Endpoint"><code>POST /shipment/</code></td><td data-l="Input"><code>ShipmentCreate</code> body</td><td data-l="Service">status = placed, delivery = aaj + 3 din, phir add/commit/refresh</td><td data-l="Response">Poora <code>Shipment</code> (id ke saath, taaki client ko naya id pata chale)</td><td data-l="Errors">422 agar body galat</td></tr>
+<tr><td data-l="Endpoint"><code>PATCH /shipment/?id=5</code></td><td data-l="Input">id + <code>ShipmentUpdate</code> body</td><td data-l="Service">get, <code>sqlmodel_update(dict)</code>, commit, refresh</td><td data-l="Response"><code>ShipmentRead</code></td><td data-l="Errors">400 agar body khaali, 404 agar id nahi</td></tr>
+<tr><td data-l="Endpoint"><code>DELETE /shipment/?id=5</code></td><td data-l="Input">id</td><td data-l="Service">get, <code>session.delete</code>, commit</td><td data-l="Response"><code>{"detail": "Deleted …"}</code></td><td data-l="Errors">404 agar id nahi</td></tr>
+</tbody></table></div>
+<h3>PATCH ki chhoti si trick</h3>
+<div class="two">
+<pre>body = ShipmentUpdate(status="delivered")   <span class="c"># estimated_delivery = None</span>
+body.model_dump(exclude_none=True)
+<span class="c"># → {"status": "delivered"}   None wale fields gayab</span>
+shipment.sqlmodel_update({"status": "delivered"})
+<span class="c"># sirf status badla, baaki fields waise ke waise</span></pre>
+<p><code>exclude_none=True</code> se sirf wahi fields bachte hain jo client ne bheje. Agar kuch bhi nahi bheja to dict khaali hai, isliye router 400 deta hai. <code>sqlmodel_update()</code> dict ke har key ko object pe set kar deta hai.</p>
+</div>
+</div></section>
+
+<!-- ============ SCHEMAS ============ -->
+<section id="schemas" class="band"><div class="wrap">
+<h2>Schemas darwaze pe check karte hain, model table mein baithta hai</h2>
+<p><b>Schema</b> (Pydantic, <code>api/schemas/</code>) = client ke saath kya aa-ja sakta hai. <b>Model</b> (SQLModel <code>table=True</code>, <code>database/models.py</code>) = Postgres table ki shakal. Dono alag rakhne se tum control karte ho ki client kya bhej sakta hai aur kya dekh sakta hai.</p>
+<figure>
+<div class="dia w7">
+<svg viewBox="0 0 1000 440" role="img" aria-label="Data shapes: on POST, client JSON is validated by ShipmentCreate and the service adds status and delivery date to make a Shipment row. On GET, the Shipment row is filtered by ShipmentRead, which drops the id, before going to the client.">
+<defs><marker id="arM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="b bl" x="20" y="24">Andar aana (POST)</text>
+<rect class="bx" x="20" y="40" width="240" height="160" rx="10"/><text class="b" x="36" y="66">Client ka JSON</text>
+<text class="m" x="36" y="96">"content": "glassware"</text><text class="m" x="36" y="118">"weight": 0.6</text><text class="m" x="36" y="140">"destination": 11001</text>
+<rect class="bxb" x="330" y="40" width="260" height="160" rx="10"/><text class="b" x="346" y="66">ShipmentCreate</text>
+<text class="m" x="346" y="96">content ≤ 25 chars</text><text class="m" x="346" y="118">0.5 ≤ weight ≤ 25</text><text class="m" x="346" y="140">destination: int</text><text class="s or" x="346" y="176">galat? → 422 error</text>
+<rect class="bx" x="660" y="40" width="320" height="160" rx="10"/><text class="b" x="676" y="66">Shipment (table row)</text>
+<text class="m" x="676" y="92">id ← Postgres deta hai</text><text class="m" x="676" y="110">content, weight,</text><text class="m" x="676" y="128">destination</text><text class="m or" x="676" y="152">status = placed</text><text class="m or" x="676" y="172">estimated_delivery = +3 din</text>
+<line class="ln" x1="262" y1="120" x2="326" y2="120" marker-end="url(#arM)"/><line class="ln" x1="592" y1="120" x2="656" y2="120" marker-end="url(#arM)"/>
+<text class="s halo" x="294" y="232" text-anchor="middle">validate</text><text class="s halo" x="624" y="232" text-anchor="middle">service ne</text><text class="s halo" x="624" y="250" text-anchor="middle">fields jode</text>
+<line class="life" x1="20" y1="270" x2="980" y2="270"/>
+<text class="b bl" x="20" y="300">Bahar jaana (GET ?id=1)</text>
+<rect class="bx" x="20" y="316" width="300" height="110" rx="10"/><text class="b" x="36" y="342">Shipment (DB se)</text>
+<text class="m" x="36" y="368">id, content, weight,</text><text class="m" x="36" y="388">destination, status,</text><text class="m" x="36" y="408">estimated_delivery</text>
+<rect class="bxb" x="390" y="316" width="300" height="110" rx="10"/><text class="b" x="406" y="342">response_model=ShipmentRead</text>
+<text class="m" x="406" y="368">content, weight, destination,</text><text class="m" x="406" y="388">status, estimated_delivery</text><text class="m or" x="406" y="410">id: hata diya</text>
+<rect class="bx" x="760" y="316" width="220" height="110" rx="10"/><text class="b" x="776" y="342">Client ko JSON</text><text class="s" x="776" y="368">sirf ShipmentRead</text><text class="s" x="776" y="388">wale fields</text>
+<line class="ln" x1="322" y1="371" x2="386" y2="371" marker-end="url(#arM)"/><line class="ln" x1="692" y1="371" x2="756" y2="371" marker-end="url(#arM)"/>
+</svg>
+</div>
+<figcaption><code>response_model</code> ek filter hai: object mein jo extra fields hain (jaise <code>id</code>) woh client tak nahi jaate. GET aur PATCH <code>ShipmentRead</code> use karte hain, isliye unme <code>id</code> nahi dikhta. Sirf POST poora <code>Shipment</code> (<code>-&gt; Shipment</code>) bhejta hai, taaki banane wale ko naya id mil jaaye.</figcaption>
+</figure>
+<div class="two">
+<pre><span class="k">class</span> BaseShipment(BaseModel):          <span class="c"># common fields</span>
+    content: str = Field(max_length=25)
+    weight: float = Field(le=25, ge=0.5)
+    destination: int
+
+<span class="k">class</span> ShipmentCreate(BaseShipment): <span class="k">pass</span>
+<span class="k">class</span> ShipmentRead(BaseShipment):     <span class="c"># + status, delivery</span>
+    status: ShipmentStatus
+    estimated_delivery: datetime | None = None
+<span class="k">class</span> ShipmentUpdate(BaseModel):      <span class="c"># sab optional</span>
+    status: ShipmentStatus | None = None
+    estimated_delivery: datetime | None = None</pre>
+<div>
+<p><b>Inheritance:</b> <code>BaseShipment</code> mein common fields ek baar likhe, baaki classes unhe le leti hain. <code>Field(le=25, ge=0.5)</code> = less-or-equal 25, greater-or-equal 0.5.</p>
+<p><b><code>ShipmentStatus(str, Enum)</code></b>: sirf 4 values allowed: placed, in_transit, out_for_delivery, delivered. Kuch aur bheja to 422.</p>
+<p><b>SQLModel</b> = Pydantic + SQLAlchemy ek class mein. <code>table=True</code> lagate hi class ek DB table ban jaati hai. <code>Shipment(**shipment_create.model_dump(), status=..., ...)</code> mein <code>**</code> dict ko keyword arguments mein khol deta hai.</p>
+</div>
+</div>
+</div></section>
+
+<!-- ============ HISTORY ============ -->
+<section id="history" class="band"><div class="wrap">
+<h2>Tumhara safar: dictionary se async Postgres tak</h2>
+<p>Har commit ne data rakhne ka tareeka thoda better kiya. Isi wajah se repo mein kuch purani files bachi hain.</p>
+<div class="era" role="img" aria-label="Storage eras: in-memory dict for 5 commits, JSON file 1, SQLite raw SQL 2, SQLite with SQLModel 1, async Postgres 1">
+<div style="flex:5;background:#6b7280">Python dict (memory)</div>
+<div style="flex:1.6;background:#a16207">JSON</div>
+<div style="flex:2;background:#0f766e">SQLite + raw SQL</div>
+<div style="flex:1.6;background:#7c3aed">SQLModel</div>
+<div style="flex:1.8;background:var(--orange)">Postgres async</div>
+</div>
+<div class="two">
+<ul class="hist">
+<li><code>6ce47a0</code><span>Getting Started</span></li>
+<li><code>e50bf9e</code><span>Path Parameter (+ <code>decorators.py</code>)</span></li>
+<li><code>f261bc7</code><span>POST, Request Body, Exception handling</span></li>
+<li><code>74ac0c8</code><span>PUT, PATCH, DELETE</span></li>
+<li><code>8128af5</code><span>Pydantic Models: data ek dict mein tha</span></li>
+<li><code>3ca89b1</code><span>JSON file (<code>shipments.json</code>)</span></li>
+<li><code>d77eeb7</code><span>SQLite + raw SQL (<code>database.py</code>, <code>sqlite.db</code>)</span></li>
+<li><code>25ad349</code><span>Context Manager (<code>managed_db</code>)</span></li>
+<li><code>0a9e5b8</code><span>SQLModel, sync <code>Session</code>, pehla <code>Depends</code></span></li>
+<li><code>85d7105</code><span>Postgres async, service layer, router, config</span></li>
+</ul>
+<div>
+<h3 style="margin-top:0">Purani files ab kya kar rahi hain?</h3>
+<p><b><code>database.py</code></b>: purani sqlite3 class. Ab app ise import nahi karta. Agar karo bhi to crash hoga, kyunki yeh <code>schemas</code> import karta hai jo ab exist nahi karta. Aur same naam ka <code>database/</code> folder bhi hai; Python folder (package) ko pehle chunta hai, isliye <code>from database.session import ...</code> folder se aata hai.</p>
+<p><b><code>decorators.py</code></b>: decorator practice. <code>@router.get(...)</code> aur <code>@asynccontextmanager</code> isi idea pe chalte hain: ek function jo doosre function ko wrap karta hai.</p>
+<p><b><code>shipments.json</code>, <code>sqlite.db</code></b>: purana data. Ab sab Postgres mein hai.</p>
+<p>Inhe seekhne ke liye rakhna theek hai. Chaho to <code>learning/</code> folder mein move kar do taaki confusion na ho.</p>
+</div>
+</div>
+</div></section>
+
+<!-- ============ GOTCHAS ============ -->
+<section id="gotchas" class="band"><div class="wrap">
+<h2>Kya badla aur kyun: teen chhote sudhaar</h2>
+<p>Code padhte hue jo cheezein dikhi, unme se yeh teen ab code mein theek ho gayi hain. Har ek ke peeche ek concept hai.</p>
+<div class="two">
+<div>
+<p><b>1. Session template ab ek hi baar banta hai</b> (<code>database/session.py</code>). Pehle <code>sessionmaker(...)</code> har request pe <code>get_session()</code> ke andar banta tha. Ab <code>async_session = async_sessionmaker(...)</code> module level pe hai, aur <code>get_session()</code> sirf usse naya session nikalta hai. Concept: jo cheez kabhi nahi badalti (engine, template) woh ek baar banti hai; jo har request ki apni hai (session) woh har baar.</p>
+<p><b>2. <code>SessionDep</code> ab ek hi jagah hai</b> (<code>api/dependencies.py</code>). <code>session.py</code> mein ab sirf database ka kaam hai, FastAPI ka <code>Depends</code> wahan import nahi hota. Isse DB layer FastAPI se alag ho gayi.</p>
+<p><b>POST ke baare mein ek design choice:</b> POST <code>-&gt; Shipment</code> return karta hai, yaani poori row <code>id</code> ke saath. GET aur PATCH <code>response_model=ShipmentRead</code> se <code>id</code> chhupate hain. Aisa isliye ki naya shipment banane wale ko uska id chahiye, warna woh baad mein GET, PATCH ya DELETE nahi kar paayega. Return annotation (<code>-&gt; Shipment</code>) bhi response model ka kaam karta hai; agar dono diye hon to <code>response_model=</code> jeetta hai.</p>
+</div>
+<div>
+<p><b>3. <code>estimated_delivery</code> ab timezone wala column hai</b> (<code>database/models.py</code>). Service <code>datetime.now(UTC)</code> use karta hai, jo timezone wali value hai, par column pehle timezone ke bina (<code>TIMESTAMP</code>) tha. asyncpg aise mismatch pe error de sakta hai. Ab:</p>
+<pre><span class="k">from</span> sqlalchemy <span class="k">import</span> Column, DateTime
+
+estimated_delivery: datetime = Field(
+    sa_column=Column(DateTime(timezone=True), nullable=False)
+)</pre>
+<p>Isse Postgres mein <code>TIMESTAMP WITH TIME ZONE NOT NULL</code> banta hai. <code>sa_column</code> se tum SQLModel ko seedha SQLAlchemy ka column de dete ho, jab SQLModel ka default type kaafi na ho.</p>
+<div class="note"><p><b>Ek baar ka kaam:</b> <code>create_all</code> sirf nayi tables banata hai, purani table ka column nahi badalta. Purani <code>shipment</code> table drop karo (<code>DROP TABLE shipment;</code>), server restart karo, aur table naye column ke saath ban jaayegi. Purana data chala jaayega. Asli projects mein yeh kaam Alembic migrations karte hain.</p></div>
+<p class="s" style="color:var(--mut)">Abhi bhi bacha hai: service <code>HTTPException</code> raise karta hai, jo HTTP ki cheez hai. Seekhte waqt theek hai; bade projects mein service apni exception raise karta hai aur router use HTTP error mein badalta hai.</p>
+</div>
+</div>
+</div></section>
+
+<!-- ============ CHEAT SHEET ============ -->
+<section id="cheat" class="band"><div class="wrap">
+<h2>Cheat sheet: har term ek line mein</h2>
+<div class="gl">
+<div><b>FastAPI()</b>Poori app. Routes, docs, lifespan sab isme.</div>
+<div><b>APIRouter</b>Routes ka group, prefix ke saath. App mein include_router se judta hai.</div>
+<div><b>@router.get / post / patch / delete</b>Decorator: "is URL + method pe yeh function chalao".</div>
+<div><b>HTTPException</b>Raise karo to FastAPI usse status code + detail wala JSON error bana deta hai.</div>
+<div><b>BaseModel (Pydantic)</b>Data ka shape + validation.</div>
+<div><b>Field(le=, ge=, max_length=)</b>Extra validation rules.</div>
+<div><b>response_model</b>Output ka filter aur shape.</div>
+<div><b>model_dump(exclude_none=True)</b>Model → dict, None fields chhod ke.</div>
+<div><b>SQLModel, table=True</b>Pydantic model jo Postgres table bhi hai.</div>
+<div><b>engine</b>Connection pool ka maalik. App mein ek.</div>
+<div><b>AsyncSession</b>Ek request ki DB baat-cheet. add, commit, refresh, delete.</div>
+<div><b>async_sessionmaker</b>Session banane ka template. App mein ek baar banta hai.</div>
+<div><b>expire_on_commit=False</b>Commit ke baad bhi fields memory mein rakho.</div>
+<div><b>Depends(func)</b>"Is value ke liye FastAPI func chalaye."</div>
+<div><b>Annotated[T, Depends(f)]</b>Type + recipe ek alias mein: SessionDep, ServiceDep.</div>
+<div><b>yield dependency</b>yield se pehle setup, baad mein cleanup. Har request pe.</div>
+<div><b>async def / await</b>Wait karte hue event loop doosra kaam kare.</div>
+<div><b>asyncpg</b>Postgres ka async driver.</div>
+<div><b>lifespan</b>Server start/stop pe chalne wala code.</div>
+<div><b>@asynccontextmanager</b>yield wale function ko async with layak banata hai.</div>
+<div><b>run_sync</b>Sync function ko async connection pe chalana.</div>
+<div><b>pydantic-settings</b>.env se typed settings.</div>
+<div><b>Scalar</b>API docs ka sundar UI, /scalar_docs pe.</div>
+</div>
+</div></section>
+
+<footer class="band foot"><div class="wrap">
+<p style="margin:0">Commit <code style="background:transparent;color:#fff">85d7105</code> ke code aur uske baad ke changes (session template, timezone column) ke hisaab se likha gaya. Server chalane ke liye: Postgres chalu karo, phir <code style="background:transparent;color:#fff">uv run fastapi dev main.py</code>.</p>
+</div></footer>
+
+<script>
+{
+const ns='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* ---------- hero route ---------- */
+const cx=[80,235,390,545,700,855,1010];
+const st=[['Client','browser / Scalar'],['main.py','app'],['router.py','submit_shipment'],['Depends','dependencies.py'],['Service','services/shipment'],['AsyncSession','session.py'],['PostgreSQL','database']];
+const segs=['HTTP request','include_router','ServiceDep?','service mila','await add()','SQL'];
+document.getElementById('stations').innerHTML=st.map((s,i)=>`<g class="st" data-i="${i}"><rect x="${cx[i]-66}" y="100" width="132" height="76" rx="10"/><text class="b" x="${cx[i]}" y="133" text-anchor="middle" style="font-size:15px">${s[0]}</text><text class="m" x="${cx[i]}" y="155" text-anchor="middle" style="font-size:11.5px;fill:#5b6170">${s[1]}</text></g>`).join('');
+document.getElementById('ticks').innerHTML=cx.map(x=>`<line class="rl" x1="${x}" y1="70" x2="${x}" y2="100"/>`).join('');
+document.getElementById('labs').innerHTML=segs.map((t,i)=>`<text class="lab" x="${(cx[i]+cx[i+1])/2}" y="58" text-anchor="middle">${t}</text>`).join('');
+const steps=[
+ [0,70,'Client request bhejta hai','Tum Scalar docs (/scalar_docs) ya browser se request bhejte ho: POST /shipment/ aur body mein JSON {"content", "weight", "destination"}.'],
+ [1,70,'main.py: app request leta hai','uvicorn ne main.py ka "app" chalaya hua hai. Router include_router se app mein juda hai, to /shipment wali request router ke paas jaati hai.'],
+ [2,70,'router.py: sahi function mila','URL + method match hua: POST /shipment/ → submit_shipment(). FastAPI body ko ShipmentCreate se validate karta hai. Galat data (jaise weight 30) ho to yahin 422 error, aage kuch nahi chalta.'],
+ [3,70,'Depends: chain khud banti hai','submit_shipment ko "service: ServiceDep" chahiye. FastAPI pehle get_session() chalata hai (session milta hai), phir get_shipment_service(session) se ShipmentService banata hai.'],
+ [4,70,'Service: asli kaam','Router bas "await service.add(data)" bolta hai. Service Shipment object banata hai: data + status="placed" + estimated_delivery = aaj + 3 din.'],
+ [5,70,'AsyncSession: notebook se DB tak','session.add() sirf memory mein likhta hai. await commit() changes Postgres ko bhejta hai. await refresh() naya id DB se wapas padhta hai.'],
+ [6,70,'PostgreSQL: row save','asyncpg ke through INSERT INTO shipment ... chalta hai. Row save hui, id mila. echo=True ki wajah se yeh SQL terminal mein dikhta hai.'],
+ [0,236,'Response wapas, session band','Shipment object JSON ban ke client tak jaata hai. Request khatam hote hi get_session() ka async with block khatam hota hai, aur session band (connection pool mein wapas).']
+];
+let cur=0;
+const tok=document.getElementById('tok'),T=document.getElementById('stT'),P=document.getElementById('stP'),dots=document.getElementById('dots');
+dots.innerHTML=steps.map((s,i)=>`<button data-i="${i}" aria-label="Step ${i+1}">${i+1}</button>`).join('');
+const show=i=>{cur=Math.max(0,Math.min(steps.length-1,i));const s=steps[cur];
+ const x=cur===7?545:cx[s[0]];tok.setAttribute('transform',`translate(${x} ${s[1]})`);
+ document.querySelectorAll('.route .st').forEach(g=>g.classList.toggle('on',+g.dataset.i===s[0]));
+ T.textContent=`Step ${cur+1} / ${steps.length}: ${s[2]}`;P.textContent=s[3];
+ dots.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===cur?'true':'false'));};
+document.getElementById('next').addEventListener('click',()=>show(cur+1));
+document.getElementById('prev').addEventListener('click',()=>show(cur-1));
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i);});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;const r=document.querySelector('.hero').getBoundingClientRect();if(r.bottom<0)return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1);});
+show(0);
+
+/* ---------- async timeline ---------- */
+const u=36,x0=140;
+const lane=(y,label,start)=>`<text class="s" x="20" y="${y+16}">${label}</text>
+<rect x="${x0+start*u}" y="${y}" width="${u}" height="22" fill="var(--blue)" rx="3"/>
+<rect x="${x0+(start+1)*u}" y="${y}" width="${5*u}" height="22" fill="url(#hatch)" stroke="var(--blue)" stroke-width="1" rx="3"/>
+<rect x="${x0+(start+6)*u}" y="${y}" width="${u}" height="22" fill="var(--blue)" rx="3"/>`;
+document.getElementById('syncL').innerHTML=lane(40,'Request A',0)+lane(70,'Request B',7)+lane(100,'Request C',14)+`<text class="s mu" x="${x0+21*u+8}" y="132">21 units</text>`;
+document.getElementById('asyncL').innerHTML=lane(180,'Request A',0)+lane(210,'Request B',1)+lane(240,'Request C',2)+`<text class="s mu" x="${x0+9*u+8}" y="200">9 units</text>`;
+
+/* ---------- sequence diagram ---------- */
+const L=[['Client',80],['FastAPI + router',265],['get_session()',445],['ShipmentService',620],['AsyncSession',790],['PostgreSQL',930]];
+const X=Object.fromEntries(L.map((l,i)=>[i,l[1]]));
+const M=[
+ [0,1,'POST /shipment/ + JSON',0,0],
+ [1,1,'validate → ShipmentCreate (422 agar galat)',0,0],
+ [1,2,'get_session()',0,0],
+ [2,1,'yield session (yahin ruka)',1,0],
+ [1,3,'get_shipment_service(session)',0,0],
+ [1,3,'await service.add(data)',0,0],
+ [3,4,'session.add(new_shipment)',0,0],
+ [3,4,'await commit()',0,1],
+ [4,5,'INSERT … ; COMMIT',0,1],
+ [3,4,'await refresh(new_shipment)',0,1],
+ [4,5,'SELECT … WHERE id = …',0,1],
+ [3,1,'return Shipment',1,0],
+ [1,0,'200 OK + JSON',1,0],
+ [1,2,'request khatam → session.close()',0,0]
+];
+let h=`<defs><marker id="sq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker><marker id="sqo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="aho" d="M0 0L10 5L0 10z"/></marker></defs>`;
+h+=L.map(([n,x])=>`<line class="life" x1="${x}" y1="52" x2="${x}" y2="640"/><rect class="${n==='PostgreSQL'?'bxb':'bx'}" x="${x-68}" y="12" width="136" height="40" rx="8"/><text class="b s" x="${x}" y="37" text-anchor="middle">${esc(n)}</text>`).join('');
+M.forEach(([a,b,t,ret,db],i)=>{const y=96+i*38,cls=db?'lno':'ln',mk=db?'sqo':'sq';
+ const num=`<circle cx="22" cy="${y-4}" r="11" fill="${db?'var(--orange)':'var(--panel)'}" stroke="var(--line)"/><text class="s b" x="22" y="${y+0.5}" text-anchor="middle" style="font-size:11.5px${db?';fill:#fff':''}">${i+1}</text>`;
+ if(a===b){h+=num+`<path class="${cls}" d="M${X[a]} ${y-8} h36 v16 h-34" marker-end="url(#${mk})"/><text class="s halo" x="${X[a]+44}" y="${y+4}">${esc(t)}</text>`;return;}
+ const x1=X[a],x2=X[b],dir=x2>x1?1:-1;
+ h+=num+`<line class="${cls}${ret?' dash':''}" x1="${x1}" y1="${y}" x2="${x2-dir*2}" y2="${y}" marker-end="url(#${mk})"/><text class="s halo${db?' or':''}" x="${(x1+x2)/2}" y="${y-7}" text-anchor="middle">${esc(t)}</text>`;
+});
+document.getElementById('seq').innerHTML=h;
+
+/* ---------- copy buttons ---------- */
+document.querySelectorAll('pre').forEach(p=>{const b=document.createElement('button');b.className='cp';b.type='button';b.textContent='Copy';
+ b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(p.innerText.replace(/Copy$/,'').trimEnd());b.textContent='Copied';}catch(e){b.textContent='Copy nahi hua';}setTimeout(()=>b.textContent='Copy',1500);});p.appendChild(b);});
+}
+</script>
+</body>
+</html>

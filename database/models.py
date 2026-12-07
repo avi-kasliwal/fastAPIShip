@@ -1,6 +1,7 @@
 from datetime import datetime
 from enum import Enum
 
+from sqlalchemy import Column, DateTime
 from sqlmodel import Field, SQLModel
 
 
@@ -19,4 +20,8 @@ class Shipment(SQLModel, table=True):
     weight: float = Field(le=25)
     destination: int
     status: ShipmentStatus
-    estimated_delivery: datetime
+    # timezone=True → Postgres column "TIMESTAMP WITH TIME ZONE" banega,
+    # jo datetime.now(UTC) jaisi timezone wali value store kar sakta hai
+    estimated_delivery: datetime = Field(
+        sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
