@@ -1,8 +1,4 @@
-from typing import Annotated
-
-from fastapi import Depends
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlmodel import SQLModel
 
 from database.config import settings
@@ -10,6 +6,12 @@ from database.config import settings
 engine = create_async_engine(
     url=settings.POSTGRES_URL,
     echo=True,
+)
+
+# Session banane ka template: app start pe ek hi baar banta hai
+async_session = async_sessionmaker(
+    bind=engine,
+    expire_on_commit=False,
 )
 
 
@@ -21,14 +23,5 @@ async def create_db_tables():
 
 
 async def get_session():
-    async_session = sessionmaker(
-        bind=engine,
-        class_=AsyncSession,
-        expire_on_commit=False,
-    )
-
     async with async_session() as session:
         yield session
-
-
-SessionDep = Annotated[AsyncSession, Depends(get_session)]
