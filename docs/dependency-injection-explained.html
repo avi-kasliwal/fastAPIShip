@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency Injection in fastAPIShip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Same visual system as codebase-explained.html: courier blue + parcel orange */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1120);--ink:light-dark(#15171d,#e7e9f1);--mut:light-dark(#5b6170,#9aa1b5);
+--panel:light-dark(#f1f4fb,#161c30);--line:light-dark(#cfd6e6,#2d3654);
+--blue:light-dark(#1d4ed8,#7ea3ff);--band:light-dark(#1d4ed8,#132a73);
+--orange:light-dark(#e2580f,#ff8a4c);--otint:light-dark(#fff1e8,#3a2214);--btint:light-dark(#e6edff,#1a2550);
+--green:light-dark(#137a3a,#5fd48b);--gtint:light-dark(#e6f6ec,#12301f);
+--red:light-dark(#b42318,#ff7a6e);--rtint:light-dark(#fdecea,#3a1714);
+--code:light-dark(#f6f7fa,#11162a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.4vw,38px);font-weight:800}
+h3{font-size:21px;font-weight:600;margin-top:1.4em}
+p{margin:0 0 1em;max-width:72ch}
+a{color:var(--blue)}
+ul,ol{max-width:72ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--band);color:#fff}
+.hero p{color:#e3e9ff;font-size:18px}
+.hero a{color:#fff}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;background:var(--bg)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.nav a{text-decoration:none;color:var(--ink);white-space:nowrap}
+.nav a:hover{color:var(--blue)}
+section{border-bottom:1px solid var(--line)}
+.two{display:grid;gap:28px 40px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:18px 0 26px}
+figcaption{font-size:15px;color:var(--mut);margin-top:8px;max-width:75ch}
+.dia{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.dia svg{display:block;width:100%;height:auto;min-width:760px}
+.dia.sm svg{min-width:520px}
+svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--ink);font-size:14px}
+svg .b{font-weight:700}
+svg .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+svg .s{font-size:12.5px}
+svg .mu{fill:var(--mut)}
+svg .or{fill:var(--orange)}
+svg .bl{fill:var(--blue)}
+svg .gr{fill:var(--green)}
+svg .rd{fill:var(--red)}
+svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+svg .bx{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+svg .bxo{fill:var(--otint);stroke:var(--orange);stroke-width:2}
+svg .bxb{fill:var(--btint);stroke:var(--blue);stroke-width:1.5}
+svg .bxg{fill:var(--gtint);stroke:var(--green);stroke-width:1.5}
+svg .bxr{fill:var(--rtint);stroke:var(--red);stroke-width:1.5}
+svg .ln{stroke:var(--ink);stroke-width:1.6;fill:none}
+svg .lnb{stroke:var(--blue);stroke-width:2;fill:none}
+svg .lno{stroke:var(--orange);stroke-width:2;fill:none}
+svg .lng{stroke:var(--green);stroke-width:2;fill:none}
+svg .lnr{stroke:var(--red);stroke-width:2;fill:none}
+svg .dash{stroke-dasharray:5 5}
+svg .ah{fill:var(--ink)}
+svg .ahb{fill:var(--blue)}
+svg .aho{fill:var(--orange)}
+svg .ahg{fill:var(--green)}
+svg .ahr{fill:var(--red)}
+/* stepper diagram */
+#flow .nd rect{fill:var(--panel);stroke:var(--line);stroke-width:1.5;transition:fill .3s,stroke .3s}
+#flow .nd.on rect{fill:var(--otint);stroke:var(--orange);stroke-width:3}
+#flow .ar{opacity:.18;transition:opacity .3s}
+#flow .ar.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#flow .nd rect,#flow .ar{transition:none}}
+.stepbox{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--panel);margin-top:14px}
+.stepbox h3{margin:0 0 6px;font-size:20px}
+.stepbox p{margin:0 0 10px}
+.ctr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+button{font:600 16px "Atkinson Hyperlegible",sans-serif;min-height:44px;min-width:44px;padding:0 16px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
+button:hover{background:var(--btint)}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+button.fill{background:var(--blue);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{min-width:40px;padding:0;font-size:14px;border-width:1.5px}
+.dots button[aria-current=true]{background:var(--orange);border-color:var(--orange);color:#fff}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-selected=true]{background:var(--blue);color:var(--bg)}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:14px/1.55 "JetBrains Mono",ui-monospace,monospace;margin:0 0 1em}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+p code,li code,td code{background:var(--panel);padding:1px 5px;border-radius:5px}
+pre .c{color:var(--mut)}
+pre .k{color:var(--blue);font-weight:600}
+pre .hl{background:var(--otint);display:inline-block;width:100%}
+pre .bad{background:var(--rtint);display:inline-block;width:100%}
+pre .ok{background:var(--gtint);display:inline-block;width:100%}
+.note{background:var(--otint);border-radius:12px;padding:14px 18px;margin:0 0 1em}
+.note.b{background:var(--btint)}
+.note.g{background:var(--gtint)}
+.note.r{background:var(--rtint)}
+.note p:last-child{margin:0}
+.verdict{list-style:none;padding:0;margin:0 0 1em}
+.verdict li{padding:6px 0 6px 30px;position:relative;border-bottom:1px solid var(--line)}
+.verdict li::before{position:absolute;left:4px;top:6px;font-weight:700}
+.verdict li.y::before{content:"✓";color:var(--green)}
+.verdict li.n::before{content:"✗";color:var(--red)}
+.meta{font-size:14px;color:var(--mut);margin:-4px 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Archivo,sans-serif;font-weight:600;font-size:15px}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:7px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700}}
+/* pool simulator */
+.pool{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;margin:14px 0}
+.slot{aspect-ratio:1;border-radius:8px;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;font:600 12px "JetBrains Mono",monospace;color:var(--mut);transition:background .25s,border-color .25s}
+.slot.busy{background:var(--btint);border-color:var(--blue);color:var(--blue)}
+.slot.leak{background:var(--rtint);border-color:var(--red);color:var(--red)}
+.slot.ovf{border-style:dashed}
+@media(max-width:600px){.pool{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.log{font:13.5px/1.5 "JetBrains Mono",monospace;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:10px 12px;height:150px;overflow-y:auto}
+.log div.e{color:var(--red);font-weight:600}
+.log div.o{color:var(--green)}
+.kpis{display:flex;gap:10px 22px;flex-wrap:wrap;font-size:15px}
+.kpis b{font-family:"JetBrains Mono",monospace}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px}
+.gl div{background:var(--panel);border-radius:10px;padding:12px 14px;font-size:15.5px}
+.gl b{display:block;font-family:"JetBrains Mono",monospace;font-size:14px;margin-bottom:3px}
+.foot{background:var(--band);color:#e3e9ff;font-size:15px}
+.foot a{color:#fff}
+</style>
+</head>
+<body>
+
+<header class="hero band">
+<div class="wrap">
+<p style="margin:0 0 6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px">fastAPIShip · Concept explainer</p>
+<h1>Dependency Injection (DI), simple bhasha mein</h1>
+<p>Ek line mein: <b>function khud cheezein nahi banata, woh bas bolta hai "mujhe yeh chahiye", aur FastAPI woh cheez bana ke de deta hai.</b> Is page pe hum dekhenge DI kya hai, hamare project mein kahan use ho raha hai, aur agar DI na ho toh code kaisa dikhega aur kya problems aayengi.</p>
+<p>Restaurant socho: chef (endpoint) market jaake sabzi nahi khareedta. Chef bolta hai "mujhe tamatar chahiye", aur supplier (FastAPI) roz fresh tamatar kitchen mein rakh deta hai, aur khana banne ke baad bacha hua kachra bhi utha le jaata hai. Chef ka kaam sirf khana banana hai.</p>
+</div>
+</header>
+
+<nav class="nav" aria-label="Sections">
+<a href="#what">1. DI kya hai</a>
+<a href="#fastapi">2. FastAPI mein DI</a>
+<a href="#ours">3. Hamare project mein</a>
+<a href="#walk">4. Ek request, step by step</a>
+<a href="#without">5. DI ke bina code</a>
+<a href="#pool">6. Leak simulator</a>
+<a href="#impact">7. Impact table</a>
+<a href="#testing">8. Testing bonus</a>
+<a href="#gotchas">9. Galtiyaan</a>
+</nav>
+
+<!-- 1 -->
+<section id="what" class="band">
+<div class="wrap">
+<h2>1. Dependency Injection kya hai?</h2>
+<div class="two">
+<div>
+<p><b>Dependency</b> = koi bhi cheez jo ek function ko kaam karne ke liye chahiye. Hamare case mein: database <code>session</code>, ya <code>ShipmentService</code>.</p>
+<p><b>Injection</b> = woh cheez bahar se andar "daal" dena. Function ko khud nahi banana padta.</p>
+<p>Toh do tareeke hain:</p>
+<ul>
+<li><b>Khud banao (bina DI):</b> function ke andar likho <code>session = async_session()</code>. Function ko pata hona chahiye ki session kaise banta hai, aur use band bhi khud karna padega.</li>
+<li><b>Maang lo (DI):</b> function ke parameter mein likho <code>service: ServiceDep</code>. Banana, dena aur band karna, sab FastAPI karega.</li>
+</ul>
+<div class="note b"><p><b>Yaad rakhne wali baat:</b> DI ka matlab hai "kya chahiye" aur "kaise banta hai" ko alag kar dena. Endpoint sirf "kya" jaanta hai. "Kaise" ek hi jagah likha hota hai (<code>api/dependencies.py</code> aur <code>database/session.py</code>).</p></div>
+</div>
+<figure>
+<div class="dia sm">
+<svg viewBox="0 0 560 330" role="img" aria-label="Comparison: without DI the function creates the session itself; with DI the function asks and FastAPI gives it">
+<defs>
+<marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ahr"/></marker>
+<marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ahg"/></marker>
+</defs>
+<text x="20" y="26" class="b rd">Bina DI: function sab kuch khud karta hai</text>
+<rect x="20" y="40" width="520" height="110" rx="10" class="bxr"/>
+<text x="40" y="66" class="b">endpoint()</text>
+<text x="40" y="90" class="m">1. session banao      (khud)</text>
+<text x="40" y="110" class="m">2. service banao      (khud)</text>
+<text x="40" y="130" class="m">3. kaam karo  +  4. session band karo (khud)</text>
+<text x="20" y="190" class="b gr">DI ke saath: function sirf maangta hai</text>
+<rect x="20" y="205" width="200" height="100" rx="10" class="bxg"/>
+<text x="40" y="232" class="b">endpoint(service)</text>
+<text x="40" y="258" class="m">sirf kaam karo</text>
+<text x="40" y="280" class="s mu">"mujhe service chahiye"</text>
+<rect x="340" y="205" width="200" height="100" rx="10" class="bxb"/>
+<text x="360" y="232" class="b">FastAPI</text>
+<text x="360" y="256" class="s">session banata hai,</text>
+<text x="360" y="274" class="s">service banata hai,</text>
+<text x="360" y="292" class="s">baad mein band karta hai</text>
+<path d="M222,235 H336" class="lng dash" marker-end="url(#m2)"/>
+<text x="279" y="228" text-anchor="middle" class="s halo">maango</text>
+<path d="M338,275 H224" class="lng" marker-end="url(#m2)"/>
+<text x="281" y="295" text-anchor="middle" class="s halo">ready cheez</text>
+</svg>
+</div>
+<figcaption>Upar: endpoint ke paas 4 kaam hain. Neeche: endpoint ke paas sirf 1 kaam hai, baaki FastAPI sambhalta hai.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section id="fastapi" class="band">
+<div class="wrap">
+<h2>2. FastAPI mein DI kaise kaam karta hai?</h2>
+<div class="two">
+<div>
+<p>FastAPI mein DI ka ek hi main tool hai: <code>Depends(...)</code>. Aap ek normal function likhte ho (isko <b>dependency</b> bolte hain), aur endpoint ke parameter mein <code>Depends(us_function)</code> likh dete ho.</p>
+<p>Jab request aati hai, FastAPI:</p>
+<ol>
+<li>Endpoint ke parameters padhta hai.</li>
+<li>Jis parameter pe <code>Depends(f)</code> laga hai, uske liye pehle <code>f</code> ko call karta hai.</li>
+<li>Agar <code>f</code> ko bhi kuch chahiye (uske parameter pe bhi <code>Depends</code> hai), toh pehle woh call hota hai. Isko <b>sub-dependency</b> bolte hain. Ek chain ban jaati hai.</li>
+<li><code>f</code> jo return (ya <code>yield</code>) karta hai, woh value endpoint ko de deta hai.</li>
+</ol>
+<h3>3 khaas baatein</h3>
+<ul>
+<li><b><code>yield</code> wali dependency:</b> <code>yield</code> se pehle ka code = setup (session kholo). <code>yield</code> ke baad ka code = cleanup (session band karo). FastAPI request khatam hone par cleanup khud chala deta hai.</li>
+<li><b>Har request ki apni copy:</b> dependency har request ke liye naye sire se chalti hai. Do users ki requests ka session kabhi share nahi hota.</li>
+<li><b>Ek request mein cache:</b> agar ek hi request mein same dependency do jagah maangi gayi, FastAPI usko ek hi baar call karta hai aur same value dono jagah deta hai.</li>
+</ul>
+</div>
+<div>
+<p>Sabse chhota example:</p>
+<pre><span class="k">from</span> fastapi <span class="k">import</span> Depends, FastAPI
+
+app = FastAPI()
+
+<span class="c"># 1. Dependency: ek normal function</span>
+<span class="k">def</span> get_greeting():
+    <span class="k">return</span> <span class="c">"Namaste"</span>
+
+<span class="c"># 2. Endpoint bas maangta hai</span>
+<span class="hl">@app.get(<span class="c">"/"</span>)</span>
+<span class="hl"><span class="k">def</span> home(msg: str = Depends(get_greeting)):</span>
+    <span class="k">return</span> {<span class="c">"msg"</span>: msg}   <span class="c"># msg = "Namaste"</span></pre>
+<p><code>Annotated</code> wala tareeka (jo hamare project mein hai) same cheez hai, bas chhota likhne ke liye ek naam de dete hain:</p>
+<pre><span class="k">from</span> typing <span class="k">import</span> Annotated
+
+GreetDep = Annotated[str, Depends(get_greeting)]
+
+<span class="k">def</span> home(msg: GreetDep):   <span class="c"># same result</span>
+    ...</pre>
+<div class="note"><p><code>Annotated[str, Depends(...)]</code> ka matlab: "type <code>str</code> hai, aur iski value <code>get_greeting</code> se aayegi". Ek baar naam rakh do, phir har endpoint mein reuse karo.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section id="ours" class="band">
+<div class="wrap">
+<h2>3. Hamare project mein DI kahan hai?</h2>
+<p>Poora DI setup sirf do files mein hai. Chain aisi hai: <b>endpoint</b> ko <code>ServiceDep</code> chahiye → woh <code>get_shipment_service</code> se banta hai → usko <code>SessionDep</code> chahiye → woh <code>get_session</code> se banta hai → woh <code>async_session</code> (sessionmaker) aur <code>engine</code> use karta hai.</p>
+<div class="two">
+<div>
+<p class="meta">database/session.py</p>
+<pre><span class="c"># Session banane ka template: app start pe ek hi baar banta hai</span>
+async_session = async_sessionmaker(
+    bind=engine,
+    expire_on_commit=<span class="k">False</span>,
+)
+
+<span class="hl"><span class="k">async def</span> get_session():</span>
+<span class="hl">    <span class="k">async with</span> async_session() <span class="k">as</span> session:</span>
+<span class="hl">        <span class="k">yield</span> session</span></pre>
+<p class="meta">api/dependencies.py</p>
+<pre><span class="hl">SessionDep = Annotated[AsyncSession, Depends(get_session)]</span>
+
+
+<span class="k">def</span> get_shipment_service(session: SessionDep):
+    <span class="k">return</span> ShipmentService(session)
+
+
+<span class="hl">ServiceDep = Annotated[ShipmentService, Depends(get_shipment_service)]</span></pre>
+<p class="meta">api/router.py (har endpoint)</p>
+<pre><span class="k">async def</span> submit_shipment(
+    data: ShipmentCreate,
+<span class="hl">    service: ServiceDep,</span>
+) -&gt; Shipment:
+    <span class="k">return await</span> service.add(data)</pre>
+</div>
+<figure style="margin-top:0">
+<div class="dia sm">
+<svg viewBox="0 0 520 560" role="img" aria-label="Dependency tree: endpoint needs ServiceDep which is get_shipment_service, which needs SessionDep which is get_session, which uses async_session and engine. Values come back up.">
+<defs>
+<marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ah"/></marker>
+<marker id="d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="aho"/></marker>
+</defs>
+<rect x="60" y="20" width="280" height="64" rx="10" class="bxb"/>
+<text x="200" y="46" text-anchor="middle" class="b">Endpoints (router.py)</text>
+<text x="200" y="68" text-anchor="middle" class="m">get / post / patch / delete</text>
+
+<rect x="60" y="130" width="280" height="64" rx="10" class="bx"/>
+<text x="200" y="156" text-anchor="middle" class="b">ServiceDep</text>
+<text x="200" y="178" text-anchor="middle" class="m">get_shipment_service()</text>
+
+<rect x="60" y="240" width="280" height="64" rx="10" class="bx"/>
+<text x="200" y="266" text-anchor="middle" class="b">SessionDep</text>
+<text x="200" y="288" text-anchor="middle" class="m">get_session()</text>
+
+<rect x="60" y="350" width="280" height="64" rx="10" class="bx"/>
+<text x="200" y="376" text-anchor="middle" class="b">async_session</text>
+<text x="200" y="398" text-anchor="middle" class="s mu">sessionmaker, app start pe 1 baar</text>
+
+<rect x="60" y="460" width="280" height="64" rx="10" class="bx"/>
+<text x="200" y="486" text-anchor="middle" class="b">engine → PostgreSQL</text>
+<text x="200" y="508" text-anchor="middle" class="s mu">connection pool</text>
+
+<g class="ln">
+<path d="M150,86 V126" marker-end="url(#d1)"/>
+<path d="M150,196 V236" marker-end="url(#d1)"/>
+<path d="M150,306 V346" marker-end="url(#d1)"/>
+<path d="M150,416 V456" marker-end="url(#d1)"/>
+</g>
+<text x="140" y="112" text-anchor="end" class="s halo">chahiye</text>
+<text x="140" y="222" text-anchor="end" class="s halo">chahiye</text>
+<text x="140" y="332" text-anchor="end" class="s halo">use karta</text>
+<text x="140" y="442" text-anchor="end" class="s halo">bind</text>
+
+<g class="lno">
+<path d="M250,238 V198" marker-end="url(#d2)"/>
+<path d="M250,128 V88" marker-end="url(#d2)"/>
+</g>
+<text x="260" y="222" class="s or halo">session milta hai</text>
+<text x="260" y="112" class="s or halo">service milta hai</text>
+
+<text x="360" y="150" class="s mu">Har request</text>
+<text x="360" y="168" class="s mu">pe naya</text>
+<text x="360" y="260" class="s mu">Har request</text>
+<text x="360" y="278" class="s mu">pe naya +</text>
+<text x="360" y="296" class="s mu">auto close</text>
+<text x="360" y="370" class="s mu">Sirf ek baar</text>
+<text x="360" y="388" class="s mu">(import time)</text>
+<text x="360" y="480" class="s mu">Sirf ek baar</text>
+</svg>
+</div>
+<figcaption>Kaali arrows: "mujhe yeh chahiye" (neeche jaati hain). Orange arrows: ready value wapas upar aati hai. Upar ke do box har request pe naye bante hain, neeche ke do app start pe ek hi baar.</figcaption>
+</figure>
+</div>
+<div class="note g"><p><b>Result:</b> chaaron endpoints (<code>get_shipment</code>, <code>submit_shipment</code>, <code>update_shipment</code>, <code>delete_shipment</code>) mein session ka ek bhi line nahi hai. Sab sirf <code>service: ServiceDep</code> likhte hain. Session kaise banta hai, kab band hota hai, woh sirf ek jagah (<code>get_session</code>) likha hai.</p></div>
+</div>
+</section>
+
+<!-- 4 -->
+<section id="walk" class="band">
+<div class="wrap">
+<h2>4. Ek request mein DI kaise chalta hai (step by step)</h2>
+<p><b>Next</b> dabao aur dekho <code>POST /shipment/</code> request aane par FastAPI kis order mein cheezein banata aur band karta hai. Keyboard ke ← → arrow keys bhi chalenge.</p>
+<figure>
+<div class="dia">
+<svg id="flow" viewBox="0 0 1000 300" role="img" aria-label="Request flow diagram that highlights the current step: client, endpoint, get_shipment_service, get_session, PostgreSQL">
+<defs>
+<marker id="f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ah"/></marker>
+<marker id="f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="aho"/></marker>
+<marker id="f3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ahg"/></marker>
+</defs>
+<g class="nd" id="n-client"><rect x="10" y="100" width="130" height="80" rx="10"/><text x="75" y="135" text-anchor="middle" class="b">Client</text><text x="75" y="157" text-anchor="middle" class="s mu">Swagger / curl</text></g>
+<g class="nd" id="n-ep"><rect x="200" y="100" width="170" height="80" rx="10"/><text x="285" y="135" text-anchor="middle" class="b">submit_shipment</text><text x="285" y="157" text-anchor="middle" class="m">service: ServiceDep</text></g>
+<g class="nd" id="n-svc"><rect x="430" y="100" width="180" height="80" rx="10"/><text x="520" y="135" text-anchor="middle" class="b">get_shipment_service</text><text x="520" y="157" text-anchor="middle" class="m">session: SessionDep</text></g>
+<g class="nd" id="n-sess"><rect x="670" y="100" width="150" height="80" rx="10"/><text x="745" y="135" text-anchor="middle" class="b">get_session</text><text x="745" y="157" text-anchor="middle" class="m">yield session</text></g>
+<g class="nd" id="n-pg"><rect x="870" y="100" width="120" height="80" rx="10"/><text x="930" y="135" text-anchor="middle" class="b">PostgreSQL</text><text x="930" y="157" text-anchor="middle" class="s mu">via pool</text></g>
+
+<g class="ar" id="a-req"><path d="M142,118 H196" class="ln" marker-end="url(#f1)"/><text x="169" y="90" text-anchor="middle" class="s">POST</text></g>
+<g class="ar" id="a-n1"><path d="M372,118 H426" class="ln dash" marker-end="url(#f1)"/><text x="399" y="90" text-anchor="middle" class="s">chahiye</text></g>
+<g class="ar" id="a-n2"><path d="M612,118 H666" class="ln dash" marker-end="url(#f1)"/><text x="639" y="90" text-anchor="middle" class="s">chahiye</text></g>
+<g class="ar" id="a-v1"><path d="M668,162 H614" class="lno" marker-end="url(#f2)"/><text x="641" y="205" text-anchor="middle" class="s or">session</text></g>
+<g class="ar" id="a-v2"><path d="M428,162 H374" class="lno" marker-end="url(#f2)"/><text x="401" y="205" text-anchor="middle" class="s or">service</text></g>
+<g class="ar" id="a-db"><path d="M285,182 V250 H930 V184" class="lnb" marker-end="url(#f1)"/><text x="600" y="243" text-anchor="middle" class="s bl halo">service.add() → INSERT (session ke through)</text></g>
+<g class="ar" id="a-resp"><path d="M198,162 H144" class="lng" marker-end="url(#f3)"/><text x="171" y="205" text-anchor="middle" class="s gr">201 JSON</text></g>
+<g class="ar" id="a-close"><path d="M745,98 C745,40 820,40 820,70 C820,90 800,98 790,98" class="lng" marker-end="url(#f3)"/><text x="840" y="50" class="s gr">yield ke baad: close()</text></g>
+</svg>
+</div>
+</figure>
+<div class="stepbox" aria-live="polite">
+<h3 id="st-title"></h3>
+<p id="st-text"></p>
+<pre id="st-code"></pre>
+</div>
+<div class="ctr">
+<button id="prev" aria-label="Previous step">← Back</button>
+<button id="next" class="fill">Next →</button>
+<div class="dots" id="dots" role="group" aria-label="Jump to step"></div>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section id="without" class="band">
+<div class="wrap">
+<h2>5. Agar DI use na karein toh code kaisa hoga?</h2>
+<p>Session toh phir bhi chahiye. Toh endpoint ya service ko khud banana padega. Iske 3 aam tareeke hain, aur teeno mein problem hai. Tabs pe click karke compare karo.</p>
+<div class="tabs" role="tablist" aria-label="Code variants">
+<button role="tab" aria-selected="true" data-v="0">✓ DI ke saath (abhi)</button>
+<button role="tab" aria-selected="false" data-v="1">① Har endpoint mein session</button>
+<button role="tab" aria-selected="false" data-v="2">② Ek global session</button>
+<button role="tab" aria-selected="false" data-v="3">③ Service khud banaye</button>
+</div>
+<div class="two">
+<div>
+<p class="meta" id="v-file"></p>
+<pre id="v-code" role="tabpanel"></pre>
+</div>
+<div>
+<h3 id="v-title" style="margin-top:0"></h3>
+<p id="v-desc"></p>
+<ul class="verdict" id="v-list"></ul>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section id="pool" class="band">
+<div class="wrap">
+<h2>6. Leak simulator: session band karna bhool gaye toh?</h2>
+<div class="two">
+<div>
+<p>Hamara <code>engine</code> ek <b>connection pool</b> rakhta hai. SQLAlchemy ka default: <b>5 connections</b> pool mein + <b>10 extra</b> (overflow) = ek time pe max <b>15</b>. Har session kaam ke time ek connection udhaar leta hai, aur close hone pe wapas deta hai.</p>
+<p>DI mein <code>get_session</code> ka <code>async with</code> session ko hamesha band karta hai, error aaye tab bhi. Bina DI ke, agar ek bhi endpoint mein close bhool gaye (ya beech mein exception aa gaya), toh woh connection kabhi wapas nahi aata.</p>
+<p>Neeche buttons dabao. Blue = abhi use ho raha hai. Red = leak (kabhi wapas nahi aayega). Dashed border wale slots overflow ke hain.</p>
+<div class="note r"><p>15 leak ke baad nayi request ko connection nahi milega. Woh <code>pool_timeout</code> (default 30 second) tak rukegi, phir <code>TimeoutError</code>. Matlab poori app hang ho jaati hai, jab tak server restart na karo.</p></div>
+</div>
+<div>
+<div class="kpis"><span>Free: <b id="k-free">15</b></span><span>Busy: <b id="k-busy">0</b></span><span>Leaked: <b id="k-leak">0</b></span></div>
+<div class="pool" id="poolgrid" aria-label="Connection pool slots"></div>
+<div class="ctr" style="margin-top:0">
+<button id="r-di" class="fill">Request bhejo (DI ke saath)</button>
+<button id="r-leak" style="border-color:var(--red);color:var(--red)">Request bhejo (bina DI, close bhool gaye)</button>
+<button id="r-reset">Reset</button>
+</div>
+<div class="log" id="plog" aria-live="polite" style="margin-top:12px"></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section id="impact" class="band">
+<div class="wrap">
+<h2>7. Impact: DI hatane se kya badlega?</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Baat</th><th>DI ke saath (abhi)</th><th>DI ke bina</th></tr></thead>
+<tbody>
+<tr><td data-l="Baat"><b>Repeat code</b></td><td data-l="DI ke saath">Session logic 1 jagah (<code>get_session</code>). Endpoint mein 1 line: <code>service: ServiceDep</code>.</td><td data-l="DI ke bina">Har endpoint mein <code>async with async_session()</code> + <code>ShipmentService(session)</code>. 4 endpoints = 4 copies. Naye endpoint pe phir copy.</td></tr>
+<tr><td data-l="Baat"><b>Session close</b></td><td data-l="DI ke saath">FastAPI <code>yield</code> ke baad khud close karta hai, error aaye tab bhi.</td><td data-l="DI ke bina">Developer ko yaad rakhna padega. Ek jagah bhoole = connection leak = app hang.</td></tr>
+<tr><td data-l="Baat"><b>Ek request = ek session</b></td><td data-l="DI ke saath">Guaranteed. Har request ka apna session.</td><td data-l="DI ke bina">Global session banaya toh saari requests ek hi session share karengi. <code>AsyncSession</code> ek saath kai tasks ke liye safe nahi hai: data mix, ajeeb errors.</td></tr>
+<tr><td data-l="Baat"><b>Badlaav karna</b></td><td data-l="DI ke saath">Session ka setup badalna hai (jaise logging, ya auto-rollback)? Sirf <code>get_session</code> badlo.</td><td data-l="DI ke bina">Har endpoint (ya service method) mein jaake badlo. Ek miss ho gaya toh bug.</td></tr>
+<tr><td data-l="Baat"><b>Testing</b></td><td data-l="DI ke saath"><code>app.dependency_overrides</code> se ek line mein test DB ya fake service laga sakte ho.</td><td data-l="DI ke bina">Session code ke andar hard-coded hai. Test ke liye monkeypatch ya asli Postgres chahiye.</td></tr>
+<tr><td data-l="Baat"><b>Coupling</b></td><td data-l="DI ke saath"><code>ShipmentService</code> ko bas ek session chahiye, kahan se aaya usko farak nahi padta.</td><td data-l="DI ke bina">Router (ya service) ko <code>database/session.py</code> ka andar ka detail pata hona chahiye. Sab files aapas mein chipki hui.</td></tr>
+<tr><td data-l="Baat"><b>Readability</b></td><td data-l="DI ke saath">Endpoint padho toh sirf business logic dikhta hai.</td><td data-l="DI ke bina">Har endpoint mein plumbing (session kholna/band karna) business logic ke beech mein.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="note b" style="margin-top:18px"><p><b>Kya kuch bhi nahi badlega?</b> Haan: API ka URL, request/response ka shape, Swagger docs, sab same rahega. DI andar ka maamla hai. User ko farak nahi dikhega, jab tak leak ya shared-session wala bug production mein na aaye.</p></div>
+</div>
+</section>
+
+<!-- 8 -->
+<section id="testing" class="band">
+<div class="wrap">
+<h2>8. Testing bonus: DI ka sabse bada fayda</h2>
+<div class="two">
+<div>
+<p>Repo mein abhi tests nahi hain, lekin jab likhoge tab DI bahut kaam aayega. FastAPI mein <code>app.dependency_overrides</code> naam ka ek dictionary hai. Usme likh do "<code>get_session</code> ki jagah <code>get_test_session</code> use karo", aur poori chain apne aap test DB pe chalegi. Endpoint, router ya service, kuch nahi badalna padta.</p>
+<p class="meta">Example (sirf samajhne ke liye, repo mein yeh file nahi hai)</p>
+<pre><span class="k">from</span> main <span class="k">import</span> app
+<span class="k">from</span> database.session <span class="k">import</span> get_session
+
+test_engine = create_async_engine(<span class="c">"postgresql+asyncpg://.../test_db"</span>)
+TestSession = async_sessionmaker(bind=test_engine, expire_on_commit=<span class="k">False</span>)
+
+<span class="k">async def</span> get_test_session():
+    <span class="k">async with</span> TestSession() <span class="k">as</span> session:
+        <span class="k">yield</span> session
+
+<span class="hl">app.dependency_overrides[get_session] = get_test_session</span>
+<span class="c"># Ab har request test_db use karegi</span></pre>
+<p>Toggle dabao aur diagram mein dekho kaun sa hissa badla:</p>
+<button id="ovr" aria-pressed="false">Override ON karo</button>
+</div>
+<figure style="margin-top:0">
+<div class="dia sm">
+<svg viewBox="0 0 520 330" role="img" aria-label="Override diagram: endpoint and service stay the same, only the session provider swaps between real Postgres and a test database">
+<defs><marker id="o1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ah"/></marker></defs>
+<rect x="40" y="20" width="200" height="56" rx="10" class="bx"/><text x="140" y="53" text-anchor="middle" class="b">Endpoint</text>
+<rect x="40" y="120" width="200" height="56" rx="10" class="bx"/><text x="140" y="153" text-anchor="middle" class="b">ShipmentService</text>
+<rect id="o-box" x="40" y="220" width="200" height="56" rx="10" class="bxb"/><text id="o-fn" x="140" y="253" text-anchor="middle" class="m">get_session</text>
+<rect id="o-db" x="320" y="220" width="170" height="56" rx="10" class="bxb"/><text id="o-dbt" x="405" y="253" text-anchor="middle" class="b">Asli Postgres</text>
+<path d="M140,78 V116" class="ln" marker-end="url(#o1)"/>
+<path d="M140,178 V216" class="ln" marker-end="url(#o1)"/>
+<path d="M242,248 H316" class="ln" marker-end="url(#o1)"/>
+<text x="270" y="52" class="s gr">badla nahi</text>
+<text x="270" y="152" class="s gr">badla nahi</text>
+<text id="o-note" x="40" y="310" class="s mu">Override OFF: normal app</text>
+</svg>
+</div>
+<figcaption>Sirf sabse neeche wala dabba (dependency) badalta hai. Upar ka code waise ka waisa.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<!-- 9 -->
+<section id="gotchas" class="band">
+<div class="wrap">
+<h2>9. Aam galtiyaan aur yaad rakhne wali baatein</h2>
+<div class="gl">
+<div><b>Depends(get_session) ✓</b>Function ka naam do, call mat karo. <code>Depends(get_session())</code> ✗ galat hai: woh turant chal jaayega, FastAPI ko function nahi milega.</div>
+<div><b>Raw session mat lo</b>Naye endpoint mein <code>service: ServiceDep</code> lo, <code>SessionDep</code> nahi. Database ka kaam service ke andar rakho (yeh project ka rule hai).</div>
+<div><b>yield = setup + cleanup</b><code>yield</code> se pehle kholo, baad mein band karo. <code>async with</code> isko automatic kar deta hai.</div>
+<div><b>Har request naya</b>Dependency har request pe phir se chalti hai. Isliye wahan bhaari kaam (engine banana) mat karo. Engine module level pe ek baar banta hai.</div>
+<div><b>Ek request mein cache</b>Same request mein do jagah <code>SessionDep</code> maanga, toh dono ko same session milega. Alag chahiye toh <code>Depends(f, use_cache=False)</code>.</div>
+<div><b>Service mein HTTPException</b>Hamari service 404 khud raise karti hai. Woh bhi chalta hai, kyunki service FastAPI ke andar hi call hoti hai.</div>
+</div>
+</div>
+</section>
+
+<footer class="foot band">
+<div class="wrap">
+<p><b>Ek line ka summary:</b> DI ki wajah se hamare endpoints sirf <code style="background:rgba(255,255,255,.15)">service: ServiceDep</code> maangte hain, aur session banana, dena aur band karna FastAPI ek hi jagah (<code style="background:rgba(255,255,255,.15)">get_session</code>) se sambhalta hai. DI hatao toh har endpoint mein copy-paste, leak ka khatra, aur testing mushkil.</p>
+<p style="margin:0">Poore codebase ka explainer: <a href="codebase-explained.html">codebase-explained.html</a></p>
+</div>
+</footer>
+
+<script>
+/* ---------- Step-by-step flow ---------- */
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const hl = s => '<span class="hl">' + esc(s) + '</span>';
+const steps = [
+ {t:"1. Request aayi", n:["n-client","n-ep"], a:["a-req"],
+  x:"Client ne POST /shipment/ bheja. FastAPI ne dekha ki yeh request submit_shipment ke paas jaayegi, aur uska signature padha.",
+  c:[ "async def submit_shipment(", hl("    data: ShipmentCreate,   # JSON body se"), hl("    service: ServiceDep,    # Depends se!"), ") -> Shipment:" ]},
+ {t:"2. Endpoint ko service chahiye", n:["n-ep","n-svc"], a:["a-n1"],
+  x:"ServiceDep ke andar Depends(get_shipment_service) hai. Toh FastAPI ko pehle get_shipment_service chalana hoga. Lekin ruko, usko bhi kuch chahiye...",
+  c:[ hl("ServiceDep = Annotated[ShipmentService, Depends(get_shipment_service)]"), "", "def get_shipment_service(session: SessionDep):", "    return ShipmentService(session)" ]},
+ {t:"3. Service ko session chahiye", n:["n-svc","n-sess"], a:["a-n1","a-n2"],
+  x:"get_shipment_service ka parameter SessionDep hai, jo Depends(get_session) hai. get_session ko kuch nahi chahiye, toh chain yahan khatam. FastAPI sabse neeche se shuru karega.",
+  c:[ hl("def get_shipment_service(session: SessionDep):"), "", hl("SessionDep = Annotated[AsyncSession, Depends(get_session)]") ]},
+ {t:"4. get_session chala, session bana", n:["n-sess"], a:["a-n2"],
+  x:"async_session() se ek naya session bana (sirf is request ke liye). yield session pe function ruk jaata hai, band nahi hota. Session FastAPI ko de diya.",
+  c:[ "async def get_session():", hl("    async with async_session() as session:   # naya session"), hl("        yield session                        # yahan PAUSE") ]},
+ {t:"5. Session upar gaya, service bani", n:["n-svc","n-sess"], a:["a-v1"],
+  x:"FastAPI ne woh session get_shipment_service ko diya. Usne ShipmentService(session) banaya aur return kiya.",
+  c:[ "def get_shipment_service(session: SessionDep):", hl("    return ShipmentService(session)") ]},
+ {t:"6. Service endpoint ko mili", n:["n-ep","n-svc"], a:["a-v2"],
+  x:"Ab FastAPI ke paas data (body se) aur service (DI se), dono hain. Ab jaake submit_shipment(data=..., service=...) call hota hai.",
+  c:[ "# FastAPI andar se kuch aisa karta hai:", hl("await submit_shipment(data=parsed_body, service=the_service)") ]},
+ {t:"7. Endpoint ne kaam kiya", n:["n-ep","n-pg"], a:["a-db"],
+  x:"service.add(data) ne session.add() + commit() + refresh() kiya. Session ne pool se connection liya aur INSERT Postgres pe chala.",
+  c:[ hl("return await service.add(data)"), "", "# service ke andar:", "self.session.add(new_shipment)", hl("await self.session.commit()   # INSERT"), "await self.session.refresh(new_shipment)" ]},
+ {t:"8. Response client ko", n:["n-client","n-ep"], a:["a-resp"],
+  x:"Endpoint ne naya Shipment return kiya. FastAPI ne usko JSON banaya aur client ko bhej diya.",
+  c:[ '{ "id": 7, "content": "...", "status": "placed", ... }' ]},
+ {t:"9. Cleanup: session band", n:["n-sess"], a:["a-close"],
+  x:"Request ka kaam khatam. FastAPI ne get_session ko yield ke baad se aage chalaya. async with block khatam, session close, connection pool mein wapas. Yeh endpoint ne kuch nahi kiya, sab DI ne kiya.",
+  c:[ "async def get_session():", "    async with async_session() as session:", "        yield session", hl("    # <- yahan se resume: async with khatam = session.close()") ]}
+];
+let cur = 0;
+const dots = document.getElementById('dots');
+steps.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Step '+(i+1)+': '+s.t);b.onclick=()=>show(i);dots.appendChild(b);});
+function show(i){
+  cur = Math.max(0, Math.min(steps.length-1, i));
+  const s = steps[cur];
+  document.querySelectorAll('#flow .nd, #flow .ar').forEach(el=>el.classList.remove('on'));
+  s.n.forEach(id=>document.getElementById(id).classList.add('on'));
+  s.a.forEach(id=>document.getElementById(id).classList.add('on'));
+  document.getElementById('st-title').textContent = s.t;
+  document.getElementById('st-text').textContent = s.x;
+  document.getElementById('st-code').innerHTML = s.c.map(l => l.startsWith('<span') ? l : esc(l)).join('\n');
+  [...dots.children].forEach((b,j)=>b.setAttribute('aria-current', j===cur));
+  document.getElementById('prev').disabled = cur===0;
+  document.getElementById('next').disabled = cur===steps.length-1;
+}
+document.getElementById('prev').onclick=()=>show(cur-1);
+document.getElementById('next').onclick=()=>show(cur+1);
+document.getElementById('walk').addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1);});
+show(0);
+
+/* ---------- Variants ---------- */
+const B = s => '<span class="bad">' + esc(s) + '</span>';
+const O = s => '<span class="ok">' + esc(s) + '</span>';
+const variants = [
+ {f:"api/router.py (abhi jaisa hai)", t:"DI ke saath", d:"Har endpoint sirf ServiceDep maangta hai. Session ka koi zikr nahi.",
+  c:[
+"from api.dependencies import ServiceDep","",
+"@router.get(\"/\", response_model=ShipmentRead)",
+"async def get_shipment(id: int, "+"service: ServiceDep):",
+"    shipment = await service.get(id)",
+"    if shipment is None:","        raise HTTPException(404, \"Given ID does not exist!\")","    return shipment","",
+"@router.post(\"/\")","async def submit_shipment(data: ShipmentCreate, service: ServiceDep) -> Shipment:",
+"    return await service.add(data)","",
+"@router.patch(\"/\", response_model=ShipmentRead)","async def update_shipment(id: int, body: ShipmentUpdate, service: ServiceDep):",
+"    update = body.model_dump(exclude_none=True)","    if not update:","        raise HTTPException(400, \"No data found to update\")",
+"    return await service.update(id, update)","",
+"@router.delete(\"/\")","async def delete_shipment(id: int, service: ServiceDep) -> dict[str, str]:",
+"    await service.delete(id)","    return {\"detail\": f\"Deleted shipment with id: {id}\"}"],
+  ok:[3,10,14,21],
+  v:[["y","Session code sirf get_session mein, ek jagah."],["y","Session hamesha close hota hai, error mein bhi."],["y","Har request ka alag session."],["y","Test mein dependency_overrides se swap ho sakta hai."]]},
+ {f:"api/router.py (bina DI, version 1)", t:"① Har endpoint khud session banaye", d:"Sabse seedha tareeka. Kaam karega, lekin har endpoint mein same 2 lines copy hongi. Aur agar koi async with ki jagah seedha session = async_session() likh de, toh close bhool sakta hai.",
+  c:[
+"from database.session import async_session","from api.services.shipment import ShipmentService","",
+"@router.get(\"/\", response_model=ShipmentRead)","async def get_shipment(id: int):",
+"    async with async_session() as session:","        service = ShipmentService(session)",
+"        shipment = await service.get(id)","    if shipment is None:","        raise HTTPException(404, \"Given ID does not exist!\")","    return shipment","",
+"@router.post(\"/\")","async def submit_shipment(data: ShipmentCreate) -> Shipment:",
+"    async with async_session() as session:","        service = ShipmentService(session)","        return await service.add(data)","",
+"@router.patch(\"/\", response_model=ShipmentRead)","async def update_shipment(id: int, body: ShipmentUpdate):",
+"    update = body.model_dump(exclude_none=True)","    if not update:","        raise HTTPException(400, \"No data found to update\")",
+"    async with async_session() as session:","        service = ShipmentService(session)","        return await service.update(id, update)","",
+"@router.delete(\"/\")","async def delete_shipment(id: int) -> dict[str, str]:",
+"    session = async_session()          # async with bhool gaye!","    service = ShipmentService(session)",
+"    await service.delete(id)           # 404 aaya toh neeche nahi pahunchenge","    await session.close()              # ...aur yeh kabhi nahi chalega","    return {\"detail\": f\"Deleted shipment with id: {id}\"}"],
+  bad:[5,6,14,15,23,24,29,30,31,32],
+  v:[["n","Same 2 lines 4 baar copy. Naya endpoint = phir copy."],["n","Ek jagah close bhoole (delete wala) = connection leak. Section 6 dekho."],["y","Har request ka alag session (jab tak sahi likha ho)."],["n","Testing: async_session hard-coded hai, swap karna mushkil."]]},
+ {f:"api/router.py (bina DI, version 2)", t:"② Ek global session sab ke liye", d:"Lagta hai smart hai: ek baar banao, sab use karo. Lekin yeh sabse khatarnak hai. Saari requests ek hi session share karti hain, aur AsyncSession ek time pe kai tasks ke liye safe nahi hai.",
+  c:[
+"from database.session import async_session","",
+"# Module load pe ek hi session, poori app ke liye",
+"session = async_session()",
+"service = ShipmentService(session)","",
+"@router.post(\"/\")","async def submit_shipment(data: ShipmentCreate) -> Shipment:",
+"    return await service.add(data)","",
+"@router.patch(\"/\", response_model=ShipmentRead)","async def update_shipment(id: int, body: ShipmentUpdate):",
+"    ...","    return await service.update(id, update)","",
+"# User A ka commit fail hua -> session kharab state mein",
+"# User B ki request bhi wahi session use karegi -> B bhi fail",
+"# Session kabhi close nahi hota"],
+  bad:[3,4,15,16,17],
+  v:[["n","Do users ki requests ek saath aayi toh ek hi session pe ladengi: ajeeb errors."],["n","Ek request ka error (bina rollback) baaki sab requests ko bhi tod deta hai."],["n","Purana cached data dikh sakta hai (session ka identity map)."],["n","Session kabhi close nahi hota."]]},
+ {f:"api/services/shipment.py (bina DI, version 3)", t:"③ Service khud session banaye", d:"Router saaf dikhta hai (service = ShipmentService()), lekin problem service ke andar chali gayi. Har method apna session kholta hai, toh do methods ek transaction mein nahi chal sakte, aur test mein session badalna mushkil hai.",
+  c:[
+"from database.session import async_session","",
+"class ShipmentService:","    def __init__(self):","        pass   # session bahar se nahi aata","",
+"    async def get(self, id: int) -> Shipment:",
+"        async with async_session() as session:","            return await session.get(Shipment, id)","",
+"    async def delete(self, id: int) -> None:",
+"        shipment = await self.get(id)          # session #1 (ab band)",
+"        async with async_session() as session:  # session #2",
+"            await session.delete(shipment)     # alag session = alag transaction",
+"            await session.commit()","",
+"# router.py",
+"service = ShipmentService()   # har endpoint mein"],
+  bad:[0,7,11,12,13],
+  v:[["n","Har method alag session: ek kaam ek transaction mein nahi ho paata."],["n","get aur delete alag transactions mein: beech mein koi aur request row badal de toh pata nahi chalega."],["n","Service database/session.py se chipki hui. Test mein fake session nahi de sakte."],["y","Router thoda saaf dikhta hai, bas."]]}
+];
+function showV(i){
+  const v = variants[i];
+  document.querySelectorAll('.tabs button').forEach((b,j)=>b.setAttribute('aria-selected', j===i));
+  document.getElementById('v-file').textContent = v.f;
+  document.getElementById('v-title').textContent = v.t;
+  document.getElementById('v-desc').textContent = v.d;
+  const bad = new Set(v.bad||[]), ok = new Set(v.ok||[]);
+  document.getElementById('v-code').innerHTML = v.c.map((l,j)=> bad.has(j)?B(l): ok.has(j)?O(l): esc(l)).join('\n');
+  document.getElementById('v-list').innerHTML = v.v.map(([k,s])=>`<li class="${k}">${esc(s)}</li>`).join('');
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showV(+b.dataset.v));
+showV(0);
+
+/* ---------- Pool simulator ---------- */
+const N = 15, grid = document.getElementById('poolgrid'), plog = document.getElementById('plog');
+const state = Array(N).fill('free');
+for(let i=0;i<N;i++){const d=document.createElement('div');d.className='slot'+(i>=5?' ovf':'');d.textContent=i+1;grid.appendChild(d);}
+let reqNo = 0;
+function log(msg, cls){const d=document.createElement('div');d.textContent=msg;if(cls)d.className=cls;plog.appendChild(d);plog.scrollTop=plog.scrollHeight;}
+function render(){
+  [...grid.children].forEach((d,i)=>{d.classList.toggle('busy',state[i]==='busy');d.classList.toggle('leak',state[i]==='leak');});
+  document.getElementById('k-free').textContent = state.filter(s=>s==='free').length;
+  document.getElementById('k-busy').textContent = state.filter(s=>s==='busy').length;
+  document.getElementById('k-leak').textContent = state.filter(s=>s==='leak').length;
+}
+function send(leaky){
+  reqNo++;
+  const i = state.indexOf('free');
+  if(i<0){ log(`#${reqNo}: koi connection free nahi. 30s wait... TimeoutError! App atak gayi.`, 'e'); return; }
+  state[i]='busy'; render();
+  log(`#${reqNo}: connection ${i+1} liya`);
+  setTimeout(()=>{
+    if(leaky){ state[i]='leak'; log(`#${reqNo}: kaam khatam, par session close nahi hua. Connection ${i+1} leak!`, 'e'); }
+    else { state[i]='free'; log(`#${reqNo}: get_session cleanup, connection ${i+1} wapas pool mein`, 'o'); }
+    render();
+  }, 700);
+}
+document.getElementById('r-di').onclick=()=>send(false);
+document.getElementById('r-leak').onclick=()=>send(true);
+document.getElementById('r-reset').onclick=()=>{state.fill('free');reqNo=0;plog.innerHTML='';render();log('Server restart. Pool khaali.');};
+render(); log('Pool ready: 5 + 10 overflow = 15 connections');
+
+/* ---------- Override toggle ---------- */
+const ovr = document.getElementById('ovr');
+ovr.onclick=()=>{
+  const on = ovr.getAttribute('aria-pressed')!=='true';
+  ovr.setAttribute('aria-pressed', on);
+  ovr.textContent = on ? 'Override OFF karo' : 'Override ON karo';
+  ovr.classList.toggle('fill', on);
+  document.getElementById('o-fn').textContent = on ? 'get_test_session' : 'get_session';
+  document.getElementById('o-dbt').textContent = on ? 'Test DB' : 'Asli Postgres';
+  document.getElementById('o-box').setAttribute('class', on ? 'bxo' : 'bxb');
+  document.getElementById('o-db').setAttribute('class', on ? 'bxo' : 'bxb');
+  document.getElementById('o-note').textContent = on ? 'Override ON: dependency_overrides[get_session] = get_test_session' : 'Override OFF: normal app';
+};
+</script>
+</body>
+</html>
