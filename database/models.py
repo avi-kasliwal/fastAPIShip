@@ -1,6 +1,7 @@
 from datetime import datetime
 from enum import Enum
 
+from pydantic import EmailStr
 from sqlalchemy import Column, DateTime
 from sqlmodel import Field, SQLModel
 
@@ -25,3 +26,14 @@ class Shipment(SQLModel, table=True):
     estimated_delivery: datetime = Field(
         sa_column=Column(DateTime(timezone=True), nullable=False)
     )
+
+
+class Seller(SQLModel, table=True):
+    __tablename__ = "seller"
+
+    id: int = Field(default=None, primary_key=True)
+    name: str
+
+    # credentials:
+    email: EmailStr
+    password_hash: str

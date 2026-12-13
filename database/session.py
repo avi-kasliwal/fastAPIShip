@@ -17,7 +17,7 @@ async_session = async_sessionmaker(
 
 async def create_db_tables():
     async with engine.begin() as connection:
-        from database.models import Shipment  # noqa: F401
+        from database.models import Seller, Shipment  # noqa: F401
 
         await connection.run_sync(SQLModel.metadata.create_all)
 
