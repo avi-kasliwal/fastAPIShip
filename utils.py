@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from uuid import uuid4
 
 import jwt
 
@@ -13,6 +14,7 @@ def generate_access_token(
         payload={
             **data,
             "exp": datetime.now(UTC) + expiry,
+            "jti": uuid4().hex,
         },
         algorithm=security_settings.JWT_ALGORITHM,
         key=security_settings.JWT_SECRET,
