@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlmodel import SQLModel
 
-from database.config import settings
+from database.config import db_settings as settings
 
 engine = create_async_engine(
     url=settings.POSTGRES_URL,

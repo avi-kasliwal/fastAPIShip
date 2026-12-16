@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status
 
-from api.dependencies import ServiceDep
+from api.dependencies import SellerDep, ServiceDep
 from api.schemas.shipment import ShipmentCreate, ShipmentRead, ShipmentUpdate
 from database.models import Shipment
 
@@ -29,6 +29,7 @@ async def get_shipment(
 async def submit_shipment(
     data: ShipmentCreate,
     service: ServiceDep,
+    _: SellerDep,
 ) -> Shipment:
     return await service.add(data)
 

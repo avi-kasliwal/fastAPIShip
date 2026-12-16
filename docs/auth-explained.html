@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auth in fastAPIShip: JWT, OAuth2PasswordBearer, SellerDep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Same visual system as codebase-explained.html: courier blue + parcel orange */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1120);--ink:light-dark(#15171d,#e7e9f1);--mut:light-dark(#5b6170,#9aa1b5);
+--panel:light-dark(#f1f4fb,#161c30);--line:light-dark(#cfd6e6,#2d3654);
+--blue:light-dark(#1d4ed8,#7ea3ff);--band:light-dark(#1d4ed8,#132a73);
+--orange:light-dark(#e2580f,#ff8a4c);--otint:light-dark(#fff1e8,#3a2214);--btint:light-dark(#e6edff,#1a2550);
+--green:light-dark(#137a3a,#5fd48b);--gtint:light-dark(#e6f6ec,#12301f);
+--red:light-dark(#b42318,#ff7a6e);--rtint:light-dark(#fdecea,#3a1714);
+--code:light-dark(#f6f7fa,#11162a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.4vw,38px);font-weight:800}
+h3{font-size:21px;font-weight:600;margin-top:1.4em}
+p{margin:0 0 1em;max-width:72ch}
+a{color:var(--blue)}
+ul,ol{max-width:72ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--band);color:#fff}
+.hero p{color:#e3e9ff;font-size:18px}
+.hero a{color:#fff}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;background:var(--bg)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.nav a{text-decoration:none;color:var(--ink);white-space:nowrap}
+.nav a:hover{color:var(--blue)}
+section{border-bottom:1px solid var(--line)}
+.two{display:grid;gap:28px 40px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:18px 0 26px}
+figcaption{font-size:15px;color:var(--mut);margin-top:8px;max-width:75ch}
+.dia{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.dia svg{display:block;width:100%;height:auto;min-width:760px}
+.dia.sm svg{min-width:520px}
+svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--ink);font-size:14px}
+svg .b{font-weight:700}
+svg .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+svg .s{font-size:12.5px}
+svg .mu{fill:var(--mut)}
+svg .or{fill:var(--orange)}
+svg .bl{fill:var(--blue)}
+svg .gr{fill:var(--green)}
+svg .rd{fill:var(--red)}
+svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+svg .bx{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+svg .bxo{fill:var(--otint);stroke:var(--orange);stroke-width:2}
+svg .bxb{fill:var(--btint);stroke:var(--blue);stroke-width:1.5}
+svg .bxg{fill:var(--gtint);stroke:var(--green);stroke-width:1.5}
+svg .bxr{fill:var(--rtint);stroke:var(--red);stroke-width:1.5}
+svg .ln{stroke:var(--ink);stroke-width:1.6;fill:none}
+svg .lnb{stroke:var(--blue);stroke-width:2;fill:none}
+svg .lno{stroke:var(--orange);stroke-width:2;fill:none}
+svg .lng{stroke:var(--green);stroke-width:2;fill:none}
+svg .lnr{stroke:var(--red);stroke-width:2;fill:none}
+svg .dash{stroke-dasharray:5 5}
+svg .ah{fill:var(--ink)}
+svg .ahb{fill:var(--blue)}
+svg .aho{fill:var(--orange)}
+svg .ahg{fill:var(--green)}
+svg .ahr{fill:var(--red)}
+/* stepper diagram */
+#flow .nd rect{fill:var(--panel);stroke:var(--line);stroke-width:1.5;transition:fill .3s,stroke .3s}
+#flow .nd.on rect{fill:var(--otint);stroke:var(--orange);stroke-width:3}
+#flow .ar{opacity:.18;transition:opacity .3s}
+#flow .ar.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#flow .nd rect,#flow .ar{transition:none}}
+.stepbox{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--panel);margin-top:14px}
+.stepbox h3{margin:0 0 6px;font-size:20px}
+.stepbox p{margin:0 0 10px}
+.ctr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+button{font:600 16px "Atkinson Hyperlegible",sans-serif;min-height:44px;min-width:44px;padding:0 16px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
+button:hover{background:var(--btint)}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+button.fill{background:var(--blue);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{min-width:40px;padding:0;font-size:14px;border-width:1.5px}
+.dots button[aria-current=true]{background:var(--orange);border-color:var(--orange);color:#fff}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-selected=true]{background:var(--blue);color:var(--bg)}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:14px/1.55 "JetBrains Mono",ui-monospace,monospace;margin:0 0 1em}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+p code,li code,td code{background:var(--panel);padding:1px 5px;border-radius:5px}
+pre .c{color:var(--mut)}
+pre .k{color:var(--blue);font-weight:600}
+pre .hl{background:var(--otint);display:inline-block;width:100%}
+pre .bad{background:var(--rtint);display:inline-block;width:100%}
+pre .ok{background:var(--gtint);display:inline-block;width:100%}
+.note{background:var(--otint);border-radius:12px;padding:14px 18px;margin:0 0 1em}
+.note.b{background:var(--btint)}
+.note.g{background:var(--gtint)}
+.note.r{background:var(--rtint)}
+.note p:last-child{margin:0}
+.verdict{list-style:none;padding:0;margin:0 0 1em}
+.verdict li{padding:6px 0 6px 30px;position:relative;border-bottom:1px solid var(--line)}
+.verdict li::before{position:absolute;left:4px;top:6px;font-weight:700}
+.verdict li.y::before{content:"✓";color:var(--green)}
+.verdict li.n::before{content:"✗";color:var(--red)}
+.meta{font-size:14px;color:var(--mut);margin:-4px 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Archivo,sans-serif;font-weight:600;font-size:15px}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:7px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700}}
+/* pool simulator */
+.pool{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;margin:14px 0}
+.slot{aspect-ratio:1;border-radius:8px;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;font:600 12px "JetBrains Mono",monospace;color:var(--mut);transition:background .25s,border-color .25s}
+.slot.busy{background:var(--btint);border-color:var(--blue);color:var(--blue)}
+.slot.leak{background:var(--rtint);border-color:var(--red);color:var(--red)}
+.slot.ovf{border-style:dashed}
+@media(max-width:600px){.pool{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.log{font:13.5px/1.5 "JetBrains Mono",monospace;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:10px 12px;height:150px;overflow-y:auto}
+.log div.e{color:var(--red);font-weight:600}
+.log div.o{color:var(--green)}
+.kpis{display:flex;gap:10px 22px;flex-wrap:wrap;font-size:15px}
+.kpis b{font-family:"JetBrains Mono",monospace}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px}
+.gl div{background:var(--panel);border-radius:10px;padding:12px 14px;font-size:15.5px}
+.gl b{display:block;font-family:"JetBrains Mono",monospace;font-size:14px;margin-bottom:3px}
+.foot{background:var(--band);color:#e3e9ff;font-size:15px}
+.foot a{color:#fff}
+/* auth doc extras */
+.jwt{font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-wrap:anywhere;word-break:break-all;margin:0 0 12px}
+.jwt .h{color:var(--red)} .jwt .p{color:var(--blue)} .jwt .s{color:var(--green)} .jwt .d{color:var(--mut);font-weight:700}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+@media(max-width:760px){.parts{grid-template-columns:minmax(0,1fr)}}
+.parts div{border-radius:10px;padding:12px 14px;font-size:15.5px}
+.parts .ph{background:var(--rtint)} .parts .pp{background:var(--btint)} .parts .ps{background:var(--gtint)}
+.parts b{display:block;font-family:Archivo,sans-serif;margin-bottom:4px}
+textarea,input[type=text]{width:100%;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;background:var(--code);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+label{font-weight:700;display:block;margin:10px 0 4px}
+.res{border-radius:10px;padding:12px 14px;margin-top:12px;font-weight:700}
+.res.ok{background:var(--gtint);color:var(--green)} .res.bad{background:var(--rtint);color:var(--red)}
+.res span{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+#chain .nd rect{fill:var(--panel);stroke:var(--line);stroke-width:1.5;transition:fill .3s,stroke .3s}
+#chain .nd.on rect{fill:var(--otint);stroke:var(--orange);stroke-width:3}
+#chain .nd.stop rect{fill:var(--rtint);stroke:var(--red);stroke-width:3}
+#chain .nd.pass rect{fill:var(--gtint);stroke:var(--green);stroke-width:2}
+#chain .ar{opacity:.18;transition:opacity .3s}
+#chain .ar.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#chain .nd rect,#chain .ar{transition:none}}
+.sev{display:inline-block;font:700 12px Archivo,sans-serif;padding:2px 8px;border-radius:99px;margin-right:6px;vertical-align:2px}
+.sev.hi{background:var(--red);color:#fff} .sev.md{background:var(--orange);color:#fff} .sev.lo{background:var(--line);color:var(--ink)}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 10px;background:var(--bg)}
+details[open]{background:var(--panel)}
+summary{cursor:pointer;font-weight:700}
+summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+details p,details pre{margin-top:10px}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<h1>fastAPIShip mein Auth kaise kaam karta hai</h1>
+<p>JWT, <code style="background:#ffffff22;color:#fff">OAuth2PasswordBearer</code>, aur <code style="background:#ffffff22;color:#fff">SellerDep</code> ko simple Hinglish mein samjho. Har section mein code wahi hai jo project mein abhi hai. Saath mein flowcharts aur chhote "khel ke dekho" wale demos bhi hain.</p>
+<p style="font-size:15px">Pehle padhne layak: <a href="dependency-injection-explained.html">Dependency Injection explained</a>. Auth poora DI ke upar hi bana hai.</p>
+</div>
+</header>
+
+<nav class="nav" aria-label="Sections">
+<a href="#big">1. Big picture</a>
+<a href="#files">2. Naye files</a>
+<a href="#hash">3. Password hashing</a>
+<a href="#jwt">4. JWT kya hai</a>
+<a href="#login">5. Login flow</a>
+<a href="#bearer">6. OAuth2PasswordBearer</a>
+<a href="#chain-sec">7. Auth dependency chain</a>
+<a href="#sim">8. Request simulator</a>
+<a href="#try">9. Khud test karo</a>
+<a href="#issues">10. Dhyaan do</a>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section id="big" class="band">
+<div class="wrap">
+<h2>1. Big picture: 3 kadam</h2>
+<p>Auth ka matlab hai do sawaal: <b>tum kaun ho?</b> (authentication) aur <b>kya tumhe yeh karne ki permission hai?</b> (authorization). Hamare project mein ek <b>Seller</b> teen kadam mein yeh karta hai:</p>
+<figure>
+<div class="dia">
+<svg viewBox="0 0 980 300" role="img" aria-labelledby="bigT">
+<title id="bigT">Signup se password hash DB mein jaata hai, login pe JWT milta hai, phir JWT ko Authorization header mein bhejkar protected endpoint use hota hai</title>
+<defs>
+<marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ah"/></marker>
+<marker id="m1o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="aho"/></marker>
+<marker id="m1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ahg"/></marker>
+</defs>
+<!-- client -->
+<rect x="20" y="110" width="140" height="80" rx="12" class="bxb"/>
+<text x="90" y="145" text-anchor="middle" class="b">Seller</text>
+<text x="90" y="166" text-anchor="middle" class="s mu">(client / Swagger)</text>
+<!-- step boxes -->
+<rect x="270" y="20" width="260" height="70" rx="12" class="bx"/>
+<text x="400" y="48" text-anchor="middle" class="b">① POST /seller/signup</text>
+<text x="400" y="70" text-anchor="middle" class="m">{name, email, password}</text>
+<rect x="270" y="115" width="260" height="70" rx="12" class="bxo"/>
+<text x="400" y="143" text-anchor="middle" class="b">② POST /seller/login</text>
+<text x="400" y="165" text-anchor="middle" class="m">form: username, password</text>
+<rect x="270" y="210" width="260" height="70" rx="12" class="bxg"/>
+<text x="400" y="238" text-anchor="middle" class="b">③ POST /shipment/</text>
+<text x="400" y="260" text-anchor="middle" class="m">Authorization: Bearer &lt;jwt&gt;</text>
+<!-- results -->
+<rect x="640" y="20" width="320" height="70" rx="12" class="bx"/>
+<text x="800" y="48" text-anchor="middle">Password ka <tspan class="b">bcrypt hash</tspan></text>
+<text x="800" y="70" text-anchor="middle" class="s mu">seller table mein save (asli password nahi)</text>
+<rect x="640" y="115" width="320" height="70" rx="12" class="bx"/>
+<text x="800" y="143" text-anchor="middle">Server ek <tspan class="b or">JWT token</tspan> deta hai</text>
+<text x="800" y="165" text-anchor="middle" class="s mu">1 din tak valid, client isko sambhal ke rakhta hai</text>
+<rect x="640" y="210" width="320" height="70" rx="12" class="bx"/>
+<text x="800" y="238" text-anchor="middle">Token check hua, <tspan class="b gr">Seller mila</tspan></text>
+<text x="800" y="260" text-anchor="middle" class="s mu">tabhi shipment banta hai, warna 401</text>
+<!-- arrows -->
+<path d="M160 130 C210 110,220 60,268 55" class="ln" marker-end="url(#m1)"/>
+<path d="M160 150 L268 150" class="lno" marker-end="url(#m1o)"/>
+<path d="M160 170 C210 190,220 240,268 245" class="lng" marker-end="url(#m1g)"/>
+<path d="M530 55 L638 55" class="ln" marker-end="url(#m1)"/>
+<path d="M530 150 L638 150" class="lno" marker-end="url(#m1o)"/>
+<path d="M530 245 L638 245" class="lng" marker-end="url(#m1g)"/>
+<path d="M800 185 L800 208" class="lno dash" marker-end="url(#m1o)"/>
+<text x="810" y="202" class="s or halo">token yahan kaam aata hai</text>
+</svg>
+</div>
+<figcaption>Signup ek baar hota hai. Login se token milta hai. Phir har protected request ke saath token bhejna padta hai: server ko password dobara nahi chahiye.</figcaption>
+</figure>
+<div class="note b"><p><b>Ek line mein:</b> login pe server ek signed "entry pass" (JWT) deta hai. Har baar tum woh pass dikhate ho, server signature check karta hai, aur pass ke andar likhe seller id se seller ko DB se nikaal leta hai.</p></div>
+</div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="files" class="band">
+<div class="wrap">
+<h2>2. Kaunse files naye hain, aur har ek ka kaam</h2>
+<p>Seller ka model, schema aur signup pichle commit (<code>Register User</code>) mein aa gaye the. Is baar JWT login aur protected route ke liye yeh badlaav hue:</p>
+<h3>Naye files</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>File</th><th>Role</th><th>Andar kya hai</th></tr></thead>
+<tbody>
+<tr><td data-l="File"><code>utils.py</code></td><td data-l="Role">Token factory: token <b>banana</b> aur <b>kholna</b></td><td data-l="Andar"><code>generate_access_token(data, expiry)</code> payload mein <code>exp</code> jodta hai aur <code>JWT_SECRET</code> se sign karta hai. <code>decode_access_token(token)</code> signature + expiry check karta hai: sahi ho toh payload dict, galat ho toh <code>None</code>.</td></tr>
+<tr><td data-l="File"><code>api/core/security.py</code></td><td data-l="Role">Token <b>kahan se padhna hai</b> yeh batata hai</td><td data-l="Andar"><code>oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/seller/login")</code>. Yeh request ke <code>Authorization: Bearer ...</code> header se token nikaalta hai aur Swagger ko "Authorize" button dikhane ko kehta hai.</td></tr>
+<tr><td data-l="File"><code>api/core/__init__.py</code></td><td data-l="Role">Package marker</td><td data-l="Andar">Khaali file, taaki <code>api.core</code> import ho sake.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Badle hue files</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>File</th><th>Kya badla</th></tr></thead>
+<tbody>
+<tr><td data-l="File"><code>api/dependencies.py</code></td><td data-l="Badla">Teen nayi cheezein: <code>get_access_token</code> (token decode, warna 401), <code>get_current_seller</code> (token ke id se DB se Seller), aur alias <code>SellerDep</code>. Yahi "auth dep" hai.</td></tr>
+<tr><td data-l="File"><code>api/routers/seller.py</code></td><td data-l="Badla">Naya <code>POST /seller/login</code> endpoint. <code>OAuth2PasswordRequestForm</code> se username/password leta hai aur <code>{"access_token": ..., "type": "JWT"}</code> lautata hai.</td></tr>
+<tr><td data-l="File"><code>api/services/seller.py</code></td><td data-l="Badla">Naya <code>token(email, password)</code> method: email se seller dhoondho, bcrypt se password verify karo, phir <code>generate_access_token</code> se 1 din wala token banao.</td></tr>
+<tr><td data-l="File"><code>api/routers/shipment.py</code></td><td data-l="Badla"><code>submit_shipment</code> mein <code>_: SellerDep</code> joda. Ab <code>POST /shipment/</code> bina valid token ke nahi chalega.</td></tr>
+<tr><td data-l="File"><code>database/config.py</code></td><td data-l="Badla">Settings do class mein bati: <code>DatabaseSettings</code> → <code>db_settings</code>, aur nayi <code>SecuritySettings</code> (<code>JWT_SECRET</code>, <code>JWT_ALGORITHM</code>) → <code>security_settings</code>.</td></tr>
+<tr><td data-l="File"><code>database/session.py</code></td><td data-l="Badla">Import ab <code>db_settings as settings</code> hai, baaki sab waisa hi.</td></tr>
+<tr><td data-l="File"><code>.env</code></td><td data-l="Badla"><code>JWT_SECRET</code> aur <code>JWT_ALGORITHM</code> jode gaye. (Section 10 mein ek warning hai.)</td></tr>
+<tr><td data-l="File"><code>pyproject.toml</code>, <code>uv.lock</code></td><td data-l="Badla">Nayi dependency <code>pyjwt</code>. (<code>passlib[bcrypt]</code> pehle se thi.)</td></tr>
+</tbody>
+</table>
+</div>
+<figure>
+<div class="dia">
+<svg viewBox="0 0 980 270" role="img" aria-labelledby="mapT">
+<title id="mapT">Kaunsa file kisko import karta hai</title>
+<defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ah"/></marker></defs>
+<rect x="20" y="30" width="200" height="56" rx="10" class="bx"/><text x="120" y="54" text-anchor="middle" class="m b">routers/shipment.py</text><text x="120" y="74" text-anchor="middle" class="s mu">uses SellerDep</text>
+<rect x="20" y="170" width="200" height="56" rx="10" class="bx"/><text x="120" y="194" text-anchor="middle" class="m b">routers/seller.py</text><text x="120" y="214" text-anchor="middle" class="s mu">/login endpoint</text>
+<rect x="300" y="30" width="200" height="56" rx="10" class="bxo"/><text x="400" y="54" text-anchor="middle" class="m b">dependencies.py</text><text x="400" y="74" text-anchor="middle" class="s mu">auth dep chain</text>
+<rect x="300" y="170" width="200" height="56" rx="10" class="bx"/><text x="400" y="194" text-anchor="middle" class="m b">services/seller.py</text><text x="400" y="214" text-anchor="middle" class="s mu">token() method</text>
+<rect x="580" y="10" width="190" height="56" rx="10" class="bxg"/><text x="675" y="34" text-anchor="middle" class="m b">core/security.py</text><text x="675" y="54" text-anchor="middle" class="s gr">NAYA</text>
+<rect x="580" y="110" width="190" height="56" rx="10" class="bxg"/><text x="675" y="134" text-anchor="middle" class="m b">utils.py</text><text x="675" y="154" text-anchor="middle" class="s gr">NAYA</text>
+<rect x="580" y="200" width="190" height="56" rx="10" class="bx"/><text x="675" y="224" text-anchor="middle" class="m b">database/models.py</text><text x="675" y="244" text-anchor="middle" class="s mu">Seller table</text>
+<rect x="830" y="110" width="130" height="56" rx="10" class="bx"/><text x="895" y="134" text-anchor="middle" class="m b">config.py</text><text x="895" y="154" text-anchor="middle" class="s mu">JWT_SECRET</text>
+<path d="M220 58 L298 58" class="ln" marker-end="url(#m2)"/>
+<path d="M220 198 L298 198" class="ln" marker-end="url(#m2)"/>
+<path d="M500 50 L578 40" class="ln" marker-end="url(#m2)"/>
+<path d="M500 66 L578 130" class="ln" marker-end="url(#m2)"/>
+<path d="M500 78 C540 120,550 200,578 222" class="ln" marker-end="url(#m2)"/>
+<path d="M500 190 L578 146" class="ln" marker-end="url(#m2)"/>
+<path d="M500 210 L578 226" class="ln" marker-end="url(#m2)"/>
+<path d="M770 138 L828 138" class="ln" marker-end="url(#m2)"/>
+<text x="540" y="108" class="s mu halo">decode</text>
+<text x="525" y="160" class="s mu halo">generate</text>
+</svg>
+</div>
+<figcaption>Arrow ka matlab "import karta hai". <code>utils.py</code> mein dono kaam hain: login service token <b>banane</b> ke liye isko use karti hai, aur auth dependency token <b>kholne</b> ke liye.</figcaption>
+</figure>
+</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="hash" class="band">
+<div class="wrap">
+<h2>3. Password hashing (signup)</h2>
+<div class="two">
+<div>
+<p>Password kabhi seedha DB mein nahi jaata. Signup pe <code>passlib</code> ka <code>CryptContext</code> usko <b>bcrypt hash</b> mein badal deta hai. Hash ek tarfa hota hai: hash se password wapas nahi nikal sakta.</p>
+<p>Login pe hum password ko "unhash" nahi karte. Hum <code>verify(typed_password, saved_hash)</code> chalate hain: bcrypt typed password ko usi salt ke saath dobara hash karta hai aur dono ko compare karta hai.</p>
+<div class="note"><p><b>Salt kya hai?</b> Har hash mein ek random hissa mila hota hai. Isliye do sellers ka password same ho, tab bhi unke hash alag dikhenge.</p></div>
+</div>
+<div>
+<pre><span class="c"># api/services/seller.py</span>
+password_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+<span class="c"># signup: hash karke save</span>
+seller = Seller(
+    **credentials.model_dump(exclude=["password"]),
+<span class="hl">    password_hash=password_context.hash(credentials.password),</span>
+)
+
+<span class="c"># login: compare</span>
+<span class="hl">password_context.verify(password, seller.password_hash)</span></pre>
+<pre><span class="c"># DB mein kuch aisa dikhta hai:</span>
+$2b$12$Kq3...Zf8e   <span class="c">← $2b = bcrypt, 12 = cost, phir salt+hash</span></pre>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="jwt" class="band">
+<div class="wrap">
+<h2>4. JWT kya hai?</h2>
+<p><b>JWT (JSON Web Token)</b> ek lambi string hai jismein teen hisse hote hain, beech mein dot (<code>.</code>). Isko ek <b>signed entry pass</b> samjho: pass pe tumhara naam aur id likhi hai, aur neeche server ka "thappa" (signature) laga hai.</p>
+<div class="parts">
+<div class="ph"><b>① Header</b>Kaunsa algorithm use hua. Jaise <code>{"alg":"HS256","typ":"JWT"}</code></div>
+<div class="pp"><b>② Payload</b>Asli data (claims). Hamare case mein <code>user.id</code>, <code>user.name</code> aur <code>exp</code> (expiry time).</div>
+<div class="ps"><b>③ Signature</b><code>HMAC(header + "." + payload, JWT_SECRET)</code>. Sirf server ke paas secret hai, toh sirf server yeh bana sakta hai.</div>
+</div>
+<div class="note r"><p><b>Zaroori baat:</b> payload <b>encrypted nahi hai</b>, sirf base64 encoded hai. Koi bhi token ko decode karke padh sakta hai. Signature sirf yeh guarantee deta hai ki kisi ne usko <b>badla nahi</b>. Isliye token mein kabhi password ya secret mat daalo.</p></div>
+
+<h3>Khel ke dekho: JWT playground</h3>
+<p>Yeh demo tumhare browser mein hi asli HS256 signature banata hai (kuch bhi server pe nahi jaata). Payload badlo, phir "Token banao" dabao. Uske baad "Hacker mode" try karo: woh token ka payload badal dega lekin signature purana rahega.</p>
+<div class="two">
+<div>
+<label for="pl">Payload (JSON)</label>
+<textarea id="pl" rows="7" spellcheck="false"></textarea>
+<label for="sk">JWT_SECRET (server ka secret)</label>
+<input id="sk" type="text" value="mera-super-secret-key-jo-kisi-ko-nahi-pata" spellcheck="false">
+<div class="ctr">
+<button class="fill" id="mk">Token banao</button>
+<button id="tamper">Hacker mode: id = 999</button>
+<button id="wrongkey">Galat secret se verify</button>
+</div>
+</div>
+<div>
+<label>Token (rang = hissa)</label>
+<div class="jwt" id="tok" aria-live="polite">…</div>
+<label>Server ka verify result</label>
+<div id="ver" aria-live="polite"></div>
+</div>
+</div>
+
+<h3>Hamare code mein: <code>utils.py</code></h3>
+<pre><span class="k">def</span> generate_access_token(data: dict, expiry: timedelta = timedelta(seconds=21600)) -> str:
+    <span class="k">return</span> jwt.encode(
+<span class="hl">        payload={**data, "exp": datetime.now(datetime.UTC) + expiry},</span>   <span class="c"># ⚠ dekho section 10</span>
+        algorithm=security_settings.JWT_ALGORITHM,
+<span class="hl">        key=security_settings.JWT_SECRET,</span>
+    )
+
+<span class="k">def</span> decode_access_token(token: str) -> dict | None:
+    <span class="k">try</span>:
+        <span class="k">return</span> jwt.decode(jwt=token, key=security_settings.JWT_SECRET,
+                          algorithms=[security_settings.JWT_ALGORITHM])
+<span class="hl">    <span class="k">except</span> jwt.PyJWTError:          <span class="c"># signature galat, expire, ya kachra string</span></span>
+        <span class="k">return</span> None</pre>
+<p><code>jwt.decode</code> teen cheezein khud check karta hai: format sahi hai, signature match karta hai, aur <code>exp</code> nikal toh nahi gaya. Inmein se kuch bhi fail ho toh <code>PyJWTError</code> aata hai, aur hum <code>None</code> lauta dete hain.</p>
+<p><code>algorithms=[...]</code> list dena zaroori hai. Isse koi token ke header mein <code>"alg":"none"</code> likhkar bina signature ke andar nahi ghus sakta.</p>
+</div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="login" class="band">
+<div class="wrap">
+<h2>5. Login flow: token kaise milta hai</h2>
+<figure>
+<div class="dia">
+<svg viewBox="0 0 980 380" role="img" aria-labelledby="loginT">
+<title id="loginT">Login flowchart: form data, email se seller dhoondho, password verify, token banao</title>
+<defs>
+<marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ah"/></marker>
+<marker id="m3r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ahr"/></marker>
+<marker id="m3g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ahg"/></marker>
+</defs>
+<rect x="20" y="40" width="200" height="74" rx="12" class="bxb"/>
+<text x="120" y="66" text-anchor="middle" class="b">POST /seller/login</text>
+<text x="120" y="86" text-anchor="middle" class="m">username=email</text>
+<text x="120" y="102" text-anchor="middle" class="m">password=...</text>
+<rect x="270" y="40" width="200" height="74" rx="12" class="bx"/>
+<text x="370" y="66" text-anchor="middle" class="b">service.token()</text>
+<text x="370" y="88" text-anchor="middle" class="s">SELECT seller</text>
+<text x="370" y="104" text-anchor="middle" class="s">WHERE email = ?</text>
+<polygon points="600,30 690,77 600,124 510,77" class="bx"/>
+<text x="600" y="73" text-anchor="middle" class="b">Seller</text>
+<text x="600" y="91" text-anchor="middle" class="b">mila?</text>
+<polygon points="800,30 890,77 800,124 710,77" class="bx"/>
+<text x="800" y="73" text-anchor="middle" class="b">Password</text>
+<text x="800" y="91" text-anchor="middle" class="b">match?</text>
+<rect x="500" y="200" width="200" height="60" rx="12" class="bxr"/>
+<text x="600" y="226" text-anchor="middle" class="b rd">404</text>
+<text x="600" y="246" text-anchor="middle" class="s">No user found with email</text>
+<rect x="720" y="200" width="200" height="60" rx="12" class="bxr"/>
+<text x="820" y="226" text-anchor="middle" class="b rd">401</text>
+<text x="820" y="246" text-anchor="middle" class="s">Incorrect password</text>
+<rect x="270" y="200" width="200" height="74" rx="12" class="bxg"/>
+<text x="370" y="226" text-anchor="middle" class="b">generate_access_token</text>
+<text x="370" y="246" text-anchor="middle" class="m">{user:{name,id}}</text>
+<text x="370" y="264" text-anchor="middle" class="s">expiry = 1 din</text>
+<rect x="20" y="290" width="240" height="74" rx="12" class="bxo"/>
+<text x="140" y="316" text-anchor="middle" class="b">Response 200</text>
+<text x="140" y="336" text-anchor="middle" class="m">{"access_token": "eyJ...",</text>
+<text x="140" y="352" text-anchor="middle" class="m"> "type": "JWT"}</text>
+<path d="M220 77 L268 77" class="ln" marker-end="url(#m3)"/>
+<path d="M470 77 L508 77" class="ln" marker-end="url(#m3)"/>
+<path d="M690 77 L708 77" class="lng" marker-end="url(#m3g)"/><text x="692" y="66" class="s gr b">haan</text>
+<path d="M600 124 L600 198" class="lnr" marker-end="url(#m3r)"/><text x="608" y="165" class="s rd b">nahi</text>
+<path d="M800 124 L815 198" class="lnr" marker-end="url(#m3r)"/><text x="816" y="165" class="s rd b">nahi</text>
+<path d="M870 100 C940 150,940 170,900 175 L420 175 L400 198" class="lng" marker-end="url(#m3g)"/><text x="640" y="168" class="s gr b halo">haan</text>
+<path d="M300 274 C260 300,270 320,262 325" class="lng" marker-end="url(#m3g)"/>
+</svg>
+</div>
+<figcaption>Login pe sirf ek baar password check hota hai. Uske baad server token pe bharosa karta hai, password pe nahi.</figcaption>
+</figure>
+<div class="two">
+<div>
+<pre><span class="c"># api/routers/seller.py</span>
+@router.post("/login")
+<span class="k">async def</span> login_seller(
+<span class="hl">    request_form: Annotated[OAuth2PasswordRequestForm, Depends()],</span>
+    service: SellerServiceDep,
+):
+    token = <span class="k">await</span> service.token(request_form.username, request_form.password)
+    <span class="k">return</span> {"access_token": token, "type": "JWT"}</pre>
+</div>
+<div>
+<h3 style="margin-top:0">OAuth2PasswordRequestForm kyun?</h3>
+<p>OAuth2 ka "password flow" kehta hai ki login data <b>JSON nahi, form data</b> (<code>application/x-www-form-urlencoded</code>) mein aaye, aur field ka naam <code>username</code> ho. Isliye email ko hum <code>username</code> field mein bhejte hain.</p>
+<p><code>Depends()</code> khaali hai kyunki class khud hi dependency hai: FastAPI form padhkar uska object bana deta hai. Isi ki wajah se Swagger ka "Authorize" popup bhi kaam karta hai.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="bearer" class="band">
+<div class="wrap">
+<h2>6. OAuth2PasswordBearer: token dhoondhne wala</h2>
+<div class="two">
+<div>
+<pre><span class="c"># api/core/security.py</span>
+<span class="hl">oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/seller/login")</span></pre>
+<p><code>oauth2_scheme</code> ek <b>dependency</b> hai. Jab koi isko <code>Depends(oauth2_scheme)</code> se maangta hai, toh yeh:</p>
+<ol>
+<li>Request ka <code>Authorization</code> header padhta hai.</li>
+<li>Check karta hai ki woh <code>Bearer &lt;kuch&gt;</code> format mein hai.</li>
+<li>Sirf <code>&lt;kuch&gt;</code> wala hissa (token string) lauta deta hai.</li>
+<li>Header nahi hai ya format galat hai toh wahin <b>401 "Not authenticated"</b> de deta hai.</li>
+</ol>
+</div>
+<div>
+<pre><span class="c"># Client ki request kuch aisi dikhti hai:</span>
+POST /shipment/ HTTP/1.1
+Content-Type: application/json
+<span class="hl">Authorization: Bearer eyJhbGciOiJIUzI1NiIs...</span>
+
+{"content": "Books", "weight": 2.5, "destination": 411001}</pre>
+<h3>Yeh kya NAHI karta</h3>
+<ul class="verdict">
+<li class="n">Token ka signature check nahi karta.</li>
+<li class="n">Expiry check nahi karta.</li>
+<li class="n">DB se seller nahi laata.</li>
+<li class="y">Yeh sab hamari apni dependencies karti hain (agla section).</li>
+</ul>
+</div>
+</div>
+<div class="note b"><p><b><code>tokenUrl</code> ka matlab:</b> yeh sirf docs ke liye hai. Swagger UI ko batata hai ki "Authorize" button dabane pe username/password kis URL pe bhejna hai. Server pe koi routing isse nahi badalti. "Bearer" ka matlab hai "jiske paas yeh token hai, use andar aane do", jaise movie ticket: naam nahi dekha jaata, ticket dekha jaata hai.</p></div>
+</div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="chain-sec" class="band">
+<div class="wrap">
+<h2>7. Auth dependency chain: <code>SellerDep</code> ke andar kya hota hai</h2>
+<p>Yeh wahi DI wala jaadu hai. <code>submit_shipment</code> sirf <code>_: SellerDep</code> maangta hai. FastAPI peeche ki poori chain khud chalata hai. Steps mein dekho (Next dabao ya arrow keys use karo):</p>
+<figure>
+<div class="dia">
+<svg id="chain" viewBox="0 0 980 330" role="img" aria-labelledby="chT">
+<title id="chT">SellerDep dependency chain</title>
+<defs>
+<marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ah"/></marker>
+<marker id="m4o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="aho"/></marker>
+</defs>
+<g class="nd" id="c-client"><rect x="20" y="20" width="160" height="64" rx="12"/><text x="100" y="47" text-anchor="middle" class="b">Client</text><text x="100" y="68" text-anchor="middle" class="s mu">Bearer token ke saath</text></g>
+<g class="nd" id="c-ep"><rect x="260" y="20" width="200" height="64" rx="12"/><text x="360" y="47" text-anchor="middle" class="m b">submit_shipment</text><text x="360" y="68" text-anchor="middle" class="m">_: SellerDep</text></g>
+<g class="nd" id="c-cur"><rect x="540" y="20" width="200" height="64" rx="12"/><text x="640" y="47" text-anchor="middle" class="m b">get_current_seller</text><text x="640" y="68" text-anchor="middle" class="s mu">dependencies.py</text></g>
+<g class="nd" id="c-tok"><rect x="540" y="130" width="200" height="64" rx="12"/><text x="640" y="157" text-anchor="middle" class="m b">get_access_token</text><text x="640" y="178" text-anchor="middle" class="s mu">dependencies.py</text></g>
+<g class="nd" id="c-sch"><rect x="780" y="130" width="180" height="64" rx="12"/><text x="870" y="157" text-anchor="middle" class="m b">oauth2_scheme</text><text x="870" y="178" text-anchor="middle" class="s mu">header se token</text></g>
+<g class="nd" id="c-dec"><rect x="540" y="240" width="200" height="64" rx="12"/><text x="640" y="267" text-anchor="middle" class="m b">decode_access_token</text><text x="640" y="288" text-anchor="middle" class="s mu">utils.py</text></g>
+<g class="nd" id="c-db"><rect x="260" y="160" width="200" height="64" rx="12"/><text x="360" y="187" text-anchor="middle" class="b">Postgres</text><text x="360" y="208" text-anchor="middle" class="m">session.get(Seller, id)</text></g>
+<g class="ar" id="a-c1"><path d="M180 52 L258 52" class="ln" marker-end="url(#m4)"/></g>
+<g class="ar" id="a-c2"><path d="M460 52 L538 52" class="ln" marker-end="url(#m4)"/></g>
+<g class="ar" id="a-c3"><path d="M640 84 L640 128" class="ln" marker-end="url(#m4)"/></g>
+<g class="ar" id="a-c4"><path d="M740 162 L778 162" class="ln" marker-end="url(#m4)"/></g>
+<g class="ar" id="a-c5"><path d="M780 180 C760 190,750 190,742 185" class="lno" marker-end="url(#m4o)"/><text x="748" y="215" class="s or halo">token str</text></g>
+<g class="ar" id="a-c6"><path d="M640 194 L640 238" class="ln" marker-end="url(#m4)"/><path d="M620 238 L620 196" class="lno" marker-end="url(#m4o)"/><text x="520" y="222" class="s or halo">payload dict</text></g>
+<g class="ar" id="a-c7"><path d="M600 130 L600 86" class="lno" marker-end="url(#m4o)"/><text x="470" y="112" class="s or halo">token_data</text></g>
+<g class="ar" id="a-c8"><path d="M560 84 C520 130,480 160,462 180" class="ln" marker-end="url(#m4)"/></g>
+<g class="ar" id="a-c9"><path d="M440 160 C470 120,500 100,538 76" class="lno" marker-end="url(#m4o)"/><path d="M540 40 L462 40" class="lno" marker-end="url(#m4o)"/><text x="470" y="34" class="s or halo">Seller</text></g>
+</svg>
+</div>
+</figure>
+<div class="stepbox" tabindex="0" aria-label="Chain steps, arrow keys se aage peeche">
+<h3 id="cs-title"></h3>
+<p id="cs-text"></p>
+<pre id="cs-code"></pre>
+<div class="ctr">
+<button id="cprev">← Peeche</button>
+<div class="dots" id="cdots"></div>
+<button id="cnext" class="fill">Aage →</button>
+</div>
+</div>
+<h3>Poora code ek jagah</h3>
+<pre><span class="c"># api/dependencies.py</span>
+<span class="k">def</span> get_access_token(
+<span class="hl">    token: Annotated[str, Depends(oauth2_scheme)],</span>   <span class="c"># header se token string</span>
+    session: SessionDep,
+) -> dict:
+    data = decode_access_token(token)
+    <span class="k">if</span> data <span class="k">is</span> None:
+<span class="hl">        <span class="k">raise</span> HTTPException(status_code=401, detail="Invalid access token")</span>
+    <span class="k">return</span> data
+
+<span class="k">async def</span> get_current_seller(
+<span class="hl">    token_data: Annotated[dict, Depends(get_access_token)],</span>
+    session: SessionDep,
+):
+<span class="hl">    <span class="k">return await</span> session.get(Seller, token_data["user"]["id"])</span>
+
+<span class="hl">SellerDep = Annotated[Seller, Depends(get_current_seller)]</span></pre>
+<div class="note g"><p><b>Kisi bhi endpoint ko protect karna ho?</b> Bas ek parameter jodo: <code>seller: SellerDep</code> (agar seller chahiye) ya <code>_: SellerDep</code> (agar sirf "login hona zaroori hai"). Kuch aur likhna nahi padta.</p></div>
+<p>Ek mazedaar baat: <code>get_access_token</code> aur <code>get_current_seller</code> dono <code>SessionDep</code> maangte hain, lekin FastAPI ek request mein ek dependency ko <b>ek hi baar</b> chalata hai (cache). Toh dono ko same session milta hai.</p>
+</div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="sim" class="band">
+<div class="wrap">
+<h2>8. Request simulator: request kahan rukegi?</h2>
+<p>Ek scenario chuno. Upar wale chain diagram (section 7) mein dikhega ki request kahan tak pahunchi: <span style="color:var(--green);font-weight:700">hara</span> = pass, <span style="color:var(--red);font-weight:700">laal</span> = yahin ruk gayi.</p>
+<div class="tabs" role="tablist" id="simtabs"></div>
+<div id="simout" aria-live="polite"></div>
+</div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="try" class="band">
+<div class="wrap">
+<h2>9. Khud test karo</h2>
+<div class="two">
+<div>
+<h3 style="margin-top:0">Swagger se (<code>/docs</code>)</h3>
+<ol>
+<li><code>POST /seller/signup</code> se ek seller banao.</li>
+<li>Upar right mein <b>Authorize 🔒</b> dabao. Username mein email, password daalo. Swagger khud <code>/seller/login</code> (yahi <code>tokenUrl</code> hai) ko call karke token le lega.</li>
+<li>Ab <code>POST /shipment/</code> chalao. Swagger har request mein <code>Authorization: Bearer ...</code> khud jod dega.</li>
+<li>Logout karke dobara try karo: 401 aana chahiye.</li>
+</ol>
+</div>
+<div>
+<h3 style="margin-top:0">curl se</h3>
+<pre><span class="c"># 1. login (form data, JSON nahi!)</span>
+curl -X POST localhost:8000/seller/login \
+  -d "username=a@b.com" -d "password=secret"
+
+<span class="c"># 2. token copy karke</span>
+curl -X POST localhost:8000/shipment/ \
+<span class="hl">  -H "Authorization: Bearer &lt;token&gt;" \</span>
+  -H "Content-Type: application/json" \
+  -d '{"content":"Books","weight":2.5,"destination":411001}'</pre>
+</div>
+</div>
+<div class="note r"><p><b>Abhi yeh login pe crash hoga.</b> <code>utils.py</code> mein ek chhota bug hai (agla section, pehla point). Usko theek karne ke baad hi upar ke steps chalenge.</p></div>
+</div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="issues" class="band">
+<div class="wrap">
+<h2>10. Dhyaan dene wali baatein</h2>
+<p>Code padhte waqt yeh cheezein mili. Pehli do sabse zaroori hain. Har ek pe click karke detail aur fix dekho.</p>
+
+<details open>
+<summary><span class="sev hi">Bug</span> <code>datetime.now(datetime.UTC)</code> se login crash hota hai</summary>
+<p><code>utils.py</code> mein <code>from datetime import datetime</code> hai, toh <code>datetime</code> yahan <b>class</b> hai, module nahi. <code>UTC</code> module mein hota hai, class mein nahi. Maine chala ke check kiya:</p>
+<pre>AttributeError: type object 'datetime.datetime' has no attribute 'UTC'</pre>
+<p>Matlab har login pe 500 error aayega aur token kabhi nahi banega. Fix:</p>
+<pre><span class="bad">from datetime import datetime, timedelta</span>
+<span class="ok">from datetime import UTC, datetime, timedelta</span>
+...
+<span class="bad">"exp": datetime.now(datetime.UTC) + expiry,</span>
+<span class="ok">"exp": datetime.now(UTC) + expiry,</span></pre>
+<p>Is fix ke saath maine encode → decode → expiry wala round trip test kiya, sab sahi chala.</p>
+</details>
+
+<details open>
+<summary><span class="sev hi">Security</span> <code>.env</code> git mein tracked hai aur staged bhi hai</summary>
+<p><code>.env</code> already git mein hai, aur ab usmein <code>JWT_SECRET</code> bhi hai. Agar yeh commit hoke push hua, toh jiske paas repo hai woh <b>kisi bhi seller ke naam se fake token</b> bana sakta hai. Signature ka poora bharosa secret ke chhupe rehne pe hi tika hai.</p>
+<pre>git rm --cached .env          <span class="c"># git se hatao, file disk pe rahegi</span>
+echo ".env" >> .gitignore
+<span class="c"># strong secret banane ke liye:</span>
+python -c "import secrets; print(secrets.token_hex(32))"</pre>
+<p>Agar purana secret pehle kabhi push ho chuka hai, toh naya secret bana lo.</p>
+</details>
+
+<details>
+<summary><span class="sev md">Logic</span> Seller delete ho gaya toh <code>SellerDep</code> <code>None</code> deta hai</summary>
+<p><code>session.get(Seller, id)</code> seller na mile toh <code>None</code> lautata hai, error nahi. Toh ek purane token wala (jiska seller ab DB mein nahi) bhi andar aa jaayega. Fix:</p>
+<pre>seller = <span class="k">await</span> session.get(Seller, token_data["user"]["id"])
+<span class="ok">if seller is None:</span>
+<span class="ok">    raise HTTPException(status_code=401, detail="Seller not found")</span>
+<span class="k">return</span> seller</pre>
+</details>
+
+<details>
+<summary><span class="sev md">Security</span> Login pe 404 batata hai ki email exist karta hai ya nahi</summary>
+<p>Galat email pe 404 "No user found" aur galat password pe 401 "Incorrect password": isse koi bhi check kar sakta hai ki kaunse emails registered hain. Dono case mein ek hi jawab do, jaise <code>401 "Incorrect email or password"</code>.</p>
+</details>
+
+<details>
+<summary><span class="sev md">Design</span> Sirf <code>POST /shipment/</code> protected hai</summary>
+<p><code>GET</code>, <code>PATCH</code> aur <code>DELETE /shipment/</code> abhi bhi bina token ke chalte hain. Koi bhi kisi ki shipment delete kar sakta hai. Agar yeh jaan-boojh ke nahi hai, toh unmein bhi <code>_: SellerDep</code> jodo.</p>
+</details>
+
+<details>
+<summary><span class="sev lo">Convention</span> Login response mein <code>"type"</code> ki jagah <code>"token_type": "bearer"</code></summary>
+<p>OAuth2 spec aur FastAPI docs <code>{"access_token": ..., "token_type": "bearer"}</code> format use karte hain. Swagger abhi bhi kaam karega, lekin standard key rakhna dusre clients ke liye behtar hai.</p>
+</details>
+
+<details>
+<summary><span class="sev lo">Data</span> <code>Seller.email</code> unique nahi hai</summary>
+<p>Ek hi email se do baar signup ho sakta hai. Phir login pe <code>.scalar()</code> pehla wala utha lega. Model mein <code>email: EmailStr = Field(unique=True)</code> karo. Lekin yaad rakho: <code>create_all</code> purani table ko alter nahi karta, toh table drop karke dobara banana padega.</p>
+</details>
+
+<details>
+<summary><span class="sev lo">Cleanup</span> Faltu imports aur parameters</summary>
+<p><code>api/routers/seller.py</code> mein <code>HTTPException</code>, <code>status</code>, <code>oauth2_scheme</code>, <code>SessionDep</code>, <code>Seller</code> aur <code>decode_access_token</code> import toh hain, lekin kahin use nahi hote. <code>get_access_token</code> ka <code>session</code> parameter bhi use nahi hota. Koi nuksaan nahi, bas safai.</p>
+</details>
+
+<details>
+<summary><span class="sev lo">Note</span> Token logout pe "mar" nahi jaata</summary>
+<p>JWT <b>stateless</b> hai: server kuch yaad nahi rakhta. Isliye token ko beech mein cancel nahi kar sakte; woh <code>exp</code> tak (abhi 1 din) valid rahega. Chhoti expiry rakhna ya baad mein ek "blacklist" table banana iska aam hal hai. Abhi ke liye bas yeh pata hona chahiye.</p>
+</details>
+
+<h3>Glossary</h3>
+<div class="gl">
+<div><b>Authentication</b>Tum kaun ho, yeh sabit karna (login).</div>
+<div><b>Authorization</b>Tumhe kya karne ki permission hai.</div>
+<div><b>JWT</b>header.payload.signature wali signed string.</div>
+<div><b>Claim</b>Payload ke andar ka ek field, jaise <code>exp</code> ya <code>user</code>.</div>
+<div><b>exp</b>Token kab expire hoga (Unix timestamp).</div>
+<div><b>HS256</b>HMAC + SHA-256: ek hi secret se sign aur verify.</div>
+<div><b>Bearer token</b>"Jiske paas hai, woh andar": header mein <code>Bearer &lt;token&gt;</code>.</div>
+<div><b>bcrypt</b>Dheema, salted password hashing algorithm.</div>
+<div><b>401</b>"Pehle batao tum kaun ho": token missing ya galat.</div>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="band foot">
+<div class="wrap">
+<p>fastAPIShip · auth explained · Related: <a href="codebase-explained.html">Codebase explained</a>, <a href="dependency-injection-explained.html">Dependency Injection explained</a></p>
+</div>
+</footer>
+
+<script>
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const hl = s => '<span class="hl">' + esc(s) + '</span>';
+const render = arr => arr.map(l => l.startsWith('<span') ? l : esc(l)).join('\n');
+
+/* ---------- JWT playground (real HS256 via Web Crypto) ---------- */
+const enc = new TextEncoder();
+const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64uStr = s => b64u(enc.encode(s));
+const fromB64u = s => decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+async function hmac(data, secret){
+  if(!crypto.subtle) throw new Error('Web Crypto nahi mila (page https/localhost pe kholo)');
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), {name:'HMAC',hash:'SHA-256'}, false, ['sign']);
+  return b64u(new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(data))));
+}
+const pl = document.getElementById('pl'), sk = document.getElementById('sk');
+const tokEl = document.getElementById('tok'), verEl = document.getElementById('ver');
+pl.value = JSON.stringify({user:{name:"Avi Traders", id:1}, exp: Math.floor(Date.now()/1000) + 86400}, null, 2);
+let token = '';
+function showTok(t){
+  const [h,p,s] = t.split('.');
+  tokEl.innerHTML = `<span class="h">${esc(h)}</span><span class="d">.</span><span class="p">${esc(p)}</span><span class="d">.</span><span class="s">${esc(s)}</span>`;
+}
+async function verify(t, secret){
+  const parts = t.split('.');
+  if(parts.length !== 3) return {ok:false, why:'Format galat: 3 hisse nahi hain'};
+  const [h,p,s] = parts;
+  if(await hmac(h+'.'+p, secret) !== s) return {ok:false, why:'Signature match nahi hua. jwt.decode → InvalidSignatureError → decode_access_token None lautata hai → 401 "Invalid access token"'};
+  const body = JSON.parse(fromB64u(p));
+  if(body.exp && body.exp < Date.now()/1000) return {ok:false, why:'Token expire ho chuka hai (ExpiredSignatureError) → 401'};
+  return {ok:true, why:'decode_access_token yeh dict lautayega: ' + JSON.stringify(body)};
+}
+function showVer(r, prefix){
+  verEl.innerHTML = `<div class="res ${r.ok?'ok':'bad'}">${r.ok?'✓ Valid':'✗ Reject'}${prefix?' ('+esc(prefix)+')':''}<span>${esc(r.why)}</span></div>`;
+}
+document.getElementById('mk').onclick = async () => {
+  try{
+    const payload = JSON.stringify(JSON.parse(pl.value));
+    const h = b64uStr(JSON.stringify({alg:'HS256',typ:'JWT'})), p = b64uStr(payload);
+    token = h + '.' + p + '.' + await hmac(h+'.'+p, sk.value);
+    showTok(token); showVer(await verify(token, sk.value), 'sahi secret');
+  }catch(e){ verEl.innerHTML = `<div class="res bad">✗ ${esc(e.message.includes('JSON')?'Payload valid JSON nahi hai':e.message)}</div>`; }
+};
+document.getElementById('tamper').onclick = async () => {
+  if(!token) await document.getElementById('mk').onclick();
+  const [h,p,s] = token.split('.');
+  const body = JSON.parse(fromB64u(p)); body.user = {...(body.user||{}), id:999};
+  const forged = h + '.' + b64uStr(JSON.stringify(body)) + '.' + s;
+  showTok(forged); showVer(await verify(forged, sk.value), 'payload badla, purana signature');
+};
+document.getElementById('wrongkey').onclick = async () => {
+  if(!token) await document.getElementById('mk').onclick();
+  showTok(token); showVer(await verify(token, sk.value + 'x'), 'server ka secret alag');
+};
+document.getElementById('mk').onclick();
+
+/* ---------- Chain stepper ---------- */
+const csteps = [
+ {t:"1. Request aayi", n:["c-client","c-ep"], a:["a-c1"],
+  x:"Client ne POST /shipment/ bheja, header mein Bearer token ke saath. FastAPI ne submit_shipment ka signature padha aur dekha ki usko SellerDep chahiye.",
+  c:["async def submit_shipment(","    data: ShipmentCreate,","    service: ServiceDep,",hl("    _: SellerDep,          # login zaroori!"),") -> Shipment:"]},
+ {t:"2. SellerDep → get_current_seller", n:["c-ep","c-cur"], a:["a-c2"],
+  x:"SellerDep sirf ek shortcut hai Depends(get_current_seller) ka. Lekin get_current_seller ko khud token_data chahiye, toh FastAPI aur neeche jaata hai.",
+  c:[hl("SellerDep = Annotated[Seller, Depends(get_current_seller)]"),"","async def get_current_seller(",hl("    token_data: Annotated[dict, Depends(get_access_token)],"),"    session: SessionDep,","):"]},
+ {t:"3. get_access_token ko token string chahiye", n:["c-cur","c-tok"], a:["a-c2","a-c3"],
+  x:"get_access_token ka parameter Depends(oauth2_scheme) hai. Toh sabse pehle oauth2_scheme chalega.",
+  c:["def get_access_token(",hl("    token: Annotated[str, Depends(oauth2_scheme)],"),"    session: SessionDep,",") -> dict:"]},
+ {t:"4. oauth2_scheme ne header padha", n:["c-tok","c-sch"], a:["a-c4","a-c5"],
+  x:"OAuth2PasswordBearer ne 'Authorization: Bearer eyJ...' mein se 'eyJ...' nikaala aur lauta diya. Header hi nahi hota toh yahin 401 'Not authenticated'.",
+  c:["# Header:  Authorization: Bearer eyJhbGciOi...","",hl("token = 'eyJhbGciOi...'   # sirf yeh hissa milta hai")]},
+ {t:"5. Token decode hua", n:["c-tok","c-dec"], a:["a-c6"],
+  x:"decode_access_token ne JWT_SECRET se signature aur exp check kiya. Sab sahi toh payload dict mila. Kuch bhi galat toh None, aur get_access_token 401 'Invalid access token' raise karta hai.",
+  c:["data = decode_access_token(token)",hl("# data = {'user': {'name': 'Avi Traders', 'id': 1}, 'exp': 1797...}"),"if data is None:","    raise HTTPException(401, 'Invalid access token')","return data"]},
+ {t:"6. token_data upar gaya", n:["c-cur","c-tok"], a:["a-c7"],
+  x:"get_access_token ka return (payload dict) ab get_current_seller ko token_data ke roop mein mila.",
+  c:["async def get_current_seller(",hl("    token_data,   # = {'user': {'id': 1, ...}, 'exp': ...}"),"    session: SessionDep,","):"]},
+ {t:"7. DB se Seller nikala", n:["c-cur","c-db"], a:["a-c8"],
+  x:"Token mein sirf id hai. Asli Seller object ke liye session.get(Seller, 1) chalta hai, yaani primary key se SELECT.",
+  c:[hl("return await session.get(Seller, token_data['user']['id'])"),"","# SQL:  SELECT * FROM seller WHERE id = 1"]},
+ {t:"8. Seller endpoint ko mila, kaam shuru", n:["c-ep","c-cur","c-db"], a:["a-c9"],
+  x:"Ab saari dependencies ready hain. FastAPI submit_shipment(data, service, _=seller) call karta hai aur shipment ban jaata hai. Agar chain mein kahin bhi 401 aaya hota, toh endpoint ka ek bhi line nahi chalta.",
+  c:["# FastAPI andar se:",hl("await submit_shipment(data=body, service=svc, _=seller)")]}
+];
+let ccur = 0;
+const cdots = document.getElementById('cdots');
+csteps.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Step '+(i+1)+': '+s.t);b.onclick=()=>cshow(i);cdots.appendChild(b);});
+function clearChain(){document.querySelectorAll('#chain .nd, #chain .ar').forEach(el=>el.classList.remove('on','stop','pass'));}
+function cshow(i){
+  ccur = Math.max(0, Math.min(csteps.length-1, i));
+  const s = csteps[ccur];
+  clearChain();
+  s.n.forEach(id=>document.getElementById(id).classList.add('on'));
+  s.a.forEach(id=>document.getElementById(id).classList.add('on'));
+  document.getElementById('cs-title').textContent = s.t;
+  document.getElementById('cs-text').textContent = s.x;
+  document.getElementById('cs-code').innerHTML = render(s.c);
+  [...cdots.children].forEach((b,j)=>b.setAttribute('aria-current', j===ccur));
+  document.getElementById('cprev').disabled = ccur===0;
+  document.getElementById('cnext').disabled = ccur===csteps.length-1;
+}
+document.getElementById('cprev').onclick=()=>cshow(ccur-1);
+document.getElementById('cnext').onclick=()=>cshow(ccur+1);
+document.querySelector('#chain-sec .stepbox').addEventListener('keydown',e=>{if(e.key==='ArrowRight')cshow(ccur+1);if(e.key==='ArrowLeft')cshow(ccur-1);});
+cshow(0);
+
+/* ---------- Request simulator ---------- */
+const sims = [
+ {t:"Header hi nahi", pass:["c-client","c-ep","c-cur","c-tok"], stop:"c-sch", a:["a-c1","a-c2","a-c3","a-c4"], code:401,
+  body:'{"detail": "Not authenticated"}', who:"oauth2_scheme (OAuth2PasswordBearer)",
+  x:"Authorization header nahi mila, toh OAuth2PasswordBearer ne khud 401 de diya. Hamara decode wala code chala hi nahi."},
+ {t:"Kachra token", pass:["c-client","c-ep","c-cur","c-tok","c-sch"], stop:"c-dec", a:["a-c1","a-c2","a-c3","a-c4","a-c5","a-c6"], code:401,
+  body:'{"detail": "Invalid access token"}', who:"get_access_token",
+  x:"Header 'Bearer abc123' tha. Format sahi tha toh oauth2_scheme ne pass kar diya, lekin jwt.decode ko yeh JWT hi nahi laga (DecodeError) → None → 401."},
+ {t:"Badla hua token", pass:["c-client","c-ep","c-cur","c-tok","c-sch"], stop:"c-dec", a:["a-c1","a-c2","a-c3","a-c4","a-c5","a-c6"], code:401,
+  body:'{"detail": "Invalid access token"}', who:"get_access_token",
+  x:"Kisi ne payload mein id badal di. Signature ab match nahi karta (InvalidSignatureError) → None → 401. Section 4 ke playground mein 'Hacker mode' yahi dikhata hai."},
+ {t:"Expire token", pass:["c-client","c-ep","c-cur","c-tok","c-sch"], stop:"c-dec", a:["a-c1","a-c2","a-c3","a-c4","a-c5","a-c6"], code:401,
+  body:'{"detail": "Invalid access token"}', who:"get_access_token",
+  x:"Signature sahi hai, lekin exp nikal chuka hai (login ko 1 din se zyada ho gaya). ExpiredSignatureError → None → 401. Dobara login karo."},
+ {t:"Seller delete ho chuka", pass:["c-client","c-ep","c-cur","c-tok","c-sch","c-dec","c-db"], stop:null, warn:true, a:["a-c1","a-c2","a-c3","a-c4","a-c5","a-c6","a-c7","a-c8","a-c9"], code:200,
+  body:'{"id": 8, "content": "Books", "status": "placed", ...}', who:"(koi nahi rokta)",
+  x:"Token valid hai, lekin seller DB se hat chuka hai. session.get None lautata hai aur abhi code isko check nahi karta, toh request pass ho jaati hai. Yeh ek bug hai: section 10 dekho."},
+ {t:"Sab sahi ✓", pass:["c-client","c-ep","c-cur","c-tok","c-sch","c-dec","c-db"], stop:null, a:["a-c1","a-c2","a-c3","a-c4","a-c5","a-c6","a-c7","a-c8","a-c9"], code:200,
+  body:'{"id": 7, "content": "Books", "status": "placed", ...}', who:"(koi nahi rokta)",
+  x:"Header mila, signature sahi, exp baaki, seller DB mein mila. Endpoint chala aur shipment ban gaya."}
+];
+const simtabs = document.getElementById('simtabs'), simout = document.getElementById('simout');
+sims.forEach((s,i)=>{const b=document.createElement('button');b.setAttribute('role','tab');b.textContent=s.t;b.onclick=()=>sim(i);simtabs.appendChild(b);});
+function sim(i){
+  const s = sims[i];
+  clearChain();
+  s.pass.forEach(id=>document.getElementById(id).classList.add('pass'));
+  if(s.stop) document.getElementById(s.stop).classList.add('stop');
+  s.a.forEach(id=>document.getElementById(id).classList.add('on'));
+  [...simtabs.children].forEach((b,j)=>b.setAttribute('aria-selected', j===i));
+  const ok = s.code===200 && !s.warn;
+  const order = [["c-sch","oauth2_scheme: header mein Bearer token hai?"],["c-dec","decode_access_token: signature + exp sahi?"],["c-db","get_current_seller: DB se Seller mila"],["c-ep","submit_shipment chala"]];
+  let stopped = false;
+  const path = order.map(([id,label])=>{
+    if(stopped) return `<li class="n" style="opacity:.45">${esc(label)} (chala hi nahi)</li>`;
+    if(id===s.stop){stopped=true;return `<li class="n"><b>${esc(label)}</b> ← yahin ruka</li>`;}
+    return `<li class="y">${esc(label)}</li>`;
+  }).join('');
+  simout.innerHTML = `<div class="res ${ok?'ok':'bad'}">HTTP ${s.code}${s.warn?' (lekin nahi hona chahiye tha!)':''}<span><b>Kisne roka:</b> ${esc(s.who)}</span><span>${esc(s.x)}</span></div><ul class="verdict" style="margin-top:12px">${path}</ul><pre>${esc(s.body)}</pre><p class="meta">Diagram section 7 mein hai. <a href="#chain-sec">Upar jaake dekho ↑</a></p>`;
+}
+</script>
+</body>
+</html>
