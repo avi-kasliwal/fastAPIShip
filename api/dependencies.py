@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -47,7 +48,7 @@ async def get_current_seller(
 ):
     return await session.get(
         Seller,
-        token_data["user"]["id"],
+        UUID(token_data["user"]["id"]),
     )
 
 

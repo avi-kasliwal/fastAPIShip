@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relationship aur sa_ variables: fastAPIShip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Same visual system as codebase-explained.html / auth-explained.html */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1120);--ink:light-dark(#15171d,#e7e9f1);--mut:light-dark(#5b6170,#9aa1b5);
+--panel:light-dark(#f1f4fb,#161c30);--line:light-dark(#cfd6e6,#2d3654);
+--blue:light-dark(#1d4ed8,#7ea3ff);--band:light-dark(#1d4ed8,#132a73);
+--orange:light-dark(#e2580f,#ff8a4c);--otint:light-dark(#fff1e8,#3a2214);--btint:light-dark(#e6edff,#1a2550);
+--green:light-dark(#137a3a,#5fd48b);--gtint:light-dark(#e6f6ec,#12301f);
+--red:light-dark(#b42318,#ff7a6e);--rtint:light-dark(#fdecea,#3a1714);
+--code:light-dark(#f6f7fa,#11162a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.4vw,38px);font-weight:800}
+h3{font-size:21px;font-weight:600;margin-top:1.4em}
+p{margin:0 0 1em;max-width:72ch}
+a{color:var(--blue)}
+ul,ol{max-width:72ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--band);color:#fff}
+.hero p{color:#e3e9ff;font-size:18px}
+.hero a{color:#fff}
+.hero code{background:#ffffff22;color:#fff}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;background:var(--bg)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.nav a{text-decoration:none;color:var(--ink);white-space:nowrap}
+.nav a:hover{color:var(--blue)}
+section{border-bottom:1px solid var(--line)}
+.two{display:grid;gap:28px 40px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:18px 0 26px}
+figcaption{font-size:15px;color:var(--mut);margin-top:8px;max-width:75ch}
+.dia{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.dia svg{display:block;width:100%;height:auto;min-width:760px}
+svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--ink);font-size:14px}
+svg .b{font-weight:700}
+svg .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+svg .s{font-size:12.5px}
+svg .mu{fill:var(--mut)}
+svg .or{fill:var(--orange)}
+svg .bl{fill:var(--blue)}
+svg .gr{fill:var(--green)}
+svg .rd{fill:var(--red)}
+svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+svg .bx{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+svg .bxo{fill:var(--otint);stroke:var(--orange);stroke-width:2}
+svg .bxb{fill:var(--btint);stroke:var(--blue);stroke-width:1.5}
+svg .bxg{fill:var(--gtint);stroke:var(--green);stroke-width:1.5}
+svg .bxr{fill:var(--rtint);stroke:var(--red);stroke-width:1.5}
+svg .hd{fill:var(--band)}
+svg .hdt{fill:#fff;font-weight:700;font-family:Archivo,sans-serif;font-size:16px}
+svg .rowl{stroke:var(--line);stroke-width:1}
+svg .ln{stroke:var(--ink);stroke-width:1.6;fill:none}
+svg .lnb{stroke:var(--blue);stroke-width:2;fill:none}
+svg .lno{stroke:var(--orange);stroke-width:2.2;fill:none}
+svg .lng{stroke:var(--green);stroke-width:2;fill:none}
+svg .dash{stroke-dasharray:6 5}
+svg .ah{fill:var(--ink)}
+svg .ahb{fill:var(--blue)}
+svg .aho{fill:var(--orange)}
+svg .ahg{fill:var(--green)}
+/* stepper */
+#flow .nd rect{fill:var(--panel);stroke:var(--line);stroke-width:1.5;transition:fill .3s,stroke .3s}
+#flow .nd.on rect{fill:var(--otint);stroke:var(--orange);stroke-width:3}
+#flow .ar{opacity:.18;transition:opacity .3s}
+#flow .ar.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#flow .nd rect,#flow .ar{transition:none}}
+.stepbox{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--panel);margin-top:14px}
+.stepbox h3{margin:0 0 6px;font-size:20px}
+.stepbox p{margin:0 0 10px}
+.ctr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+button{font:600 16px "Atkinson Hyperlegible",sans-serif;min-height:44px;min-width:44px;padding:0 16px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
+button:hover{background:var(--btint)}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+button.fill{background:var(--blue);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{min-width:40px;padding:0;font-size:14px;border-width:1.5px}
+.dots button[aria-current=true]{background:var(--orange);border-color:var(--orange);color:#fff}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-selected=true]{background:var(--blue);color:var(--bg)}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:14px/1.55 "JetBrains Mono",ui-monospace,monospace;margin:0 0 1em}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+p code,li code,td code{background:var(--panel);padding:1px 5px;border-radius:5px}
+pre .c{color:var(--mut)}
+pre .hl{background:var(--otint);display:inline-block;width:100%}
+pre .bad{background:var(--rtint);display:inline-block;width:100%}
+pre .ok{background:var(--gtint);display:inline-block;width:100%}
+.note{background:var(--otint);border-radius:12px;padding:14px 18px;margin:0 0 1em}
+.note.b{background:var(--btint)}
+.note.g{background:var(--gtint)}
+.note.r{background:var(--rtint)}
+.note p:last-child{margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Archivo,sans-serif;font-weight:600;font-size:15px}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:7px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700}}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px}
+.gl div{background:var(--panel);border-radius:10px;padding:12px 14px;font-size:15.5px}
+.gl b{display:block;font-family:"JetBrains Mono",monospace;font-size:14px;margin-bottom:3px}
+.foot{background:var(--band);color:#e3e9ff;font-size:15px}
+.foot a{color:#fff}
+.sev{display:inline-block;font:700 12px Archivo,sans-serif;padding:2px 8px;border-radius:99px;margin-right:6px;vertical-align:2px}
+.sev.hi{background:var(--red);color:#fff} .sev.md{background:var(--orange);color:#fff} .sev.lo{background:var(--line);color:var(--ink)}
+.pass{color:var(--green);font-weight:700} .fail{color:var(--red);font-weight:700}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 10px;background:var(--bg)}
+details[open]{background:var(--panel)}
+summary{cursor:pointer;font-weight:700}
+summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+details p,details pre{margin-top:10px}
+/* line explorer */
+.lines{display:flex;flex-direction:column;gap:6px}
+.lines button{text-align:left;font:13.5px/1.45 "JetBrains Mono",ui-monospace,monospace;padding:8px 12px;border-width:1.5px;border-color:var(--line);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.lines button[aria-pressed=true]{border-color:var(--orange);background:var(--otint)}
+.lines .grp{font:700 14px Archivo,sans-serif;color:var(--mut);margin:8px 0 2px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.badge{font:700 13px Archivo,sans-serif;padding:4px 10px;border-radius:99px}
+.badge.y{background:var(--gtint);color:var(--green)} .badge.n{background:var(--rtint);color:var(--red)} .badge.i{background:var(--btint);color:var(--blue)}
+/* uuid sim */
+.simcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.simcols{grid-template-columns:minmax(0,1fr)}}
+.simcol{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.simcol h3{margin:0 0 4px;font-size:18px}
+.rows{font:13px/1.5 "JetBrains Mono",monospace;min-height:150px;max-height:220px;overflow-y:auto;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px}
+.rows div.e{color:var(--red);font-weight:600}
+.rows div.o{color:var(--green)}
+.rows div.i{color:var(--mut)}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<h1>Relationship aur <code>sa_</code> variables, simple Hinglish mein</h1>
+<p>Ab ek Seller ke paas bahut saare Shipments ho sakte hain. Is doc mein samjhenge: <code>Relationship()</code> kya karta hai, <code>foreign_key</code> se kaise alag hai, aur <code>sa_column</code>, <code>sa_relationship_kwargs</code> jaise <code>sa_</code> wale variables kyun chahiye. Saara code wahi hai jo <code>database/models.py</code> mein abhi hai.</p>
+<p style="font-size:15px">Saath mein padho: <a href="codebase-explained.html">Codebase explained</a> · <a href="auth-explained.html">Auth explained</a>. Jo output yahan dikha hai woh 16 Dec 2026 ke asli test run se hai.</p>
+</div>
+</header>
+
+<nav class="nav" aria-label="Sections">
+<a href="#big">1. Big picture</a>
+<a href="#sqlmodel">2. sa_ ka matlab</a>
+<a href="#explore">3. Har line → DB</a>
+<a href="#sa">4. Saare sa_ variables</a>
+<a href="#rel">5. Relationship</a>
+<a href="#lazy">6. lazy = selectin</a>
+<a href="#flow-sec">7. GET request flow</a>
+<a href="#uuid">8. uuid4() vs uuid4</a>
+<a href="#tests">9. Test results</a>
+<a href="#issues">10. Dhyaan do</a>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section id="big" class="band">
+<div class="wrap">
+<h2>1. Big picture: 1 Seller → bahut saare Shipments</h2>
+<p>Pehle har shipment akela tha. Ab har shipment kisi ek seller ka hai. Database mein yeh link ek column se banta hai: <code>shipment.seller_id</code>. Is column mein seller ki <code>id</code> rakhi jaati hai. Isse <b>foreign key</b> kehte hain.</p>
+<figure>
+<div class="dia">
+<svg viewBox="0 0 980 340" role="img" aria-labelledby="erT">
+<title id="erT">Seller table aur shipment table. shipment.seller_id column seller.id ko point karta hai. Ek seller ke bahut saare shipments ho sakte hain.</title>
+<defs>
+<marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="aho"/></marker>
+</defs>
+<!-- seller -->
+<rect x="40" y="40" width="300" height="168" rx="10" class="bx"/>
+<rect x="40" y="40" width="300" height="40" rx="10" class="hd"/><rect x="40" y="70" width="300" height="10" class="hd"/>
+<text x="56" y="66" class="hdt">seller</text>
+<text x="56" y="102" class="m b">id</text><text x="210" y="102" class="m mu">uuid · PK</text>
+<line x1="40" y1="112" x2="340" y2="112" class="rowl"/>
+<text x="56" y="134" class="m">name</text><text x="210" y="134" class="m mu">varchar</text>
+<line x1="40" y1="144" x2="340" y2="144" class="rowl"/>
+<text x="56" y="166" class="m">email</text><text x="210" y="166" class="m mu">varchar</text>
+<line x1="40" y1="176" x2="340" y2="176" class="rowl"/>
+<text x="56" y="198" class="m">password_hash</text><text x="210" y="198" class="m mu">varchar</text>
+<!-- shipment -->
+<rect x="620" y="40" width="320" height="264" rx="10" class="bx"/>
+<rect x="620" y="40" width="320" height="40" rx="10" class="hd"/><rect x="620" y="70" width="320" height="10" class="hd"/>
+<text x="636" y="66" class="hdt">shipment</text>
+<text x="636" y="102" class="m b">id</text><text x="800" y="102" class="m mu">uuid · PK</text>
+<line x1="620" y1="112" x2="940" y2="112" class="rowl"/>
+<text x="636" y="134" class="m">content</text><text x="800" y="134" class="m mu">varchar</text>
+<line x1="620" y1="144" x2="940" y2="144" class="rowl"/>
+<text x="636" y="166" class="m">weight</text><text x="800" y="166" class="m mu">float</text>
+<line x1="620" y1="176" x2="940" y2="176" class="rowl"/>
+<text x="636" y="198" class="m">destination</text><text x="800" y="198" class="m mu">integer</text>
+<line x1="620" y1="208" x2="940" y2="208" class="rowl"/>
+<text x="636" y="230" class="m">status</text><text x="800" y="230" class="m mu">enum</text>
+<line x1="620" y1="240" x2="940" y2="240" class="rowl"/>
+<text x="636" y="262" class="m">estimated_delivery</text><text x="800" y="262" class="m mu">timestamptz</text>
+<rect x="621" y="272" width="318" height="31" class="bxo" rx="4"/>
+<text x="636" y="293" class="m b or">seller_id</text><text x="800" y="293" class="m or">uuid · FK</text>
+<!-- link -->
+<path d="M620,288 C470,288 490,96 345,96" class="lno" marker-end="url(#mo)"/>
+<text x="600" y="280" class="b or halo" text-anchor="end">N</text>
+<text x="356" y="88" class="b or halo">1</text>
+<text x="480" y="210" class="s halo" text-anchor="middle">FOREIGN KEY (seller_id)</text>
+<text x="480" y="228" class="s halo" text-anchor="middle">REFERENCES seller(id)</text>
+<text x="480" y="326" class="s mu" text-anchor="middle">Seller table mein shipments ka koi column nahi hai. Link sirf shipment side pe hai.</text>
+</svg>
+</div>
+<figcaption>Yeh <code>fastship_test</code> DB mein <code>\d shipment</code> chalake dekha gaya asli schema hai.</figcaption>
+</figure>
+<div class="note b"><p><b>Yaad rakhne wali baat:</b> Database ko sirf <code>seller_id</code> column pata hai. <code>shipment.seller</code> aur <code>seller.shipments</code> sirf Python ki suvidha hai. Isi ko <code>Relationship()</code> banata hai (section 5).</p></div>
+</div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="sqlmodel" class="band">
+<div class="wrap">
+<h2>2. <code>sa_</code> ka matlab kya hai?</h2>
+<p><b>sa = SQLAlchemy.</b> SQLModel do libraries ko jodta hai: <b>Pydantic</b> (data validate karna, JSON banana) aur <b>SQLAlchemy</b> (database se baat karna). Jab tum <code>Field(...)</code> likhte ho, SQLModel usme se do cheezein banata hai: ek Pydantic field aur ek SQLAlchemy <code>Column</code>.</p>
+<p><code>Field()</code> ke normal options (<code>primary_key</code>, <code>foreign_key</code>, <code>index</code>...) aam kaam ke liye kaafi hain. Lekin kabhi kabhi SQLAlchemy ki koi aisi power chahiye jo <code>Field()</code> mein nahi hai. Tab <code>sa_</code> wale variables kaam aate hain. Yeh seedha SQLAlchemy tak jaate hain. Isse "escape hatch" kehte hain, yaani chor darwaza 🙂</p>
+<figure>
+<div class="dia">
+<svg viewBox="0 0 980 300" role="img" aria-labelledby="splitT">
+<title id="splitT">Field() ke normal options SQLModel ke through Pydantic field aur SQLAlchemy Column dono banate hain. sa_ wale options SQLModel ko bypass karke seedha SQLAlchemy ko jaate hain.</title>
+<defs>
+<marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ah"/></marker>
+<marker id="m2o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="aho"/></marker>
+</defs>
+<rect x="30" y="60" width="250" height="120" rx="12" class="bxb"/>
+<text x="155" y="92" text-anchor="middle" class="b">Tumhara code</text>
+<text x="155" y="118" text-anchor="middle" class="m">Field(le=25,</text>
+<text x="155" y="138" text-anchor="middle" class="m">foreign_key=...)</text>
+<text x="155" y="162" text-anchor="middle" class="m or">sa_column=Column(...)</text>
+<rect x="370" y="80" width="200" height="80" rx="12" class="bx"/>
+<text x="470" y="115" text-anchor="middle" class="b">SQLModel</text>
+<text x="470" y="138" text-anchor="middle" class="s mu">translate karta hai</text>
+<rect x="680" y="20" width="270" height="90" rx="12" class="bxg"/>
+<text x="815" y="52" text-anchor="middle" class="b">Pydantic side</text>
+<text x="815" y="76" text-anchor="middle" class="s">validation (le=25), model_dump(),</text>
+<text x="815" y="94" text-anchor="middle" class="s">JSON response</text>
+<rect x="680" y="140" width="270" height="110" rx="12" class="bxo"/>
+<text x="815" y="172" text-anchor="middle" class="b">SQLAlchemy side</text>
+<text x="815" y="196" text-anchor="middle" class="s">Column (DB ka column),</text>
+<text x="815" y="214" text-anchor="middle" class="s">relationship() (Python link),</text>
+<text x="815" y="232" text-anchor="middle" class="s">CREATE TABLE ka SQL</text>
+<path d="M280,110 L365,115" class="ln" marker-end="url(#m2)"/>
+<path d="M570,105 C620,90 630,70 675,66" class="ln" marker-end="url(#m2)"/>
+<path d="M570,140 C620,160 630,180 675,190" class="ln" marker-end="url(#m2)"/>
+<path d="M200,180 C260,270 560,280 675,225" class="lno dash" marker-end="url(#m2o)"/>
+<text x="430" y="272" text-anchor="middle" class="b or halo">sa_* → seedha SQLAlchemy ko (SQLModel kuch nahi badalta)</text>
+</svg>
+</div>
+</figure>
+<div class="gl">
+<div><b>Field(...)</b>Normal column. SQLModel khud Column banata hai.</div>
+<div><b>Field(sa_column=...)</b>Column tum khud banate ho. SQLModel use waise ka waisa use karta hai.</div>
+<div><b>Relationship(...)</b>Koi column nahi. Sirf Python mein ek object se doosre object tak ka link.</div>
+<div><b>Relationship(sa_relationship_kwargs=...)</b>SQLAlchemy ke <code>relationship()</code> ko extra settings, jaise <code>lazy</code>.</div>
+</div>
+</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="explore" class="band">
+<div class="wrap">
+<h2>3. models.py ki har line → database mein kya bana?</h2>
+<p>Kisi bhi line pe click karo. Right side pe dikhega ki woh line DB column banati hai ya nahi, uska SQL kya hai, aur kyun.</p>
+<div class="two">
+<div class="lines" id="lines" role="group" aria-label="models.py lines"></div>
+<div class="stepbox" style="margin-top:0" aria-live="polite">
+<h3 id="lx-title"></h3>
+<div class="badges" id="lx-badges"></div>
+<pre id="lx-sql"></pre>
+<p id="lx-text"></p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="sa" class="band">
+<div class="wrap">
+<h2>4. Saare <code>sa_</code> variables, ek ek karke</h2>
+<p>Hamare code mein do use ho rahe hain: <code>sa_column</code> aur <code>sa_relationship_kwargs</code>. Baaki bhi jaan lo, kabhi course mein aa sakte hain.</p>
+<div class="tabs" role="tablist" id="satabs"></div>
+<div class="stepbox" style="margin-top:0" role="tabpanel" id="sapanel" aria-live="polite">
+<h3 id="sa-title"></h3>
+<p id="sa-text"></p>
+<pre id="sa-code"></pre>
+<p id="sa-extra" style="margin:0"></p>
+</div>
+<h3>Ek zaroori rule</h3>
+<p>Jab tum <code>sa_column=Column(...)</code> dete ho, toh column ki saari settings <b>Column ke andar</b> hi likhni padti hain. Same <code>Field()</code> mein <code>primary_key</code>, <code>nullable</code>, <code>foreign_key</code>, <code>index</code>, <code>unique</code> ya <code>sa_type</code> bhi diya toh SQLModel turant error deta hai:</p>
+<pre><span class="bad">id: UUID = Field(primary_key=True, sa_column=Column(postgresql.UUID))</span>
+<span class="c"># RuntimeError: Passing primary_key is not supported when also passing a sa_column</span>
+
+<span class="ok">id: UUID = Field(sa_column=Column(postgresql.UUID, primary_key=True))   # ✓ sahi</span></pre>
+<p>Isiliye hamare code mein <code>primary_key=True</code> aur <code>nullable=False</code> <code>Column(...)</code> ke andar hain.</p>
+</div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="rel" class="band">
+<div class="wrap">
+<h2>5. <code>Relationship()</code>: foreign key se alag kaise?</h2>
+<p>Do alag duniya hain. <b>Database ki duniya</b> mein sirf tables, columns aur foreign key hain. <b>Python ki duniya</b> mein objects hain. <code>Relationship()</code> in dono ke beech ka pul hai: woh <code>seller_id</code> dekh ke tumhe poora <code>Seller</code> object de deta hai.</p>
+<figure>
+<div class="dia">
+<svg viewBox="0 0 980 380" role="img" aria-labelledby="relT">
+<title id="relT">Upar Python ki duniya: shipment.seller ek Seller object deta hai aur seller.shipments ek list deta hai. Neeche database ki duniya: shipment table ka seller_id column seller table ki id ko point karta hai. SQLAlchemy beech mein translate karta hai.</title>
+<defs>
+<marker id="m5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ahb"/></marker>
+<marker id="m5g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ahg"/></marker>
+<marker id="m5o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="aho"/></marker>
+<marker id="m5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ah"/></marker>
+</defs>
+<text x="20" y="28" class="b bl">Python ki duniya (Relationship)</text>
+<rect x="60" y="48" width="300" height="104" rx="12" class="bxb"/>
+<text x="210" y="76" text-anchor="middle" class="b">shipment object</text>
+<text x="210" y="100" text-anchor="middle" class="m">content = "Books"</text>
+<text x="210" y="122" text-anchor="middle" class="m">seller_id = be65…</text>
+<text x="210" y="142" text-anchor="middle" class="m bl">.seller → Seller</text>
+<rect x="620" y="48" width="300" height="104" rx="12" class="bxb"/>
+<text x="770" y="76" text-anchor="middle" class="b">seller object</text>
+<text x="770" y="100" text-anchor="middle" class="m">name = "Test Seller A"</text>
+<text x="770" y="122" text-anchor="middle" class="m">id = be65…</text>
+<text x="770" y="142" text-anchor="middle" class="m gr">.shipments → [Shipment]</text>
+<path d="M360,84 L615,84" class="lnb" marker-end="url(#m5b)"/>
+<text x="488" y="76" text-anchor="middle" class="s b bl halo">shipment.seller</text>
+<path d="M620,128 L365,128" class="lng" marker-end="url(#m5g)"/>
+<text x="492" y="148" text-anchor="middle" class="s b gr halo">seller.shipments</text>
+<line x1="20" y1="190" x2="960" y2="190" class="ln dash" style="stroke:var(--line)"/>
+<text x="490" y="182" text-anchor="middle" class="s mu halo">↕ SQLAlchemy SQL chala ke translate karta hai (back_populates dono ko jodta hai)</text>
+<text x="20" y="220" class="b or">Database ki duniya (foreign key)</text>
+<rect x="60" y="236" width="300" height="104" rx="12" class="bx"/>
+<text x="210" y="264" text-anchor="middle" class="b">shipment table row</text>
+<text x="210" y="290" text-anchor="middle" class="m">id = 3c18…</text>
+<text x="210" y="314" text-anchor="middle" class="m or b">seller_id = be65…</text>
+<rect x="620" y="236" width="300" height="104" rx="12" class="bx"/>
+<text x="770" y="264" text-anchor="middle" class="b">seller table row</text>
+<text x="770" y="290" text-anchor="middle" class="m or b">id = be65…</text>
+<text x="770" y="314" text-anchor="middle" class="m">name = Test Seller A</text>
+<path d="M360,309 L615,285" class="lno" marker-end="url(#m5o)"/>
+<text x="488" y="282" text-anchor="middle" class="s b or halo">FOREIGN KEY</text>
+<path d="M210,190 L210,232" class="ln" marker-end="url(#m5)"/>
+<path d="M770,190 L770,232" class="ln" marker-end="url(#m5)"/>
+<text x="490" y="366" text-anchor="middle" class="s mu">Neeche wala hissa hi DB mein save hota hai. Upar wala sirf memory mein.</text>
+</svg>
+</div>
+</figure>
+
+<div class="two">
+<div>
+<h3 style="margin-top:0">Code mein dono side</h3>
+<pre><span class="c"># Shipment class (many side)</span>
+<span class="hl">seller_id: UUID = Field(foreign_key="seller.id")</span>  <span class="c"># DB column</span>
+seller: "Seller" = Relationship(                <span class="c"># Python link</span>
+    back_populates="shipments",
+    sa_relationship_kwargs={"lazy": "selectin"},
+)
+
+<span class="c"># Seller class (one side)</span>
+shipments: list[Shipment] = Relationship(       <span class="c"># Python link</span>
+    back_populates="seller",
+    sa_relationship_kwargs={"lazy": "selectin"},
+)</pre>
+</div>
+<div>
+<h3 style="margin-top:0">Har cheez ka kaam</h3>
+<ul>
+<li><code>foreign_key="seller.id"</code>: DB ko batata hai "yeh column seller table ki id ko point karega". Galat id daaloge toh Postgres mana kar dega.</li>
+<li><code>seller: "Seller"</code>: quotes mein isliye hai kyunki <code>Seller</code> class neeche define hui hai. Python ko abhi woh naam pata nahi. Isse <b>forward reference</b> kehte hain.</li>
+<li><code>list[Shipment]</code>: ek seller ke bahut shipments, isliye list.</li>
+<li><code>back_populates</code>: dono side ko ek doosre ka naam batata hai. Shipment kehta hai "mera ulta side <code>Seller.shipments</code> hai", Seller kehta hai "mera ulta side <code>Shipment.seller</code> hai". Isse ek side badlo toh doosri side memory mein khud update ho jaati hai.</li>
+</ul>
+</div>
+</div>
+
+<h3>Asli test mein kya dikha</h3>
+<p>Test DB pe ek chhota Python script chalaya:</p>
+<pre>seller.shipments -> [('Books', '3c18e52c-b237-487a-8e5f-b10bbb43d03c')]
+shipment.seller   -> Test Seller A
+<span class="hl">Shipment.model_fields mein 'seller' hai?  False</span>
+<span class="hl">Shipment.model_dump() keys: ['content', 'destination', 'status', 'estimated_delivery', 'seller_id', 'id', 'weight']</span></pre>
+<div class="note"><p><b>Dhyaan do:</b> <code>seller</code> Pydantic field nahi hai. Isliye <code>model_dump()</code> aur <code>POST /shipment/</code> ke response (<code>-&gt; Shipment</code>) mein sirf <code>seller_id</code> aata hai, <code>seller</code> nahi. <code>GET /shipment/</code> mein seller isliye dikhta hai kyunki <code>ShipmentRead</code> mein humne alag se <code>seller: Seller</code> likha hai, aur Pydantic <code>shipment.seller</code> attribute padh leta hai.</p></div>
+</div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="lazy" class="band">
+<div class="wrap">
+<h2>6. <code>sa_relationship_kwargs={"lazy": "selectin"}</code> kyun?</h2>
+<p><code>lazy</code> batata hai ki related data <b>kab</b> load ho. Hum async session use kar rahe hain, aur yahi sabse badi wajah hai. Teeno options dekho:</p>
+<div class="tabs" role="tablist" id="lztabs"></div>
+<div class="stepbox" style="margin-top:0" role="tabpanel" aria-live="polite">
+<h3 id="lz-title"></h3>
+<p id="lz-text"></p>
+<pre id="lz-code"></pre>
+</div>
+<h3>Ek chhupa hua case (asli test se)</h3>
+<p>Jab shipment se seller load hota hai, toh SQLAlchemy <code>seller.shipments</code> ko <b>dobara load nahi karta</b>, chahe wahan bhi <code>selectin</code> likha ho. Woh loop (shipment → seller → shipments → seller …) se bachne ke liye wahin ruk jaata hai. Test mein yahi hua:</p>
+<pre>sh = (await session.execute(select(Shipment))).scalar()
+seller = sh.seller                       <span class="c"># ✓ selectin se aa gaya</span>
+inspect(seller).unloaded                 <span class="c"># {'shipments'}  ← yeh load nahi hua</span>
+<span class="bad">seller.shipments                         # MissingGreenlet error!</span></pre>
+<p>Matlab: shipment ke through mile seller pe <code>.shipments</code> mat chhuo. Seller ko seedha (<code>session.get(Seller, id)</code>) load karoge toh <code>.shipments</code> sahi se aa jaayega. <code>get_current_seller</code> yahi karta hai.</p>
+</div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="flow-sec" class="band">
+<div class="wrap">
+<h2>7. <code>GET /shipment/?id=…</code> ka poora safar</h2>
+<p>Next / Prev dabao ya number pe click karo. SQL bilkul wahi hai jo server log mein aaya tha (<code>echo=True</code> ki wajah se).</p>
+<figure>
+<div class="dia">
+<svg id="flow" viewBox="0 0 980 250" role="img" aria-labelledby="flT">
+<title id="flT">Client se router, router se ShipmentService, service se session.get, phir SQL query 1 shipment ke liye, SQL query 2 seller ke liye, phir ShipmentRead JSON banta hai aur client ko jaata hai</title>
+<defs><marker id="mf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="aho"/></marker></defs>
+<g class="nd" id="n-client"><rect x="20" y="30" width="140" height="60" rx="10"/><text x="90" y="65" text-anchor="middle" class="b">Client</text></g>
+<g class="nd" id="n-router"><rect x="220" y="30" width="170" height="60" rx="10"/><text x="305" y="57" text-anchor="middle" class="b">get_shipment</text><text x="305" y="76" text-anchor="middle" class="s mu">routers/shipment.py</text></g>
+<g class="nd" id="n-svc"><rect x="450" y="30" width="170" height="60" rx="10"/><text x="535" y="57" text-anchor="middle" class="b">service.get(id)</text><text x="535" y="76" text-anchor="middle" class="s mu">session.get</text></g>
+<g class="nd" id="n-q1"><rect x="680" y="30" width="280" height="60" rx="10"/><text x="820" y="57" text-anchor="middle" class="b">SQL 1: shipment</text><text x="820" y="76" text-anchor="middle" class="m mu">WHERE shipment.id = $1</text></g>
+<g class="nd" id="n-q2"><rect x="680" y="160" width="280" height="60" rx="10"/><text x="820" y="187" text-anchor="middle" class="b">SQL 2: seller (selectin)</text><text x="820" y="206" text-anchor="middle" class="m mu">WHERE seller.id IN ($1)</text></g>
+<g class="nd" id="n-read"><rect x="370" y="160" width="250" height="60" rx="10"/><text x="495" y="187" text-anchor="middle" class="b">ShipmentRead</text><text x="495" y="206" text-anchor="middle" class="s mu">response_model validate</text></g>
+<g class="nd" id="n-json"><rect x="20" y="160" width="290" height="60" rx="10"/><text x="165" y="187" text-anchor="middle" class="b">JSON response</text><text x="165" y="206" text-anchor="middle" class="s mu">seller nested andar</text></g>
+<path id="a1" class="ar lno" d="M160,60 L215,60" marker-end="url(#mf)"/>
+<path id="a2" class="ar lno" d="M390,60 L445,60" marker-end="url(#mf)"/>
+<path id="a3" class="ar lno" d="M620,60 L675,60" marker-end="url(#mf)"/>
+<path id="a4" class="ar lno" d="M820,90 L820,155" marker-end="url(#mf)"/>
+<path id="a5" class="ar lno" d="M680,190 L625,190" marker-end="url(#mf)"/>
+<path id="a6" class="ar lno" d="M370,190 L315,190" marker-end="url(#mf)"/>
+</svg>
+</div>
+</figure>
+<div class="stepbox" tabindex="0" aria-live="polite">
+<h3 id="fs-title"></h3>
+<p id="fs-text"></p>
+<pre id="fs-code"></pre>
+<div class="ctr">
+<button id="fprev">← Prev</button>
+<div class="dots" id="fdots"></div>
+<button id="fnext" class="fill">Next →</button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="uuid" class="band">
+<div class="wrap">
+<h2>8. <code>default=uuid4()</code> vs <code>default=uuid4</code>: bracket ka khel</h2>
+<p>Yeh ek chhoti si cheez hai, lekin test mein isne 500 error diya. Fark samjho:</p>
+<ul>
+<li><code>uuid4()</code> (brackets ke saath): function <b>abhi turant</b> chalta hai, jab Python <code>models.py</code> padhta hai. Ek UUID banta hai, aur wahi ek value default ban jaati hai. Har nayi row ko <b>same</b> id milti hai.</li>
+<li><code>uuid4</code> (bina brackets): function khud default ban jaata hai. SQLAlchemy har INSERT pe use call karta hai, toh har row ko <b>nayi</b> id milti hai.</li>
+</ul>
+<p>Khud dabake dekho. Dono columns mein "Seller add karo" ek saath chalega:</p>
+<div class="ctr" style="margin:0 0 12px">
+<button class="fill" id="u-add">+ Seller add karo</button>
+<button id="u-restart">⟳ Server restart</button>
+<button id="u-reset">Reset</button>
+</div>
+<div class="simcols">
+<div class="simcol"><h3>Abhi ka code: <code>default=uuid4()</code></h3><div class="meta" style="font-size:14px;color:var(--mut)">Import pe fixed value: <code id="u-fixed"></code></div><div class="rows" id="u-left" aria-live="polite"></div></div>
+<div class="simcol"><h3>Bina brackets: <code>default=uuid4</code></h3><div class="meta" style="font-size:14px;color:var(--mut)">Har INSERT pe naya call</div><div class="rows" id="u-right" aria-live="polite"></div></div>
+</div>
+<p style="margin-top:14px">Asli test mein exactly yahi hua: pehla seller ban gaya, doosra <code>500 Internal Server Error</code> (<code>duplicate key value violates unique constraint "seller_pkey"</code>). Shipments ke saath bhi same.</p>
+</div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="tests" class="band">
+<div class="wrap">
+<h2>9. Test results (16 Dec 2026)</h2>
+<div class="note b"><p><b>Kahan test kiya?</b> Tumhare <code>fastship</code> DB mein purani tables <code>integer</code> id ke saath hain (8 shipments, 2 sellers). <code>create_all</code> purani table ko badalta nahi, toh wahan naya code nahi chalta. Tumhara data bachane ke liye ek alag DB <b><code>fastship_test</code></b> banaya aur server ko <code>POSTGRES_DB=fastship_test</code> ke saath port 8011 pe chalaya. <code>.env</code> aur <code>fastship</code> ko haath nahi lagaya.</p></div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>#</th><th>Kya kiya</th><th>Result</th><th>Matlab</th></tr></thead>
+<tbody>
+<tr><td data-l="#">0</td><td data-l="Kya kiya">Server start, tables bani</td><td data-l="Result"><span class="pass">✓</span> uuid columns + FK</td><td data-l="Matlab">Models sahi hain, <code>seller_id</code> FK bana</td></tr>
+<tr><td data-l="#">1</td><td data-l="Kya kiya">Signup Test Seller A</td><td data-l="Result"><span class="pass">✓ 200</span></td><td data-l="Matlab">Pehla seller ban gaya</td></tr>
+<tr><td data-l="#">2</td><td data-l="Kya kiya">Signup Test Seller B</td><td data-l="Result"><span class="fail">✗ 500</span></td><td data-l="Matlab">uuid4() bug, same id (section 8)</td></tr>
+<tr><td data-l="#">3</td><td data-l="Kya kiya">Login A</td><td data-l="Result"><span class="pass">✓</span> token mila</td><td data-l="Matlab"><code>str(seller.id)</code> fix kaam kar raha hai</td></tr>
+<tr><td data-l="#">4</td><td data-l="Kya kiya">Shipment 1 banaya (token ke saath)</td><td data-l="Result"><span class="pass">✓ 200</span></td><td data-l="Matlab"><code>seller_id</code> sahi set hua</td></tr>
+<tr><td data-l="#">5</td><td data-l="Kya kiya">Shipment 2 banaya</td><td data-l="Result"><span class="fail">✗ 500</span></td><td data-l="Matlab">uuid4() bug, same id</td></tr>
+<tr><td data-l="#">6</td><td data-l="Kya kiya">Shipment bina token</td><td data-l="Result"><span class="pass">✓ 401</span></td><td data-l="Matlab">"Not authenticated", expected</td></tr>
+<tr><td data-l="#">7</td><td data-l="Kya kiya">GET shipment (uuid)</td><td data-l="Result"><span class="pass">✓ 200</span></td><td data-l="Matlab">Seller nested aaya, lekin <b>password_hash bhi</b> (section 10)</td></tr>
+<tr><td data-l="#">8</td><td data-l="Kya kiya">GET galat uuid</td><td data-l="Result"><span class="pass">✓ 404</span></td><td data-l="Matlab">Expected</td></tr>
+<tr><td data-l="#">9</td><td data-l="Kya kiya">PATCH ?id=&lt;uuid&gt;</td><td data-l="Result"><span class="fail">✗ 422</span></td><td data-l="Matlab">Router mein abhi bhi <code>id: int</code></td></tr>
+<tr><td data-l="#">10</td><td data-l="Kya kiya">DELETE ?id=&lt;uuid&gt;</td><td data-l="Result"><span class="fail">✗ 422</span></td><td data-l="Matlab">Router mein abhi bhi <code>id: int</code></td></tr>
+<tr><td data-l="#">11</td><td data-l="Kya kiya">Logout</td><td data-l="Result"><span class="pass">✓ 200</span></td><td data-l="Matlab">jti Redis mein gaya</td></tr>
+<tr><td data-l="#">12</td><td data-l="Kya kiya">Logout ke baad wahi token</td><td data-l="Result"><span class="pass">✓ 401</span></td><td data-l="Matlab">Blacklist kaam kar rahi hai</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Test data kahan pada hai (delete nahi kiya)</h3>
+<pre><span class="c"># Postgres: database fastship_test</span>
+seller   be655b3d-06fb-467b-96bb-f08bf50ce033  Test Seller A  testa@example.com  <span class="c"># password: pass123</span>
+shipment 3c18e52c-b237-487a-8e5f-b10bbb43d03c  Books  placed  → seller_id be655b3d…
+
+<span class="c"># Redis db 0: logout wala blacklisted jti</span>
+ae0324719f8f465a98582a5f44d29759 = "blacklisted"
+
+<span class="c"># Khud dekhne ke liye:</span>
+psql -d fastship_test -c 'select * from seller' -c 'select * from shipment'
+redis-cli get ae0324719f8f465a98582a5f44d29759</pre>
+</div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="issues" class="band">
+<div class="wrap">
+<h2>10. Dhyaan do</h2>
+<p>Yeh sab testing mein mile. Course shayad aage inme se kuch theek karega. Bas jaankari ke liye:</p>
+<details open><summary><span class="sev hi">Toot raha hai</span> <code>default=uuid4()</code> → doosri row pe 500</summary>
+<p><code>Shipment.id</code> aur <code>Seller.id</code> dono mein. Ek server run mein sirf ek seller aur ek shipment ban sakta hai. Restart karne pe naya fixed UUID milta hai. Bracket hata do (<code>default=uuid4</code>) toh har row ko nayi id milegi.</p></details>
+<details open><summary><span class="sev hi">Toot raha hai</span> PATCH aur DELETE abhi bhi <code>id: int</code></summary>
+<p><code>api/routers/shipment.py</code> mein <code>update_shipment</code> aur <code>delete_shipment</code>, aur <code>ShipmentService.update/delete</code> mein type <code>int</code> hai. UUID bhejo toh 422. GET wale ki tarah <code>UUID</code> karna padega.</p></details>
+<details open><summary><span class="sev hi">Security</span> GET response mein <code>password_hash</code> leak</summary>
+<p><code>ShipmentRead</code> mein <code>seller: Seller</code> hai. <code>Seller</code> table model hai, toh usme <code>password_hash</code> bhi hai, aur woh JSON mein chala jaata hai:</p>
+<pre>"seller": {<span class="bad">"password_hash": "$2b$12$ct/hhy4L5g…"</span>, "name": "Test Seller A", "id": "be655b3d…", "email": "testa@example.com"}</pre>
+<p><code>seller: SellerRead</code> use karne se sirf name aur email jaayega.</p></details>
+<details><summary><span class="sev md">Setup</span> Asli <code>fastship</code> DB ki tables purani hain</summary>
+<p>Wahan <code>id</code> abhi bhi <code>integer</code> hai aur <code>seller_id</code> column hai hi nahi. <code>create_all</code> sirf nayi tables banata hai, purani nahi badalta. Naya code <code>fastship</code> pe chalane ke liye <code>shipment</code> aur <code>seller</code> tables drop karni padengi (purana data jaayega). Maine kuch drop nahi kiya.</p></details>
+<details><summary><span class="sev lo">Jaankari</span> <code>weight: float = Field(le=25)</code> table model mein check nahi hota</summary>
+<p>SQLModel table models <code>__init__</code> pe validate nahi karte, aur DB mein koi CHECK constraint nahi banta. Asli check <code>ShipmentCreate</code> (<code>le=25, ge=0.5</code>) mein hota hai, toh abhi koi dikkat nahi.</p></details>
+</div>
+</section>
+
+</main>
+
+<footer class="band foot">
+<div class="wrap">
+<p style="margin:0">fastAPIShip docs · <a href="codebase-explained.html">Codebase</a> · <a href="dependency-injection-explained.html">Dependency Injection</a> · <a href="auth-explained.html">Auth</a> · Relationship &amp; sa_</p>
+</div>
+</footer>
+
+<script>
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const hl = s => '<span class="hl">' + esc(s) + '</span>';
+const bad = s => '<span class="bad">' + esc(s) + '</span>';
+const cm = s => '<span class="c">' + esc(s) + '</span>';
+const render = arr => arr.map(l => l.startsWith('<span') ? l : esc(l)).join('\n');
+
+/* ---------- Line explorer ---------- */
+const L = [
+ {g:"class Shipment"},
+ {c:'id: UUID = Field(sa_column=Column(\n    postgresql.UUID, default=uuid4(), primary_key=True))', t:"id (sa_column)", col:true, py:true, sa:"sa_column",
+  sql:["id UUID NOT NULL PRIMARY KEY", cm("-- default DB mein nahi gaya; woh Python side pe lagta hai")],
+  x:"Yahan Column humne khud banaya. Kyun? Kyunki Postgres ka asli UUID type (postgresql.UUID) chahiye tha. sa_column diya toh SQLModel is Column ko waise ka waisa use karta hai, aur Field ke baaki options (primary_key wagairah) alag se nahi de sakte. default Column ka Python-side default hai, isliye \\d shipment mein Default khaali dikhta hai."},
+ {c:'content: str', t:"content (plain)", col:true, py:true,
+  sql:["content VARCHAR NOT NULL"],
+  x:"Sabse simple case. SQLModel Python type (str) dekh ke khud VARCHAR bana deta hai. Default nahi diya toh NOT NULL."},
+ {c:'weight: float = Field(le=25)', t:"weight (Field)", col:true, py:true,
+  sql:["weight FLOAT NOT NULL", cm("-- le=25 ka koi CHECK nahi bana")],
+  x:"le=25 sirf Pydantic ka rule hai. DB ko iske baare mein kuch pata nahi. Aur table model init pe validate nahi karta, isliye asli check ShipmentCreate mein hota hai."},
+ {c:'status: ShipmentStatus', t:"status (Enum)", col:true, py:true,
+  sql:["CREATE TYPE shipmentstatus AS ENUM", "  ('placed','in_transit','out_for_delivery','delivered');","status shipmentstatus NOT NULL"],
+  x:"Python Enum dekh ke SQLAlchemy Postgres mein ek ENUM type bhi bana deta hai. DB isme se bahar ki value accept nahi karega."},
+ {c:'estimated_delivery: datetime = Field(\n    sa_column=Column(DateTime(timezone=True), nullable=False))', t:"estimated_delivery (sa_column)", col:true, py:true, sa:"sa_column",
+  sql:["estimated_delivery TIMESTAMP WITH TIME ZONE NOT NULL"],
+  x:"Normal datetime se SQLModel 'TIMESTAMP WITHOUT TIME ZONE' banata, jo datetime.now(UTC) jaisi timezone wali value ke saath dikkat deta. Isliye sa_column se DateTime(timezone=True) diya. nullable=False bhi Column ke andar hai, kyunki sa_column ke saath Field mein nullable nahi de sakte."},
+ {c:'seller_id: UUID = Field(foreign_key="seller.id")', t:"seller_id (foreign key)", col:true, py:true,
+  sql:["seller_id UUID NOT NULL,", hl("FOREIGN KEY(seller_id) REFERENCES seller (id)")],
+  x:"Yeh asli link hai jo DB mein save hota hai. foreign_key normal Field option hai, sa_ ki zaroorat nahi padi. Postgres ab check karega ki yeh id seller table mein maujood ho."},
+ {c:'seller: "Seller" = Relationship(\n    back_populates="shipments",\n    sa_relationship_kwargs={"lazy": "selectin"})', t:"seller (Relationship)", col:false, py:false, sa:"sa_relationship_kwargs",
+  sql:[cm("-- koi column nahi banta!"), cm("-- sirf Python mein shipment.seller milta hai,"), cm("-- jo seller_id se Seller object laata hai")],
+  x:"Relationship DB ko chhoota hi nahi. Yeh SQLAlchemy ko bolta hai: 'shipment.seller maange toh seller_id wala Seller la ke do'. Pydantic field bhi nahi hai, isliye model_dump() mein nahi aata. sa_relationship_kwargs se lazy='selectin' diya (section 6)."},
+ {g:"class Seller"},
+ {c:'shipments: list[Shipment] = Relationship(\n    back_populates="seller",\n    sa_relationship_kwargs={"lazy": "selectin"})', t:"shipments (Relationship)", col:false, py:false, sa:"sa_relationship_kwargs",
+  sql:[cm("-- seller table mein bhi koi column nahi!"), cm("-- SQLAlchemy shipment.seller_id ulta padh ke"), cm("-- is seller ke saare shipments laata hai")],
+  x:"One side. Seller table mein shipments ka koi column nahi hota. SQLAlchemy shipment table ke seller_id ko ulta padh ke list banata hai. back_populates='seller' isko Shipment.seller se jodta hai."},
+];
+const linesEl = document.getElementById('lines');
+const lbtns = [];
+L.forEach((l,i)=>{
+  if(l.g){const d=document.createElement('div');d.className='grp';d.textContent=l.g;linesEl.appendChild(d);return;}
+  const b=document.createElement('button');b.textContent=l.c;b.setAttribute('aria-pressed','false');b.onclick=()=>lshow(i);linesEl.appendChild(b);lbtns.push([i,b]);
+});
+function lshow(i){
+  const l=L[i];
+  lbtns.forEach(([j,b])=>b.setAttribute('aria-pressed', j===i));
+  document.getElementById('lx-title').textContent=l.t;
+  document.getElementById('lx-badges').innerHTML =
+    `<span class="badge ${l.col?'y':'n'}">${l.col?'✓ DB column banta hai':'✗ DB column nahi'}</span>`+
+    `<span class="badge ${l.py?'y':'n'}">${l.py?'✓ Pydantic field':'✗ Pydantic field nahi'}</span>`+
+    (l.sa?`<span class="badge i">sa_ use: ${l.sa}</span>`:'');
+  document.getElementById('lx-sql').innerHTML=render(l.sql);
+  document.getElementById('lx-text').textContent=l.x;
+}
+lshow(1);
+
+/* ---------- sa_ tabs ---------- */
+const SA = [
+ {k:"sa_column", used:true, t:"sa_column: poora Column khud banao",
+  x:"Sabse powerful. Tum SQLAlchemy ka Column(...) object khud banake dete ho. Type, primary_key, nullable, default, sab Column ke andar. SQLModel isme kuch nahi badalta.",
+  c:[cm("# hamara code"),hl("id: UUID = Field(sa_column=Column(postgresql.UUID, default=uuid4(), primary_key=True))"),hl("estimated_delivery: datetime = Field(sa_column=Column(DateTime(timezone=True), nullable=False))")],
+  e:"Kab use karo: jab type bhi custom chahiye aur baaki settings bhi. Nuksaan: ek Column object do models mein share nahi kar sakte."},
+ {k:"sa_type", used:false, t:"sa_type: sirf type badlo",
+  x:"Agar sirf column ka type badalna hai aur baaki Field ke normal options (primary_key, nullable, index) use karne hain, toh sa_type kaafi hai. sa_column se chhota.",
+  c:[cm("# estimated_delivery aise bhi likh sakte the (same result):"),hl("estimated_delivery: datetime = Field(sa_type=DateTime(timezone=True))"),"",cm("# sa_column ke saath sa_type nahi de sakte → RuntimeError")],
+  e:"Hamare code mein abhi use nahi hua. Course ka tareeka (sa_column) bhi bilkul theek hai."},
+ {k:"sa_column_kwargs", used:false, t:"sa_column_kwargs: Column ko extra settings",
+  x:"Dictionary jo Column(...) ko extra keyword arguments ke roop mein jaati hai. Jaise server_default (DB khud default value daale) ya comment.",
+  c:[cm("# example (hamare code mein nahi):"),hl('created_at: datetime = Field(sa_column_kwargs={"server_default": func.now()})')],
+  e:"sa_column ke saath nahi chalega (wahan sab Column mein hi likho). Ek aur rule: type_ isme nahi de sakte, uske liye sa_type use karo."},
+ {k:"sa_column_args", used:false, t:"sa_column_args: Column ko extra positional args",
+  x:"List jo Column(...) ko positional arguments ke roop mein jaati hai. Jaise koi CHECK constraint ya Sequence.",
+  c:[cm("# example (hamare code mein nahi):"),hl('weight: float = Field(sa_column_args=[CheckConstraint("weight <= 25")])')],
+  e:"Bahut kam use hota hai. Yeh example DB level pe bhi weight <= 25 enforce karta."},
+ {k:"sa_relationship_kwargs", used:true, t:"sa_relationship_kwargs: relationship() ko extra settings",
+  x:"Relationship() andar SQLAlchemy ka relationship() banata hai. Uski jo settings SQLModel seedha nahi deta, woh is dict se jaati hain. Hum lazy='selectin' de rahe hain.",
+  c:[cm("# hamara code"),'seller: "Seller" = Relationship(','    back_populates="shipments",',hl('    sa_relationship_kwargs={"lazy": "selectin"},'),')','',cm('# aur bhi options: {"cascade": "all, delete-orphan"}, {"order_by": ...}')],
+  e:"cascade ka matlab: seller delete ho toh uske shipments ka kya ho. Abhi set nahi hai."},
+ {k:"sa_relationship", used:false, t:"sa_relationship: poora relationship() khud banao",
+  x:"sa_column jaisa, lekin relationship ke liye. Tum SQLAlchemy ka relationship(...) object khud banake dete ho.",
+  c:[cm("# example (hamare code mein nahi):"),hl('seller: "Seller" = Relationship(sa_relationship=relationship(back_populates="shipments", lazy="selectin"))')],
+  e:"Iske saath back_populates, sa_relationship_args ya sa_relationship_kwargs alag se nahi de sakte. Hamare liye sa_relationship_kwargs kaafi hai."},
+];
+const satabs=document.getElementById('satabs');
+SA.forEach((s,i)=>{const b=document.createElement('button');b.role='tab';b.textContent=s.k+(s.used?' ★':'');b.onclick=()=>sashow(i);satabs.appendChild(b);});
+function sashow(i){
+  const s=SA[i];
+  [...satabs.children].forEach((b,j)=>b.setAttribute('aria-selected', j===i));
+  document.getElementById('sa-title').textContent=s.t+(s.used?'  (★ hamare code mein hai)':'');
+  document.getElementById('sa-text').textContent=s.x;
+  document.getElementById('sa-code').innerHTML=render(s.c);
+  document.getElementById('sa-extra').textContent=s.e;
+}
+sashow(0);
+
+/* ---------- lazy tabs ---------- */
+const LZ = [
+ {k:'"select" (default)', t:'lazy="select": jab chhuo tab load',
+  x:"Default yahi hai. shipment.seller pe pehli baar access karoge tab SQLAlchemy chupke se SQL chalayega. Sync code mein theek hai, lekin async mein chupke se await nahi ho sakta. Result: MissingGreenlet error. FastAPI response banate waqt shipment.seller padhega aur crash ho jaayega.",
+  c:["shipment = await session.get(Shipment, id)   "+"# SQL 1",bad("shipment.seller    # yahan SQL chahiye, par await nahi hai → MissingGreenlet")]},
+ {k:'"selectin" ★', t:'lazy="selectin": turant, ek alag query se',
+  x:"Hamara choice. Shipment load hote hi SQLAlchemy turant doosri query chalata hai: WHERE seller.id IN (...). Dono query await ke andar hi ho jaati hain, toh baad mein shipment.seller padhna safe hai. 100 shipments ho toh bhi sirf 2 queries.",
+  c:[cm("-- asli server log se:"),"SELECT shipment.id, shipment.content, ..., shipment.seller_id","FROM shipment WHERE shipment.id = $1::UUID","",hl("SELECT seller.id, seller.name, seller.email, seller.password_hash"),hl("FROM seller WHERE seller.id IN ($1::UUID)")]},
+ {k:'"joined"', t:'lazy="joined": turant, ek hi JOIN query se',
+  x:"Yeh bhi async mein chalta hai. Ek hi query mein LEFT OUTER JOIN se dono tables. Many-to-one (shipment.seller) ke liye accha hai. One-to-many (seller.shipments) pe rows repeat hoti hain, isliye wahan selectin zyada use hota hai.",
+  c:["SELECT shipment.*, seller_1.*","FROM shipment","LEFT OUTER JOIN seller AS seller_1 ON seller_1.id = shipment.seller_id","WHERE shipment.id = $1"]},
+];
+const lztabs=document.getElementById('lztabs');
+LZ.forEach((s,i)=>{const b=document.createElement('button');b.role='tab';b.textContent=s.k;b.onclick=()=>lzshow(i);lztabs.appendChild(b);});
+function lzshow(i){
+  const s=LZ[i];
+  [...lztabs.children].forEach((b,j)=>b.setAttribute('aria-selected', j===i));
+  document.getElementById('lz-title').textContent=s.t;
+  document.getElementById('lz-text').textContent=s.x;
+  document.getElementById('lz-code').innerHTML=render(s.c);
+}
+lzshow(1);
+
+/* ---------- GET flow stepper ---------- */
+const FS = [
+ {t:"1. Request aayi", n:["n-client","n-router"], a:["a1"],
+  x:"Client ne GET /shipment/?id=3c18e52c-… bheja. Router mein id ka type ab UUID hai, toh FastAPI string ko UUID object bana deta hai. Galat format hota toh yahin 422.",
+  c:["@router.get(\"/\", response_model=ShipmentRead)","async def get_shipment(",hl("    id: UUID,"),"    service: ServiceDep,","):"]},
+ {t:"2. Service ko bola", n:["n-router","n-svc"], a:["a2"],
+  x:"Router ne service.get(id) call kiya. Service seedha session.get(Shipment, id) chalata hai, yaani primary key se dhoondho.",
+  c:["async def get(self, id: UUID) -> Shipment:",hl("    return await self.session.get(Shipment, id)")]},
+ {t:"3. SQL 1: shipment row", n:["n-svc","n-q1"], a:["a3"],
+  x:"Pehli query sirf shipment table se. Dhyaan do, seller_id column bhi aaya, lekin seller ka naam wagairah abhi nahi.",
+  c:["SELECT shipment.id, shipment.content, shipment.weight, shipment.destination,","       shipment.status, shipment.estimated_delivery, "+"shipment.seller_id",hl("FROM shipment WHERE shipment.id = $1::UUID")]},
+ {t:"4. SQL 2: selectin ne seller laaya", n:["n-q1","n-q2"], a:["a4"],
+  x:"Shipment.seller pe lazy='selectin' hai, toh SQLAlchemy ne usi await ke andar turant doosri query chalayi. Shipment ke seller_id se seller dhoondha. Seller.shipments dobara load nahi hua (loop se bachne ke liye), log mein sirf 2 queries hain.",
+  c:[hl("SELECT seller.id, seller.name, seller.email, seller.password_hash"),hl("FROM seller WHERE seller.id IN ($1::UUID)"),cm("-- $1 = be655b3d-06fb-467b-96bb-f08bf50ce033")]},
+ {t:"5. ShipmentRead bana", n:["n-q2","n-read"], a:["a5"],
+  x:"Router ne shipment object lautaya. response_model=ShipmentRead uske attributes padhta hai: content, weight, id, status… aur seller bhi, kyunki ShipmentRead mein seller: Seller likha hai. shipment.seller pehle se loaded hai, toh koi error nahi.",
+  c:["class ShipmentRead(BaseShipment):","    id: UUID","    status: ShipmentStatus",hl("    seller: Seller     # ← Seller table model, poore columns ke saath"),"    estimated_delivery: datetime | None = None"]},
+ {t:"6. JSON client ko gaya", n:["n-read","n-json"], a:["a6"],
+  x:"Asli response. Seller andar nested aaya. Lekin Seller table model mein password_hash bhi hai, woh bhi chala gaya (section 10).",
+  c:['{"content": "Books", "weight": 2.5, "destination": 411001,',' "id": "3c18e52c-b237-487a-8e5f-b10bbb43d03c", "status": "placed",',' "seller": {',bad('   "password_hash": "$2b$12$ct/hhy4L5gcVwvu…",'),'   "name": "Test Seller A", "id": "be655b3d-…", "email": "testa@example.com"},',' "estimated_delivery": "2026-12-19T07:04:19.366884Z"}']},
+];
+let fcur=0;
+const fdots=document.getElementById('fdots');
+FS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Step '+(i+1)+': '+s.t);b.onclick=()=>fshow(i);fdots.appendChild(b);});
+function fshow(i){
+  fcur=Math.max(0,Math.min(FS.length-1,i));
+  const s=FS[fcur];
+  document.querySelectorAll('#flow .nd, #flow .ar').forEach(el=>el.classList.remove('on'));
+  s.n.forEach(id=>document.getElementById(id).classList.add('on'));
+  s.a.forEach(id=>document.getElementById(id).classList.add('on'));
+  document.getElementById('fs-title').textContent=s.t;
+  document.getElementById('fs-text').textContent=s.x;
+  document.getElementById('fs-code').innerHTML=render(s.c);
+  [...fdots.children].forEach((b,j)=>b.setAttribute('aria-current', j===fcur));
+  document.getElementById('fprev').disabled=fcur===0;
+  document.getElementById('fnext').disabled=fcur===FS.length-1;
+}
+document.getElementById('fprev').onclick=()=>fshow(fcur-1);
+document.getElementById('fnext').onclick=()=>fshow(fcur+1);
+document.querySelector('#flow-sec .stepbox').addEventListener('keydown',e=>{if(e.key==='ArrowRight')fshow(fcur+1);if(e.key==='ArrowLeft')fshow(fcur-1);});
+fshow(0);
+
+/* ---------- uuid simulator ---------- */
+const rid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16);}));
+let fixed, leftIds, rightIds, n;
+const uL=document.getElementById('u-left'), uR=document.getElementById('u-right'), uF=document.getElementById('u-fixed');
+function line(el,cls,txt){const d=document.createElement('div');d.className=cls;d.textContent=txt;el.appendChild(d);el.scrollTop=el.scrollHeight;}
+function ureset(){fixed=rid();leftIds=new Set();rightIds=new Set();n=0;uL.innerHTML='';uR.innerHTML='';uF.textContent=fixed.slice(0,8)+'…';
+  line(uL,'i','# server start: uuid4() ek baar chala');line(uR,'i','# server start: kuch nahi chala');}
+document.getElementById('u-add').onclick=()=>{
+  n++;
+  if(leftIds.has(fixed)) line(uL,'e',`seller ${n}: id ${fixed.slice(0,8)}… → 500 duplicate key`);
+  else {leftIds.add(fixed);line(uL,'o',`seller ${n}: id ${fixed.slice(0,8)}… → 200 ✓`);}
+  const r=rid();rightIds.add(r);line(uR,'o',`seller ${n}: id ${r.slice(0,8)}… → 200 ✓`);
+};
+document.getElementById('u-restart').onclick=()=>{
+  fixed=rid();uF.textContent=fixed.slice(0,8)+'…';
+  line(uL,'i',`# restart: uuid4() phir chala → ${fixed.slice(0,8)}…`);line(uR,'i','# restart: koi fark nahi');
+};
+document.getElementById('u-reset').onclick=ureset;
+ureset();
+</script>
+</body>
+</html>

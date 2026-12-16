@@ -1,9 +1,11 @@
 from datetime import datetime
 from enum import Enum
+from uuid import UUID, uuid4
 
 from pydantic import EmailStr
 from sqlalchemy import Column, DateTime
-from sqlmodel import Field, SQLModel
+from sqlalchemy.dialects import postgresql
+from sqlmodel import Field, Relationship, SQLModel
 
 
 class ShipmentStatus(str, Enum):
@@ -16,7 +18,13 @@ class ShipmentStatus(str, Enum):
 class Shipment(SQLModel, table=True):
     __tablename__ = "shipment"
 
-    id: int = Field(default=None, primary_key=True)
+    id: UUID = Field(
+        sa_column=Column(
+            postgresql.UUID,
+            default=uuid4,
+            primary_key=True,
+        ),
+    )
     content: str
     weight: float = Field(le=25)
     destination: int
@@ -27,13 +35,30 @@ class Shipment(SQLModel, table=True):
         sa_column=Column(DateTime(timezone=True), nullable=False)
     )
 
+    seller_id: UUID = Field(foreign_key="seller.id")
+    seller: "Seller" = Relationship(
+        back_populates="shipments",
+        sa_relationship_kwargs={"lazy": "selectin"},
+    )
+
 
 class Seller(SQLModel, table=True):
     __tablename__ = "seller"
 
-    id: int = Field(default=None, primary_key=True)
+    id: UUID = Field(
+        sa_column=Column(
+            postgresql.UUID,
+            default=uuid4,
+            primary_key=True,
+        ),
+    )
     name: str
 
     # credentials:
     email: EmailStr
     password_hash: str
+
+    shipments: list[Shipment] = Relationship(
+        back_populates="seller",
+        sa_relationship_kwargs={"lazy": "selectin"},
+    )

@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, HTTPException, status
 
 from api.dependencies import SellerDep, ServiceDep
@@ -10,7 +12,7 @@ router = APIRouter(prefix="/shipment", tags=["Shipment"])
 # Query Parameters
 @router.get("/", response_model=ShipmentRead)
 async def get_shipment(
-    id: int,
+    id: UUID,
     service: ServiceDep,
 ):
 
@@ -29,9 +31,9 @@ async def get_shipment(
 async def submit_shipment(
     data: ShipmentCreate,
     service: ServiceDep,
-    _: SellerDep,
+    seller: SellerDep,
 ) -> Shipment:
-    return await service.add(data)
+    return await service.add(data, seller)
 
 
 ## Set response_model = None for skipping validations
