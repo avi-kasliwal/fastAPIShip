@@ -2,7 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, status
 
-from api.dependencies import SellerDep, ServiceDep
+from api.dependencies import DeliveryPartnerDep, SellerDep, ServiceDep
 from api.schemas.shipment import ShipmentCreate, ShipmentRead, ShipmentUpdate
 from database.models import Shipment
 
@@ -42,8 +42,9 @@ async def submit_shipment(
 # PATCH Method
 @router.patch("/", response_model=ShipmentRead)
 async def update_shipment(
-    id: int,
+    id: UUID,
     body: ShipmentUpdate,
+    _: DeliveryPartnerDep,
     service: ServiceDep,
 ):
     update = body.model_dump(exclude_none=True)
@@ -58,7 +59,7 @@ async def update_shipment(
 # DELETE Method
 @router.delete("/")
 async def delete_shipment(
-    id: int,
+    id: UUID,
     service: ServiceDep,
 ) -> dict[str, str]:
     await service.delete(id)
