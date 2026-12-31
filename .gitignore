@@ -8,3 +8,6 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Explainer videos: built from docs/videos/src, later hosted on YouTube
+docs/videos/*.mp4

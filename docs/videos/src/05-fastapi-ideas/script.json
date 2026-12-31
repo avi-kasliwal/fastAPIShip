@@ -1,0 +1,44 @@
+{
+  "about": "one seller's data in three shapes. A sign up is checked at the door, stored with a password hash, and the answer goes out with neither the password nor the hash.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "sounds": {"response_model": {"words": "response model"}, "password_hash": {"words": "password hash"}, "SellerCreate": {"words": "seller create"}, "SellerRead": {"say": "sˈɛləɹ ɹˈid"}, "created_at": {"words": "created at"}},
+  "passages": [
+    {"pause": 1.0, "lines": [
+      {"id": "ask", "text": "A seller signs up, and sends a password.", "shows": {"seller": "Client", "password": "password"}},
+      {"id": "need", "text": "Your app needs it only for a moment.", "shows": {"app": "Service"}},
+      {"id": "save", "text": "It must not be saved as plain text.", "shows": {"saved": "not saved"}},
+      {"id": "back", "text": "And it must not come back in the answer.", "shows": {"come": "not sent back"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "how", "text": "So where does the data come from?"},
+      {"id": "types", "text": "FastAPI looks at each parameter of your function, and decides where to find the value.", "shows": {"parameter": "your parameter", "find": "where the value is"}},
+      {"id": "url", "text": "A simple type, like an id, comes from the URL.", "shows": {"URL": "the URL"}},
+      {"id": "body", "text": "A Pydantic model comes from the JSON body.", "shows": {"JSON": "the JSON body"}},
+      {"id": "dep", "text": "And Depends takes the result of another function.", "shows": {"another": "another function"}},
+      {"id": "ours", "text": "The sign up data is in the body."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "create", "text": "Its model is SellerCreate.", "shows": {"SellerCreate": "SellerCreate"}},
+      {"id": "fields", "text": "It has a name, an email and a password."},
+      {"id": "door", "text": "It is also a check at the door.", "shows": {"door": "door in"}},
+      {"id": "bad", "text": "This email is wrong, so the request stops here, and FastAPI answers with 422 by itself.", "shows": {"email": "not-an-email", "422": "422"}},
+      {"id": "table", "text": "Never skip this check. The table class, Seller, would take the same email with no error.", "shows": {"Seller": "Seller"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "good", "text": "Good data goes through."},
+      {"id": "same", "text": "Name and email go into the row as they are."},
+      {"id": "hash", "text": "The password goes through bcrypt, and becomes password_hash.", "shows": {"bcrypt": "bcrypt", "password_hash": "password_hash"}},
+      {"id": "extra", "text": "The row also gets an id and a date.", "shows": {"id": "id", "date": "created_at"}},
+      {"id": "never", "text": "The password itself is never stored."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "full", "text": "Now the answer. The service returns the full row, with the hash."},
+      {"id": "model", "text": "But the endpoint has a response_model, and that is SellerRead.", "shows": {"response_model": "response_model=SellerRead", "SellerRead": "SellerRead"}},
+      {"id": "strip", "text": "FastAPI removes everything that is not in this shape."},
+      {"id": "pass", "text": "Name and email pass. The hash stops at the door."}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. Use one shape for each direction. What is not in the shape does not get through."}
+    ]}
+  ]
+}

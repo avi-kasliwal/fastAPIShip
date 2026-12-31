@@ -1,0 +1,39 @@
+{
+  "about": "one shipment and its history. First each change overwrites the status column, then each change adds a row to an event table, and the status now is read from the newest row.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "sounds": {
+    "overwritten": {"say": "ˌOvəɹˈɪtᵊn"},
+    "in_transit": {"words": "in transit"},
+    "shipment_event": {"words": "shipment event"},
+    "created_at": {"words": "created at"}
+  },
+  "passages": [
+    {"pause": 0.7, "lines": [
+      {"id": "row", "text": "A shipment has one row in the database, and one column for its status.", "shows": {"shipment": "shipment", "status": "status:"}},
+      {"id": "placed", "text": "On Monday the order comes in, and the status is placed.", "shows": {"Monday": "order comes in", "placed": "placed"}},
+      {"id": "transit", "text": "On Tuesday the box leaves, and in_transit is written over it.", "shows": {"leaves": "box leaves", "in_transit": "in_transit"}},
+      {"id": "arrived", "text": "On Thursday it arrives, and delivered is written over that.", "shows": {"arrives": "box arrives", "delivered": "delivered"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "ask", "text": "Now somebody asks. When did the box leave? And where was it on Tuesday?", "shows": {"When": "When did it leave?", "where": "Where was it?"}},
+      {"id": "gone", "text": "The row cannot say. It only knows the last value. The history is gone."}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "table", "text": "So the course adds a second table, shipment_event. Follow the same box again.", "shows": {"shipment_event": "shipment_event"}},
+      {"id": "one", "text": "The order comes in, and that is one row. It has a status, a location, a description and a time.", "shows": {"row": "order received"}},
+      {"id": "two", "text": "The box leaves, and that is a new row.", "shows": {"row": "scanned at 11005"}},
+      {"id": "three", "text": "It arrives, and that is one more. Nothing is overwritten.", "shows": {"more": "handed over"}}
+    ]},
+    {"pause": 0.8, "lines": [
+      {"id": "answer", "text": "Now both questions have an answer. It left on Tuesday, and the row says where it was."},
+      {"id": "prop", "text": "And the status column? It is removed. The shipment reads its status from the newest event."},
+      {"id": "order", "text": "Newest means newest by time, so sort the events by created_at."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "know", "text": "You know this from data work. It is an append only log, and the current state is the latest row."}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. Do not overwrite the status. Add an event, and read the newest one."}
+    ]}
+  ]
+}

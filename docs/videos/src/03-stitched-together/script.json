@@ -1,0 +1,52 @@
+{
+  "about": "how FastAPI connects the pieces of the app. The dependencies of one endpoint are drawn as a graph, like an Airflow DAG, and run one by one until the endpoint has all its inputs.",
+  "voice": "af_heart",
+  "speed": 0.93,
+  "lead": 0.5,
+  "poster_at": -0.3,
+  "sounds": {
+    "get_shipment_service": {"words": "get shipment service"},
+    "get_current_seller": {"words": "get current seller"},
+    "get_session": {"words": "get session"}
+  },
+  "passages": [
+    {"pause": 0.8, "lines": [
+      {"id": "dag", "shows": {"DAG": "daily_report"}, "text": "In an Airflow DAG, the last task does not start the tasks before it."},
+      {"id": "order", "text": "It only says which ones it needs, and Airflow runs them first, in the right order."},
+      {"id": "same", "text": "An endpoint in FastAPI works the same way."}
+    ]},
+    {"pause": 0.8, "lines": [
+      {"id": "code", "text": "This one creates a shipment. The data comes with the request."},
+      {"id": "needs", "text": "But the function also needs a service, and the seller who is calling."},
+      {"id": "asks", "text": "It creates neither of them. It only asks."},
+      {"id": "depends", "text": "Behind each of these two names is Depends. It means, run this first, and give me the result."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "last", "shows": {"endpoint": "submit_shipment"}, "text": "So the endpoint is the last task, and FastAPI looks at what must run before it."},
+      {"id": "service", "shows": {"get_shipment_service": "get_shipment_service", "session": "get_session"}, "text": "The service comes from get_shipment_service, and that needs a session."},
+      {"id": "seller", "shows": {"get_current_seller": "get_current_seller", "token": "get_seller_access_token"}, "text": "The seller comes from get_current_seller. It needs a checked login token, and it needs a session too."},
+      {"id": "header", "shows": {"header": "oauth2_scheme_seller"}, "text": "And the token must first be taken from the header of the request."}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "run", "text": "Now a request arrives, and the graph runs."},
+      {"id": "r1", "text": "First, get_session opens a session."},
+      {"id": "r2", "text": "With that session, the service is built."},
+      {"id": "r3", "text": "Next comes the login. One step takes the token from the header."},
+      {"id": "r4", "text": "The next step checks it."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "r5", "text": "Then get_current_seller must load the seller, and for that it needs a session."},
+      {"id": "once", "text": "But get_session does not run again. In one request it runs only once, and both sides share the result."},
+      {"id": "ready", "text": "Now both inputs are ready, and your function runs."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "change", "shows": {"partner": "+ DeliveryPartnerService"}, "text": "This also keeps changes small. When the shipment service began to need a partner service, only this one recipe changed."},
+      {"id": "notice", "text": "The shipment endpoints did not need to know."},
+      {"id": "test", "shows": {"swap": "get_test_session"}, "text": "And in a test, you swap one box, and the whole graph uses a test database."}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. Your function says what it needs."},
+      {"id": "end", "text": "FastAPI builds it first, in the right order, and hands it over."}
+    ]}
+  ]
+}

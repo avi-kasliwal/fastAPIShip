@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.561 --> 00:00:02.899
+A data pipeline wakes up on a schedule,
+
+00:00:02.899 --> 00:00:05.799
+moves a lot of rows, and goes back to sleep.
+
+00:00:05.799 --> 00:00:07.411
+A backend is different.
+
+00:00:07.411 --> 00:00:08.636
+It is always awake,
+
+00:00:08.636 --> 00:00:10.549
+and it waits for requests.
+
+00:00:10.549 --> 00:00:13.336
+Each request touches only a few rows.
+
+00:00:13.336 --> 00:00:15.486
+But many can arrive at the same moment,
+
+00:00:15.486 --> 00:00:18.036
+and a person is waiting for each answer.
+
+00:00:18.415 --> 00:00:20.528
+So the work is split into layers.
+
+00:00:20.528 --> 00:00:22.565
+Each layer has one job.
+
+00:00:22.565 --> 00:00:24.690
+The client sends the request.
+
+00:00:24.690 --> 00:00:25.940
+It can be a browser,
+
+00:00:25.940 --> 00:00:27.903
+or the documentation page.
+
+00:00:27.903 --> 00:00:30.428
+The router speaks HTTP.
+
+00:00:30.428 --> 00:00:32.815
+The service knows the business rules.
+
+00:00:32.815 --> 00:00:34.928
+The session speaks SQL.
+
+00:00:34.928 --> 00:00:37.140
+Every request gets its own session.
+
+00:00:37.140 --> 00:00:39.190
+And Postgres keeps the data.
+
+00:00:39.533 --> 00:00:41.671
+Three helpers stand at the side.
+
+00:00:41.671 --> 00:00:44.683
+Schemas check the data going in and out.
+
+00:00:44.683 --> 00:00:46.758
+Models describe the tables.
+
+00:00:46.758 --> 00:00:48.821
+And dependencies create the service
+
+00:00:48.821 --> 00:00:50.733
+and the session for each request,
+
+00:00:50.733 --> 00:00:52.184
+and hand them over.
+
+00:00:52.683 --> 00:00:54.571
+Now watch one request.
+
+00:00:54.571 --> 00:00:56.133
+A seller creates a shipment,
+
+00:00:56.133 --> 00:00:58.133
+with POST /shipment/.
+
+00:00:58.133 --> 00:01:00.571
+At the router, first the login is checked,
+
+00:01:00.571 --> 00:01:02.046
+and then the data.
+
+00:01:02.046 --> 00:01:03.696
+The service adds the status
+
+00:01:03.696 --> 00:01:04.908
+and the delivery date,
+
+00:01:04.908 --> 00:01:07.196
+and chooses a delivery partner.
+
+00:01:07.196 --> 00:01:08.808
+The session turns the shipment
+
+00:01:08.808 --> 00:01:09.958
+into an INSERT,
+
+00:01:09.958 --> 00:01:12.158
+and Postgres saves the row.
+
+00:01:12.805 --> 00:01:14.692
+Then the answer travels back up,
+
+00:01:14.692 --> 00:01:17.630
+layer by layer, and the client gets JSON,
+
+00:01:17.630 --> 00:01:19.380
+with status 200.
+
+00:01:19.826 --> 00:01:22.463
+If you remember one thing, remember this.
+
+00:01:22.463 --> 00:01:25.201
+Each box knows only the box next to it.
+
+00:01:25.201 --> 00:01:27.451
+The router never writes SQL.
+
+00:01:27.451 --> 00:01:30.701
+And the session knows nothing about HTTP.

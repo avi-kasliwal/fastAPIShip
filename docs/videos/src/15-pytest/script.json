@@ -1,0 +1,49 @@
+{
+  "about": "one pytest test, from start to end. A fixture prepares a test database, the test sends a delete request without a login, and the wrong answer shows a missing check.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "sounds": {
+    "dependency_overrides": {"words": "dependency overrides"},
+    "get_session": {"words": "get session"},
+    "get_test_session": {"words": "get test session"}
+  },
+  "passages": [
+    {"pause": 1.0, "lines": [
+      {"id": "dbt", "text": "A dbt test checks your data.", "shows": {"dbt": "dbt test", "data": "Your data"}},
+      {"id": "unique", "text": "For example, is every id unique?", "shows": {"every": "is every id unique?"}},
+      {"id": "py", "text": "A pytest test checks your code.", "shows": {"pytest": "pytest test", "code": "Your code"}},
+      {"id": "ask", "text": "If I send this, do I get that?", "shows": {"send": "if I send this", "get": "do I get that?"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "one", "text": "Let us follow one test.", "shows": {"test": "test_strangers_cannot_delete"}},
+      {"id": "del", "text": "It asks the app to delete a shipment that does not exist."},
+      {"id": "nologin", "text": "And it sends no login token.", "shows": {"token": "no login token"}},
+      {"id": "expect", "text": "So it expects 401, which means, log in first.", "shows": {"log": "log in first"}}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "fix", "text": "Before the test runs, a fixture prepares what it needs.", "shows": {"fixture": "Fixture"}},
+      {"id": "shape", "text": "You know this shape. Set up, yield, clean up.", "shows": {"Set": "Set up", "yield": "yield", "clean": "Clean up"}},
+      {"id": "tables", "text": "The set up makes empty tables in a separate test database.", "shows": {"test": "Test database"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "app", "text": "But the app does not know about it. It calls get_session, and that leads to the real database.", "shows": {"app": "App", "get_session": "get_session", "real": "Real database"}},
+      {"id": "swap", "text": "So the fixture uses dependency_overrides.", "shows": {"dependency_overrides": "dependency_overrides"}},
+      {"id": "instead", "text": "Now the app gets get_test_session instead.", "shows": {"get_test_session": "get_test_session"}},
+      {"id": "same", "text": "No other code changes, and the real data is safe."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "run", "text": "The fixture yields, and the test sends its request.", "shows": {"test": "Test"}},
+      {"id": "gate", "text": "A login check should stop it here.", "shows": {"login": "login check"}},
+      {"id": "pass", "text": "But nothing stops it. The app goes to the database, and looks for the shipment."},
+      {"id": "back", "text": "It is not there, so the answer is 404. Not found.", "shows": {"404": "got 404"}},
+      {"id": "fail", "text": "The test expected 401, so it fails.", "shows": {"expected": "expected 401"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "clean", "text": "After the last test, the fixture cleans up, and the swap is gone."},
+      {"id": "six", "text": "Six tests like these ran on a copy of this project. Five passed. This one failed.", "shows": {"Five": "5 passed", "failed": "1 failed"}},
+      {"id": "why", "text": "And it found a real mistake. The app looked for the shipment, without asking who is calling. The login check on delete is missing.", "shows": {"missing": "missing"}}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. A test sends a request and checks the answer, so it can find the mistake before a stranger does."}
+    ]}
+  ]
+}

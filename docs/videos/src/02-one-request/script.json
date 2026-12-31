@@ -1,0 +1,46 @@
+{
+  "about": "one request, step by step. Seven steps happen before the function runs, and bad requests are stopped on the way.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "sounds": {
+    "406": {"words": "four oh six"},
+    "ShipmentCreate": {"words": "shipment create"}
+  },
+  "passages": [
+    {"pause": 0.7, "lines": [
+      {"id": "one", "text": "This function creates a shipment. Its body is only one line."},
+      {"id": "before", "text": "But before that line runs, the request has already passed seven steps."},
+      {"id": "who", "text": "FastAPI runs them for you, because of the parameters that you wrote."}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "find", "shows": {"finds": "Find the function"}, "text": "First, FastAPI finds the function, by the method and the path."},
+      {"id": "params", "text": "It reads the parameters, and sees three things to prepare. Data, service and seller."},
+      {"id": "session", "shows": {"session": "Open a session"}, "text": "It opens a session, for this request only."},
+      {"id": "service", "shows": {"builds": "Build the service"}, "text": "With that session, it builds the service. So one of the three is ready."}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "read", "shows": {"token": "Read the token"}, "text": "The seller needs more work. FastAPI reads the token from the header."},
+      {"id": "check", "shows": {"checks": "Check the token", "signature": "signature", "expiry": "expiry date", "Redis": "not logged out"}, "text": "Then your code checks the signature and the expiry date, and asks Redis if this token was logged out."},
+      {"id": "load", "shows": {"loads": "Load the seller", "SQL": "SELECT ... FROM seller"}, "text": "Next, it loads the seller from Postgres. This is the first SQL of the whole request."},
+      {"id": "body", "shows": {"body": "Check the body"}, "text": "The last step is the body. The JSON becomes a ShipmentCreate object, and every rule is checked."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "run", "shows": {"function": "Your function runs"}, "text": "Now all three are ready. And only now, your function runs."},
+      {"id": "work", "shows": {"row": "Build the row", "partner": "Pick a partner", "saves": "Save it"}, "text": "The service builds the row, picks a delivery partner, and saves it."},
+      {"id": "answer", "shows": {"200": "200"}, "text": "The client gets status 200, and the session is closed."}
+    ]},
+    {"pause": 0.8, "lines": [
+      {"id": "bad", "text": "Now send some bad requests down the same way."},
+      {"id": "none", "shows": {"401": "no token"}, "text": "The first one has no token. It stops at step four, with 401. No SQL was run."},
+      {"id": "out", "shows": {"401": "token logged out"}, "text": "The second one has a token that was logged out. It stops one step later, also with 401."},
+      {"id": "heavy", "shows": {"422": "weight is 100"}, "text": "The third one has a good token, but a weight of 100. It stops at the body, with 422."}
+    ]},
+    {"pause": 0.8, "lines": [
+      {"id": "both", "text": "And with no token and a bad weight? The answer is 401, because the login is checked before the body."},
+      {"id": "full", "shows": {"406": "no partner is free"}, "text": "Only the last one reaches your function. No delivery partner is free, so the service answers with 406, and nothing is saved."}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. When your function runs, the login and the data are already checked."},
+      {"id": "end", "text": "That is why one line is enough."}
+    ]}
+  ]
+}

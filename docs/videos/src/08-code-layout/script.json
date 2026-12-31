@@ -1,0 +1,50 @@
+{
+  "about": "why the code is split into these folders. Everything starts in one file, and each time something hurts, one piece moves to its own place.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "sounds": {
+    "main.py": {"words": "main dot pie"},
+    "database.py": {"words": "database dot pie"},
+    "161": {"words": "one hundred sixty one"},
+    "SellerService": {"words": "seller service"},
+    "UserService": {"words": "user service"},
+    "signup": {"words": "sign up"}
+  },
+  "passages": [
+    {"pause": 0.8, "lines": [
+      {"id": "today", "text": "Today, this project has many files and folders."},
+      {"id": "nobody", "text": "Nobody plans all of them on day one. They come one by one, each time something hurts."}
+    ]},
+    {"pause": 0.8, "lines": [
+      {"id": "one", "text": "At first, everything was in one file, main.py, with 161 lines.", "shows": {"161": "161 lines"}},
+      {"id": "held", "text": "It held the HTTP code, the rules, and the data.", "shows": {"HTTP": "HTTP", "rules": "rules", "data": "data"}},
+      {"id": "fine", "text": "For seven shipments in a dictionary, that was the right choice.", "shows": {"seven": "7 shipments"}}
+    ]},
+    {"pause": 0.8, "lines": [
+      {"id": "memory", "text": "Then the first thing hurt. You could add a shipment, but after a restart, it was gone.", "shows": {"add": "8 shipments", "restart": "restart"}},
+      {"id": "store", "text": "So the data moved out, to database.py. Later, that file became a folder.", "shows": {"database.py": "database.py", "folder": "database/"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "mixed", "text": "Then the endpoints hurt. Each one mixed HTTP code with rules and database work."},
+      {"id": "layers", "text": "So the HTTP code moved to a router, and the rules moved to a service.", "shows": {"router": "Router", "service": "Service"}},
+      {"id": "small", "text": "Now main.py only starts the app. It has 25 lines, and it stayed that small ever since.", "shows": {"25": "25 lines"}}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "login", "text": "Next came accounts. Only sellers had them, so signup and login lived in SellerService.", "shows": {"signup": "signup", "login": "login", "SellerService": "SellerService"}},
+      {"id": "partners", "text": "Then delivery partners arrived, and they needed the same two things.", "shows": {"partners": "DeliveryPartnerService"}},
+      {"id": "copy", "text": "A copy would work. But then you must fix every bug twice.", "shows": {"fix": "fix"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "up", "text": "So the shared code moved up, into UserService, and both services use it.", "shows": {"UserService": "UserService"}},
+      {"id": "two", "text": "That was the right time. With two real examples, you could see what is truly the same."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "url", "text": "Now look at the result. If a URL changes, only the router should change.", "shows": {"URL": "a URL"}},
+      {"id": "choose", "text": "If the rule for choosing a partner changes, only the service should change.", "shows": {"rule": "how a partner is chosen"}},
+      {"id": "sign", "text": "And if login changes, you fix it once, for everybody.", "shows": {"login": "how login works"}}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. Put things together when they change for the same reason."},
+      {"id": "split", "text": "Split them when they change for different reasons."}
+    ]}
+  ]
+}

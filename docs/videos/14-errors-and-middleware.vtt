@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.547 --> 00:00:02.197
+An app has many endpoints,
+
+00:00:02.197 --> 00:00:04.247
+and each one does its own work.
+
+00:00:04.247 --> 00:00:06.947
+But some work is the same for all of them.
+
+00:00:06.947 --> 00:00:08.297
+Measure the time.
+
+00:00:08.297 --> 00:00:09.797
+Handle the errors.
+
+00:00:09.797 --> 00:00:11.522
+If you write it in every endpoint,
+
+00:00:11.522 --> 00:00:12.872
+you also have to change it
+
+00:00:12.872 --> 00:00:14.372
+in every endpoint.
+
+00:00:14.782 --> 00:00:15.682
+So you take it out,
+
+00:00:15.682 --> 00:00:18.307
+and put it in a layer around all of them.
+
+00:00:18.307 --> 00:00:20.682
+The outer layer is called middleware.
+
+00:00:20.682 --> 00:00:23.782
+It runs before and after every request.
+
+00:00:23.782 --> 00:00:26.107
+Inside it is the error handler.
+
+00:00:26.107 --> 00:00:28.257
+It waits until something fails.
+
+00:00:29.014 --> 00:00:30.989
+Now follow one request.
+
+00:00:30.989 --> 00:00:32.764
+First it reaches the middleware,
+
+00:00:32.764 --> 00:00:34.252
+which starts a clock.
+
+00:00:34.252 --> 00:00:36.264
+Then it goes past the error handler,
+
+00:00:36.264 --> 00:00:38.564
+to the router, and to the service.
+
+00:00:38.564 --> 00:00:40.964
+The answer takes the same way back.
+
+00:00:40.964 --> 00:00:41.814
+On the way out,
+
+00:00:41.814 --> 00:00:43.414
+the middleware stops the clock,
+
+00:00:43.414 --> 00:00:45.539
+and writes the time on the answer.
+
+00:00:46.188 --> 00:00:47.388
+The next request asks
+
+00:00:47.388 --> 00:00:49.738
+for a shipment that does not exist.
+
+00:00:49.738 --> 00:00:52.388
+Deep inside, the service finds nothing.
+
+00:00:52.388 --> 00:00:54.763
+It raises NotFound, and stops.
+
+00:00:54.763 --> 00:00:56.263
+The error travels up.
+
+00:00:56.263 --> 00:00:57.988
+The router does not catch it.
+
+00:00:57.988 --> 00:00:59.688
+The error handler does.
+
+00:00:59.688 --> 00:01:02.138
+It reads the status, 404,
+
+00:01:02.138 --> 00:01:04.888
+and turns the error into a normal answer.
+
+00:01:04.888 --> 00:01:06.088
+So the middleware can write
+
+00:01:06.088 --> 00:01:08.138
+the time on this answer too.
+
+00:01:08.757 --> 00:01:11.220
+The service only said what went wrong.
+
+00:01:11.220 --> 00:01:13.545
+The layer decided how to answer.
+
+00:01:13.545 --> 00:01:14.557
+So the service needs
+
+00:01:14.557 --> 00:01:17.245
+to know nothing about HTTP.
+
+00:01:17.245 --> 00:01:18.907
+That is why a Celery task,
+
+00:01:18.907 --> 00:01:21.832
+in the background, can use the same service.
+
+00:01:21.832 --> 00:01:24.357
+It has no request, and no router.
+
+00:01:24.991 --> 00:01:27.716
+If you remember one thing, remember this.
+
+00:01:27.716 --> 00:01:28.716
+Work that belongs
+
+00:01:28.716 --> 00:01:31.028
+to every request lives in one layer,
+
+00:01:31.028 --> 00:01:32.803
+around all endpoints.
+
+00:01:32.803 --> 00:01:35.416
+Each endpoint does only its own work.

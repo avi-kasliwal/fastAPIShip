@@ -1,0 +1,38 @@
+{
+  "about": "many to many. A table in the middle connects shipments and tags, and an append in Python writes a row in it.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "sounds": {
+    "link_model": {"words": "link model"},
+    "user_id": {"words": "user id"}
+  },
+  "passages": [
+    {"pause": 1.0, "lines": [
+      {"id": "need", "text": "A shipment of books needs two tags, fragile and express.", "shows": {"shipment": "shipment", "books": "books", "two": "tag_id", "tags": "tag", "fragile": "fragile", "express": "express"}},
+      {"id": "many", "text": "And the tag fragile is on many shipments."},
+      {"id": "one", "text": "But a foreign key column can hold only one value."},
+      {"id": "full", "text": "So the second tag does not fit.", "shows": {"second": "no place"}}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "bridge", "text": "You know the answer as a bridge table. It sits in the middle.", "shows": {"bridge": "shipment_tag"}},
+      {"id": "row", "text": "Each row is one connection, this shipment with this tag."},
+      {"id": "two", "text": "Now one shipment can have two rows, and one tag can have many."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "pk", "text": "Both columns together are the primary key.", "shows": {"primary": "primary key"}},
+      {"id": "twice", "text": "So the same tag cannot be added twice.", "shows": {"cannot": "already there"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "py", "text": "The new part is in Python. The relationship gets one more setting, link_model.", "shows": {"relationship": "tags: list[Tag] = Relationship(", "gets": "    link_model=ShipmentTag,"}},
+      {"id": "tells", "text": "It tells SQLModel which table is in the middle."},
+      {"id": "app", "text": "Then you append a tag to the tags of a shipment.", "shows": {"append": "shipment.tags.append(tag)", "tag": "await session.commit()"}},
+      {"id": "commit", "text": "When you commit, the row in the middle table is written for you."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "cents", "text": "In 2cents, this fits tags on transactions, like holiday or office.", "shows": {"transactions": "transaction", "holiday": "holiday", "office": "office"}},
+      {"id": "user", "text": "Give the tag table a user_id too, because tags are private.", "shows": {"user_id": "user_id"}}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. Each connection is a row in the middle table, and append writes that row for you."}
+    ]}
+  ]
+}

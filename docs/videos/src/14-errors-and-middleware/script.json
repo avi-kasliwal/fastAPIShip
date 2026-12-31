@@ -1,0 +1,41 @@
+{
+  "about": "errors and middleware. A request goes in through the layers around the endpoints and out again, and an error from the service becomes an answer in one place.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "sounds": {"NotFound": {"words": "not found"}},
+  "passages": [
+    {"pause": 0.7, "lines": [
+      {"id": "own", "text": "An app has many endpoints, and each one does its own work.", "shows": {"endpoints": "GET /shipment/"}},
+      {"id": "same", "text": "But some work is the same for all of them. Measure the time. Handle the errors."},
+      {"id": "copies", "text": "If you write it in every endpoint, you also have to change it in every endpoint."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "out", "text": "So you take it out, and put it in a layer around all of them."},
+      {"id": "mw", "text": "The outer layer is called middleware. It runs before and after every request.", "shows": {"middleware": "Middleware"}},
+      {"id": "eh", "text": "Inside it is the error handler. It waits until something fails.", "shows": {"handler": "Error handler"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "follow", "text": "Now follow one request.", "shows": {"request": "Client"}},
+      {"id": "clock", "text": "First it reaches the middleware, which starts a clock."},
+      {"id": "past", "text": "Then it goes past the error handler, to the router, and to the service."},
+      {"id": "back", "text": "The answer takes the same way back.", "shows": {"answer": "200 OK"}},
+      {"id": "stamp", "text": "On the way out, the middleware stops the clock, and writes the time on the answer.", "shows": {"writes": "X-Process-Time: 0.021"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "next", "text": "The next request asks for a shipment that does not exist."},
+      {"id": "raise", "text": "Deep inside, the service finds nothing. It raises NotFound, and stops.", "shows": {"NotFound": "raise NotFound()"}},
+      {"id": "up", "text": "The error travels up. The router does not catch it."},
+      {"id": "catch", "text": "The error handler does. It reads the status, 404, and turns the error into a normal answer.", "shows": {"answer": "404 Not Found"}},
+      {"id": "too", "text": "So the middleware can write the time on this answer too.", "shows": {"time": "X-Process-Time: 0.004"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "said", "text": "The service only said what went wrong. The layer decided how to answer."},
+      {"id": "nohttp", "text": "So the service needs to know nothing about HTTP."},
+      {"id": "task", "text": "That is why a Celery task, in the background, can use the same service.", "shows": {"Celery": "Celery task"}},
+      {"id": "none", "text": "It has no request, and no router."}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. Work that belongs to every request lives in one layer, around all endpoints."},
+      {"id": "end", "text": "Each endpoint does only its own work."}
+    ]}
+  ]
+}

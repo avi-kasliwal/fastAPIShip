@@ -1,0 +1,160 @@
+WEBVTT
+
+00:00:00.571 --> 00:00:02.696
+This function creates a shipment.
+
+00:00:02.696 --> 00:00:04.946
+Its body is only one line.
+
+00:00:04.946 --> 00:00:06.621
+But before that line runs,
+
+00:00:06.621 --> 00:00:09.758
+the request has already passed seven steps.
+
+00:00:09.758 --> 00:00:12.046
+FastAPI runs them for you,
+
+00:00:12.046 --> 00:00:14.421
+because of the parameters that you wrote.
+
+00:00:14.860 --> 00:00:17.459
+First, FastAPI finds the function,
+
+00:00:17.459 --> 00:00:19.410
+by the method and the path.
+
+00:00:19.410 --> 00:00:20.860
+It reads the parameters,
+
+00:00:20.860 --> 00:00:23.222
+and sees three things to prepare.
+
+00:00:23.222 --> 00:00:25.434
+Data, service and seller.
+
+00:00:25.434 --> 00:00:28.410
+It opens a session, for this request only.
+
+00:00:28.410 --> 00:00:31.010
+With that session, it builds the service.
+
+00:00:31.010 --> 00:00:33.160
+So one of the three is ready.
+
+00:00:33.466 --> 00:00:35.266
+The seller needs more work.
+
+00:00:35.266 --> 00:00:38.279
+FastAPI reads the token from the header.
+
+00:00:38.279 --> 00:00:40.204
+Then your code checks the signature
+
+00:00:40.204 --> 00:00:41.491
+and the expiry date,
+
+00:00:41.491 --> 00:00:44.616
+and asks Redis if this token was logged out.
+
+00:00:44.616 --> 00:00:47.716
+Next, it loads the seller from Postgres.
+
+00:00:47.716 --> 00:00:50.741
+This is the first SQL of the whole request.
+
+00:00:50.741 --> 00:00:52.729
+The last step is the body.
+
+00:00:52.729 --> 00:00:55.566
+The JSON becomes a ShipmentCreate object,
+
+00:00:55.566 --> 00:00:57.466
+and every rule is checked.
+
+00:00:57.903 --> 00:00:59.528
+Now all three are ready.
+
+00:00:59.528 --> 00:01:01.965
+And only now, your function runs.
+
+00:01:01.965 --> 00:01:03.615
+The service builds the row,
+
+00:01:03.615 --> 00:01:06.315
+picks a delivery partner, and saves it.
+
+00:01:06.315 --> 00:01:08.428
+The client gets status 200,
+
+00:01:08.428 --> 00:01:10.253
+and the session is closed.
+
+00:01:11.002 --> 00:01:12.552
+Now send some bad requests
+
+00:01:12.552 --> 00:01:13.852
+down the same way.
+
+00:01:13.852 --> 00:01:15.777
+The first one has no token.
+
+00:01:15.777 --> 00:01:18.427
+It stops at step four, with 401.
+
+00:01:18.427 --> 00:01:20.414
+No SQL was run.
+
+00:01:20.414 --> 00:01:21.777
+The second one has a token
+
+00:01:21.777 --> 00:01:23.102
+that was logged out.
+
+00:01:23.102 --> 00:01:26.564
+It stops one step later, also with 401.
+
+00:01:26.564 --> 00:01:28.227
+The third one has a good token,
+
+00:01:28.227 --> 00:01:29.977
+but a weight of 100.
+
+00:01:29.977 --> 00:01:32.777
+It stops at the body, with 422.
+
+00:01:33.206 --> 00:01:35.556
+And with no token and a bad weight?
+
+00:01:35.556 --> 00:01:37.356
+The answer is 401,
+
+00:01:37.356 --> 00:01:38.306
+because the login
+
+00:01:38.306 --> 00:01:40.231
+is checked before the body.
+
+00:01:40.231 --> 00:01:42.806
+Only the last one reaches your function.
+
+00:01:42.806 --> 00:01:44.819
+No delivery partner is free,
+
+00:01:44.819 --> 00:01:47.381
+so the service answers with 406,
+
+00:01:47.381 --> 00:01:49.006
+and nothing is saved.
+
+00:01:49.463 --> 00:01:52.063
+If you remember one thing, remember this.
+
+00:01:52.063 --> 00:01:53.488
+When your function runs,
+
+00:01:53.488 --> 00:01:56.251
+the login and the data are already checked.
+
+00:01:56.251 --> 00:01:58.463
+That is why one line is enough.

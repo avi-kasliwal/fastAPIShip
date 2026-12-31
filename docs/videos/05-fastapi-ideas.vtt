@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.560 --> 00:00:03.323
+A seller signs up, and sends a password.
+
+00:00:03.323 --> 00:00:05.460
+Your app needs it only for a moment.
+
+00:00:05.460 --> 00:00:08.035
+It must not be saved as plain text.
+
+00:00:08.035 --> 00:00:10.310
+And it must not come back in the answer.
+
+00:00:11.022 --> 00:00:12.822
+So where does the data come from?
+
+00:00:12.822 --> 00:00:14.547
+FastAPI looks at each
+
+00:00:14.547 --> 00:00:16.135
+parameter of your function,
+
+00:00:16.135 --> 00:00:18.497
+and decides where to find the value.
+
+00:00:18.497 --> 00:00:20.660
+A simple type, like an id,
+
+00:00:20.660 --> 00:00:22.485
+comes from the URL.
+
+00:00:22.485 --> 00:00:25.447
+A Pydantic model comes from the JSON body.
+
+00:00:25.447 --> 00:00:26.572
+And Depends takes the
+
+00:00:26.572 --> 00:00:28.685
+result of another function.
+
+00:00:28.685 --> 00:00:31.072
+The sign up data is in the body.
+
+00:00:31.668 --> 00:00:33.718
+Its model is SellerCreate.
+
+00:00:33.718 --> 00:00:36.568
+It has a name, an email and a password.
+
+00:00:36.568 --> 00:00:38.430
+It is also a check at the door.
+
+00:00:38.430 --> 00:00:39.943
+This email is wrong,
+
+00:00:39.943 --> 00:00:41.368
+so the request stops here,
+
+00:00:41.368 --> 00:00:45.318
+and FastAPI answers with 422 by itself.
+
+00:00:45.318 --> 00:00:47.055
+Never skip this check.
+
+00:00:47.055 --> 00:00:48.618
+The table class, Seller,
+
+00:00:48.618 --> 00:00:51.268
+would take the same email with no error.
+
+00:00:51.886 --> 00:00:53.361
+Good data goes through.
+
+00:00:53.361 --> 00:00:56.161
+Name and email go into the row as they are.
+
+00:00:56.161 --> 00:00:58.036
+The password goes through bcrypt,
+
+00:00:58.036 --> 00:01:00.049
+and becomes password_hash.
+
+00:01:00.049 --> 00:01:02.786
+The row also gets an id and a date.
+
+00:01:02.786 --> 00:01:05.336
+The password itself is never stored.
+
+00:01:06.076 --> 00:01:07.301
+Now the answer.
+
+00:01:07.301 --> 00:01:09.126
+The service returns the full row,
+
+00:01:09.126 --> 00:01:10.226
+with the hash.
+
+00:01:10.226 --> 00:01:12.376
+But the endpoint has a response_model,
+
+00:01:12.376 --> 00:01:14.189
+and that is SellerRead.
+
+00:01:14.189 --> 00:01:16.501
+FastAPI removes everything that
+
+00:01:16.501 --> 00:01:17.964
+is not in this shape.
+
+00:01:17.964 --> 00:01:19.776
+Name and email pass.
+
+00:01:19.776 --> 00:01:21.551
+The hash stops at the door.
+
+00:01:22.190 --> 00:01:24.865
+If you remember one thing, remember this.
+
+00:01:24.865 --> 00:01:27.140
+Use one shape for each direction.
+
+00:01:27.140 --> 00:01:27.652
+What is not
+
+00:01:27.652 --> 00:01:29.565
+in the shape does not get through.

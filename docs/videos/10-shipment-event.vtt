@@ -1,0 +1,115 @@
+WEBVTT
+
+00:00:00.557 --> 00:00:03.107
+A shipment has one row in the database,
+
+00:00:03.107 --> 00:00:05.445
+and one column for its status.
+
+00:00:05.445 --> 00:00:07.357
+On Monday the order comes in,
+
+00:00:07.357 --> 00:00:09.145
+and the status is placed.
+
+00:00:09.145 --> 00:00:11.057
+On Tuesday the box leaves,
+
+00:00:11.057 --> 00:00:13.270
+and in_transit is written over it.
+
+00:00:13.270 --> 00:00:14.832
+On Thursday it arrives,
+
+00:00:14.832 --> 00:00:16.957
+and delivered is written over that.
+
+00:00:17.372 --> 00:00:18.847
+Now somebody asks.
+
+00:00:18.847 --> 00:00:20.272
+When did the box leave?
+
+00:00:20.272 --> 00:00:21.922
+And where was it on Tuesday?
+
+00:00:21.922 --> 00:00:23.197
+The row cannot say.
+
+00:00:23.197 --> 00:00:25.172
+It only knows the last value.
+
+00:00:25.172 --> 00:00:26.772
+The history is gone.
+
+00:00:27.476 --> 00:00:29.338
+So the course adds a second table,
+
+00:00:29.338 --> 00:00:30.676
+shipment_event.
+
+00:00:30.676 --> 00:00:32.551
+Follow the same box again.
+
+00:00:32.551 --> 00:00:35.276
+The order comes in, and that is one row.
+
+00:00:35.276 --> 00:00:37.326
+It has a status, a location,
+
+00:00:37.326 --> 00:00:39.163
+a description and a time.
+
+00:00:39.163 --> 00:00:41.601
+The box leaves, and that is a new row.
+
+00:00:41.601 --> 00:00:43.888
+It arrives, and that is one more.
+
+00:00:43.888 --> 00:00:45.676
+Nothing is overwritten.
+
+00:00:46.093 --> 00:00:48.343
+Now both questions have an answer.
+
+00:00:48.343 --> 00:00:49.743
+It left on Tuesday,
+
+00:00:49.743 --> 00:00:51.843
+and the row says where it was.
+
+00:00:51.843 --> 00:00:53.293
+And the status column?
+
+00:00:53.293 --> 00:00:54.706
+It is removed.
+
+00:00:54.706 --> 00:00:56.318
+The shipment reads its status
+
+00:00:56.318 --> 00:00:57.906
+from the newest event.
+
+00:00:57.906 --> 00:01:00.081
+Newest means newest by time,
+
+00:01:00.081 --> 00:01:02.368
+so sort the events by created_at.
+
+00:01:02.841 --> 00:01:04.641
+You know this from data work.
+
+00:01:04.641 --> 00:01:06.491
+It is an append only log,
+
+00:01:06.491 --> 00:01:08.991
+and the current state is the latest row.
+
+00:01:09.631 --> 00:01:12.044
+If you remember one thing, remember this.
+
+00:01:12.044 --> 00:01:13.969
+Do not overwrite the status.
+
+00:01:13.969 --> 00:01:16.431
+Add an event, and read the newest one.

@@ -1,0 +1,42 @@
+{
+  "about": "one password reset link, from the email to the new password. A signed token in the link proves that it is real, and the same check serves other links too.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "passages": [
+    {"pause": 0.7, "lines": [
+      {"id": "forgot", "text": "A seller forgot the password. The app cannot send the old one, because nobody knows it.", "shows": {"seller": "Seller", "app": "App"}},
+      {"id": "ask", "text": "So the seller types an email address, and the app sends a link to that mailbox.", "shows": {"email": "email address", "mailbox": "Mailbox"}},
+      {"id": "owner", "text": "Only the owner of the mailbox can open it.", "shows": {"owner": "only the owner opens it"}}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "know", "text": "But later, somebody clicks. How does the app know that this is the person who got the email?"},
+      {"id": "token", "text": "It puts a small signed token in the link.", "shows": {"token": "Token in the link"}},
+      {"id": "inside", "text": "Inside is the id of the seller, and a signature.", "shows": {"id": "id: 3f2a…", "signature": "signature: 9c41…"}},
+      {"id": "read", "text": "It works like the login token. Anybody can read it, but nobody can change it.", "shows": {"read": "anybody can read it"}},
+      {"id": "change", "text": "With another id, the signature does not match, and the link is refused.", "shows": {"id": "id: 77b0…", "match": "signature does not match"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "click", "text": "Now the seller clicks. The answer is a web page with a form, not JSON, because a person will read it.", "shows": {"page": "web page with a form"}},
+      {"id": "send", "text": "The form sends the new password, together with the token.", "shows": {"password": "new password + token"}},
+      {"id": "check", "text": "The app checks the signature. It matches, so the app saves a new hash.", "shows": {"matches": "signature matches", "saves": "keeps a new hash"}}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "weak", "text": "There is one weak point. In the course, this link is good for one day.", "shows": {"course": "In the course", "day": "one day"}},
+      {"id": "again", "text": "In that day it works once, and again, and again."},
+      {"id": "salt", "text": "The fix uses the salt. That is a label for the purpose, and the signature depends on it. Here it says password reset.", "shows": {"salt": "Salt", "reset": "password-reset"}},
+      {"id": "add", "text": "Now add the hash of the current password.", "shows": {"hash": "+ current password hash"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "first", "text": "The first click works, and sets a new password. So the hash is new too.", "shows": {"hash": "new hash"}},
+      {"id": "dead", "text": "The next click brings the old signature. It does not match any more, so the old link stops working by itself.", "shows": {"match": "no match"}}
+    ]},
+    {"pause": 0.8, "lines": [
+      {"id": "same", "text": "The same trick works for other links.", "shows": {"trick": "Password reset"}},
+      {"id": "signup", "text": "At signup, a link confirms the email address.", "shows": {"confirms": "Email confirmation"}},
+      {"id": "review", "text": "After a delivery, the customer can review that one shipment, without any account.", "shows": {"review": "Review"}},
+      {"id": "one", "text": "The id inside can be different. The check is the same."}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. Anybody can read a signed link, but nobody can change it. So the link itself is the proof."}
+    ]}
+  ]
+}

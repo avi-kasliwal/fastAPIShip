@@ -1,0 +1,172 @@
+WEBVTT
+
+00:00:00.567 --> 00:00:02.342
+Your service makes a shipment.
+
+00:00:02.342 --> 00:00:04.979
+For now it is only a Python object.
+
+00:00:04.979 --> 00:00:07.117
+Postgres knows nothing about it.
+
+00:00:07.117 --> 00:00:09.229
+Between them is the session.
+
+00:00:09.229 --> 00:00:11.217
+Each request gets its own.
+
+00:00:11.217 --> 00:00:13.292
+It works like a staging area.
+
+00:00:13.292 --> 00:00:14.392
+Changes wait here,
+
+00:00:14.392 --> 00:00:16.467
+before anybody else sees them.
+
+00:00:16.864 --> 00:00:17.714
+First, add.
+
+00:00:17.714 --> 00:00:19.489
+The session now watches the object,
+
+00:00:19.489 --> 00:00:21.064
+but nothing is sent.
+
+00:00:21.064 --> 00:00:22.639
+Then, flush.
+
+00:00:22.639 --> 00:00:24.389
+The SQL goes to Postgres,
+
+00:00:24.389 --> 00:00:26.889
+but other people cannot see the row yet.
+
+00:00:26.889 --> 00:00:28.414
+Then, commit.
+
+00:00:28.414 --> 00:00:29.714
+Now the row is permanent,
+
+00:00:29.714 --> 00:00:31.364
+and everybody can see it.
+
+00:00:31.364 --> 00:00:33.327
+You do not have to write flush.
+
+00:00:33.327 --> 00:00:36.464
+SQLAlchemy does it for you, before a commit.
+
+00:00:37.151 --> 00:00:37.939
+In our code,
+
+00:00:37.939 --> 00:00:40.001
+two services work on this shipment,
+
+00:00:40.001 --> 00:00:42.314
+and both use the same session.
+
+00:00:42.314 --> 00:00:44.764
+The session already knows the partner.
+
+00:00:44.764 --> 00:00:46.526
+The code only puts the shipment
+
+00:00:46.526 --> 00:00:48.001
+in the partner's list.
+
+00:00:48.001 --> 00:00:50.276
+It never sets deliver_partner_id.
+
+00:00:50.276 --> 00:00:52.126
+But the session sees that list,
+
+00:00:52.126 --> 00:00:53.251
+and fills in the column
+
+00:00:53.251 --> 00:00:54.851
+when it writes the row.
+
+00:00:54.851 --> 00:00:57.526
+This works because the session is shared.
+
+00:00:58.243 --> 00:00:59.968
+Now look at when it commits.
+
+00:00:59.968 --> 00:01:02.643
+Our _create function commits every time.
+
+00:01:02.643 --> 00:01:05.080
+So two calls are two transactions.
+
+00:01:05.080 --> 00:01:07.655
+Say you move money between two accounts.
+
+00:01:07.655 --> 00:01:09.430
+The first row is saved.
+
+00:01:09.430 --> 00:01:11.293
+Then the second one fails.
+
+00:01:11.293 --> 00:01:12.493
+The first one stays,
+
+00:01:12.493 --> 00:01:14.918
+and everybody can see half of the move.
+
+00:01:15.324 --> 00:01:17.349
+So add both rows, and call commit once,
+
+00:01:17.349 --> 00:01:18.387
+at the end.
+
+00:01:18.387 --> 00:01:20.499
+Then both are saved, or none.
+
+00:01:21.136 --> 00:01:22.162
+The session can also
+
+00:01:22.162 --> 00:01:23.712
+read more than you need.
+
+00:01:23.712 --> 00:01:25.912
+Load one seller, just to check the login,
+
+00:01:25.912 --> 00:01:28.462
+and all shipments of that seller come too.
+
+00:01:28.462 --> 00:01:29.787
+Our models ask for this,
+
+00:01:29.787 --> 00:01:32.299
+so the extra query is easy to miss.
+
+00:01:32.299 --> 00:01:34.761
+Creating one shipment took 7 ms,
+
+00:01:34.761 --> 00:01:35.349
+when the seller
+
+00:01:35.349 --> 00:01:37.837
+and the partner had almost no shipments.
+
+00:01:37.837 --> 00:01:42.574
+With about 5000 shipments, it took 142 ms.
+
+00:01:42.574 --> 00:01:44.812
+For a long list, write your own query,
+
+00:01:44.812 --> 00:01:46.687
+with a limit or a count.
+
+00:01:47.297 --> 00:01:49.772
+If you remember one thing, remember this.
+
+00:01:49.772 --> 00:01:51.960
+The session works quietly for you.
+
+00:01:51.960 --> 00:01:53.722
+Know what it does, and commit once,
+
+00:01:53.722 --> 00:01:54.772
+at the end.

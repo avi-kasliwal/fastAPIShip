@@ -1,0 +1,145 @@
+WEBVTT
+
+00:00:00.550 --> 00:00:00.975
+Today,
+
+00:00:00.975 --> 00:00:03.850
+this project has many files and folders.
+
+00:00:03.850 --> 00:00:06.363
+Nobody plans all of them on day one.
+
+00:00:06.363 --> 00:00:07.775
+They come one by one,
+
+00:00:07.775 --> 00:00:09.625
+each time something hurts.
+
+00:00:10.119 --> 00:00:12.556
+At first, everything was in one file,
+
+00:00:12.556 --> 00:00:15.869
+main.py, with 161 lines.
+
+00:00:15.869 --> 00:00:18.619
+It held the HTTP code, the rules,
+
+00:00:18.619 --> 00:00:19.894
+and the data.
+
+00:00:19.906 --> 00:00:21.956
+For seven shipments in a dictionary,
+
+00:00:21.956 --> 00:00:23.644
+that was the right choice.
+
+00:00:24.161 --> 00:00:25.648
+Then the first thing hurt.
+
+00:00:25.648 --> 00:00:26.886
+You could add a shipment,
+
+00:00:26.886 --> 00:00:29.086
+but after a restart, it was gone.
+
+00:00:29.086 --> 00:00:32.361
+So the data moved out, to database.py.
+
+00:00:32.361 --> 00:00:34.961
+Later, that file became a folder.
+
+00:00:35.467 --> 00:00:37.004
+Then the endpoints hurt.
+
+00:00:37.004 --> 00:00:39.267
+Each one mixed HTTP code
+
+00:00:39.267 --> 00:00:41.467
+with rules and database work.
+
+00:00:41.467 --> 00:00:44.167
+So the HTTP code moved to a router,
+
+00:00:44.167 --> 00:00:46.579
+and the rules moved to a service.
+
+00:00:46.579 --> 00:00:49.217
+Now main.py only starts the app.
+
+00:00:49.217 --> 00:00:50.942
+It has 25 lines,
+
+00:00:50.942 --> 00:00:53.292
+and it stayed that small ever since.
+
+00:00:54.026 --> 00:00:55.614
+Next came accounts.
+
+00:00:55.614 --> 00:00:56.976
+Only sellers had them,
+
+00:00:56.976 --> 00:01:00.264
+so signup and login lived in SellerService.
+
+00:01:00.264 --> 00:01:02.201
+Then delivery partners arrived,
+
+00:01:02.201 --> 00:01:04.339
+and they needed the same two things.
+
+00:01:04.339 --> 00:01:05.826
+A copy would work.
+
+00:01:05.826 --> 00:01:08.451
+But then you must fix every bug twice.
+
+00:01:08.890 --> 00:01:10.502
+So the shared code moved up,
+
+00:01:10.502 --> 00:01:13.665
+into UserService, and both services use it.
+
+00:01:13.665 --> 00:01:15.440
+That was the right time.
+
+00:01:15.440 --> 00:01:16.940
+With two real examples,
+
+00:01:16.940 --> 00:01:19.165
+you could see what is truly the same.
+
+00:01:19.903 --> 00:01:21.428
+Now look at the result.
+
+00:01:21.428 --> 00:01:23.128
+If a URL changes,
+
+00:01:23.128 --> 00:01:25.278
+only the router should change.
+
+00:01:25.278 --> 00:01:27.791
+If the rule for choosing a partner changes,
+
+00:01:27.791 --> 00:01:29.878
+only the service should change.
+
+00:01:29.878 --> 00:01:32.278
+And if login changes, you fix it once,
+
+00:01:32.278 --> 00:01:33.578
+for everybody.
+
+00:01:34.198 --> 00:01:36.935
+If you remember one thing, remember this.
+
+00:01:36.935 --> 00:01:38.573
+Put things together when they change
+
+00:01:38.573 --> 00:01:40.085
+for the same reason.
+
+00:01:40.085 --> 00:01:41.323
+Split them when they change
+
+00:01:41.323 --> 00:01:42.773
+for different reasons.

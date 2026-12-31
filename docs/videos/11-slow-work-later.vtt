@@ -1,0 +1,172 @@
+WEBVTT
+
+00:00:00.561 --> 00:00:02.011
+A new user signs up,
+
+00:00:02.011 --> 00:00:04.799
+and your API sends a welcome email.
+
+00:00:04.799 --> 00:00:05.436
+For that,
+
+00:00:05.436 --> 00:00:06.636
+it must call the mail
+
+00:00:06.636 --> 00:00:08.486
+server of another company.
+
+00:00:08.486 --> 00:00:10.299
+Say that takes two seconds.
+
+00:00:10.299 --> 00:00:11.711
+Who has to wait?
+
+00:00:12.187 --> 00:00:12.987
+The first way is
+
+00:00:12.987 --> 00:00:15.212
+to send it inside the request.
+
+00:00:15.212 --> 00:00:17.712
+The API talks to the mail server,
+
+00:00:17.712 --> 00:00:18.837
+and all that time,
+
+00:00:18.837 --> 00:00:20.712
+the user looks at a spinner.
+
+00:00:20.712 --> 00:00:22.312
+If the mail server is down,
+
+00:00:22.312 --> 00:00:24.112
+the signup fails too.
+
+00:00:24.112 --> 00:00:25.412
+And if the app stops,
+
+00:00:25.412 --> 00:00:27.012
+the user sees an error,
+
+00:00:27.012 --> 00:00:29.362
+and does not know if the account was made.
+
+00:00:29.821 --> 00:00:32.071
+The second way is BackgroundTasks,
+
+00:00:32.071 --> 00:00:34.371
+which is part of FastAPI.
+
+00:00:34.371 --> 00:00:36.584
+The API answers first.
+
+00:00:36.584 --> 00:00:39.121
+The user waits only two milliseconds.
+
+00:00:39.121 --> 00:00:40.846
+The email is sent after that,
+
+00:00:40.846 --> 00:00:42.396
+in the same process.
+
+00:00:42.396 --> 00:00:43.396
+But in a test,
+
+00:00:43.396 --> 00:00:46.159
+the app was stopped just after it answered.
+
+00:00:46.159 --> 00:00:47.771
+Nothing was ever sent.
+
+00:00:47.771 --> 00:00:49.496
+The email is lost.
+
+00:00:49.990 --> 00:00:51.890
+The third way is Celery.
+
+00:00:51.890 --> 00:00:54.603
+The API only puts a message in a queue,
+
+00:00:54.603 --> 00:00:56.553
+in Redis, and answers.
+
+00:00:56.553 --> 00:00:58.903
+The user waits eighty milliseconds.
+
+00:00:58.903 --> 00:01:00.990
+Then a worker, in its own process,
+
+00:01:00.990 --> 00:01:03.478
+takes the message and sends the email.
+
+00:01:03.478 --> 00:01:04.915
+You know this from Airflow,
+
+00:01:04.915 --> 00:01:06.753
+with the Celery executor.
+
+00:01:06.753 --> 00:01:08.915
+The API is like the scheduler,
+
+00:01:08.915 --> 00:01:10.765
+and the worker does the job.
+
+00:01:11.177 --> 00:01:13.377
+Now stop the API and the worker,
+
+00:01:13.377 --> 00:01:14.515
+both of them.
+
+00:01:14.515 --> 00:01:16.640
+The message is still waiting in Redis,
+
+00:01:16.640 --> 00:01:18.065
+and it is safe.
+
+00:01:18.065 --> 00:01:20.077
+In the test, the worker came back,
+
+00:01:20.077 --> 00:01:21.802
+and the email was sent.
+
+00:01:21.802 --> 00:01:23.440
+The price is one more process
+
+00:01:23.440 --> 00:01:25.090
+to run and watch.
+
+00:01:25.090 --> 00:01:27.952
+So BackgroundTasks is still a good start.
+
+00:01:28.679 --> 00:01:31.029
+One question is left, the order.
+
+00:01:31.029 --> 00:01:32.954
+The course puts an email in the queue,
+
+00:01:32.954 --> 00:01:35.104
+and saves the event after that.
+
+00:01:35.104 --> 00:01:36.454
+If the save fails,
+
+00:01:36.454 --> 00:01:38.104
+the customer gets an email about
+
+00:01:38.104 --> 00:01:39.954
+something that never happened.
+
+00:01:39.954 --> 00:01:42.229
+So save first, then send.
+
+00:01:42.229 --> 00:01:44.279
+No save, no email.
+
+00:01:44.818 --> 00:01:47.330
+If you remember one thing, remember this.
+
+00:01:47.330 --> 00:01:48.993
+The user waits for the save,
+
+00:01:48.993 --> 00:01:50.418
+not for the email.

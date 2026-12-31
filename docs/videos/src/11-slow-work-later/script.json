@@ -1,0 +1,44 @@
+{
+  "about": "one slow email, sent in three ways. A timeline shows how long the user waits, and what happens to the email when the app stops.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "sounds": {"BackgroundTasks": {"words": "background tasks"}},
+  "passages": [
+    {"pause": 0.8, "lines": [
+      {"id": "signup", "text": "A new user signs up, and your API sends a welcome email.", "shows": {"user": "User", "API": "API"}},
+      {"id": "mail", "text": "For that, it must call the mail server of another company.", "shows": {"mail": "Mail server"}},
+      {"id": "slow", "text": "Say that takes two seconds. Who has to wait?"}
+    ]},
+    {"pause": 0.8, "lines": [
+      {"id": "one", "text": "The first way is to send it inside the request.", "shows": {"inside": "Inside the request"}},
+      {"id": "spin", "text": "The API talks to the mail server, and all that time, the user looks at a spinner.", "shows": {"user": "user waits 2.05 s"}},
+      {"id": "down", "text": "If the mail server is down, the signup fails too."},
+      {"id": "stop1", "text": "And if the app stops, the user sees an error, and does not know if the account was made.", "shows": {"stops": "If the app stops", "error": "sees an error"}}
+    ]},
+    {"pause": 0.8, "lines": [
+      {"id": "two", "text": "The second way is BackgroundTasks, which is part of FastAPI.", "shows": {"BackgroundTasks": "BackgroundTasks"}},
+      {"id": "first", "text": "The API answers first. The user waits only two milliseconds.", "shows": {"waits": "user waits 0.002 s"}},
+      {"id": "after", "text": "The email is sent after that, in the same process."},
+      {"id": "stop2", "text": "But in a test, the app was stopped just after it answered."},
+      {"id": "lost", "text": "Nothing was ever sent. The email is lost.", "shows": {"lost": "is lost"}}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "three", "text": "The third way is Celery. The API only puts a message in a queue, in Redis, and answers.", "shows": {"Celery": "Celery", "queue": "Queue"}},
+      {"id": "ms", "text": "The user waits eighty milliseconds.", "shows": {"waits": "user waits 0.08 s"}},
+      {"id": "worker", "text": "Then a worker, in its own process, takes the message and sends the email.", "shows": {"worker": "Worker"}},
+      {"id": "airflow", "text": "You know this from Airflow, with the Celery executor. The API is like the scheduler, and the worker does the job.", "shows": {"scheduler": "like the scheduler", "job": "does the job"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "stop3", "text": "Now stop the API and the worker, both of them. The message is still waiting in Redis, and it is safe."},
+      {"id": "back", "text": "In the test, the worker came back, and the email was sent.", "shows": {"sent": "and is sent later"}},
+      {"id": "price", "text": "The price is one more process to run and watch. So BackgroundTasks is still a good start."}
+    ]},
+    {"pause": 0.9, "lines": [
+      {"id": "order", "text": "One question is left, the order. The course puts an email in the queue, and saves the event after that.", "shows": {"course": "The course", "queue": "queue the email", "saves": "save the event"}},
+      {"id": "fail", "text": "If the save fails, the customer gets an email about something that never happened.", "shows": {"customer": "sent anyway"}},
+      {"id": "better", "text": "So save first, then send. No save, no email.", "shows": {"save": "Better", "No": "no save,"}}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. The user waits for the save, not for the email."}
+    ]}
+  ]
+}

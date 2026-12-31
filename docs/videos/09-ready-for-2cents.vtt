@@ -1,0 +1,163 @@
+WEBVTT
+
+00:00:00.530 --> 00:00:02.355
+Are you ready for 2cents?
+
+00:00:02.355 --> 00:00:03.118
+Yes.
+
+00:00:03.118 --> 00:00:04.668
+Take one request.
+
+00:00:04.668 --> 00:00:06.593
+Show me my transactions.
+
+00:00:06.593 --> 00:00:09.730
+Every read in fastAPIShip gets one row,
+
+00:00:09.730 --> 00:00:10.355
+by its id.
+
+00:00:10.355 --> 00:00:11.830
+This request wants a list,
+
+00:00:11.830 --> 00:00:14.005
+and that brings three new questions.
+
+00:00:14.399 --> 00:00:15.174
+How many rows?
+
+00:00:15.174 --> 00:00:16.099
+Whose rows?
+
+00:00:16.099 --> 00:00:17.899
+And how is the money stored?
+
+00:00:18.535 --> 00:00:19.923
+First, how many.
+
+00:00:19.923 --> 00:00:21.910
+A finance app is mostly lists,
+
+00:00:21.910 --> 00:00:24.373
+and they grow with every transaction.
+
+00:00:24.373 --> 00:00:26.910
+So the query sorts by date, newest first,
+
+00:00:26.910 --> 00:00:28.560
+and stops at a limit.
+
+00:00:28.560 --> 00:00:30.185
+Here, 50 rows.
+
+00:00:30.185 --> 00:00:32.685
+The offset jumps to the next 50.
+
+00:00:33.292 --> 00:00:34.967
+Second, whose rows.
+
+00:00:34.967 --> 00:00:36.967
+Login answers, who are you?
+
+00:00:36.967 --> 00:00:39.042
+It does not answer, is this yours?
+
+00:00:39.042 --> 00:00:40.117
+Without a filter,
+
+00:00:40.117 --> 00:00:41.179
+your rows are mixed
+
+00:00:41.179 --> 00:00:42.929
+with the rows of other people.
+
+00:00:42.929 --> 00:00:44.579
+So every query must also
+
+00:00:44.579 --> 00:00:46.817
+filter by the logged in user.
+
+00:00:46.817 --> 00:00:48.992
+Now only your rows come back.
+
+00:00:49.631 --> 00:00:50.781
+Third, the money.
+
+00:00:50.781 --> 00:00:52.456
+Never use a float for it.
+
+00:00:52.456 --> 00:00:53.394
+As a float,
+
+00:00:53.394 --> 00:00:55.181
+ten paise plus twenty paise
+
+00:00:55.181 --> 00:00:57.419
+is a tiny bit more than thirty.
+
+00:00:57.419 --> 00:00:59.631
+Small errors like this add up.
+
+00:00:59.631 --> 00:01:02.256
+So store whole paise, as an integer.
+
+00:01:02.256 --> 00:01:05.381
+Then ten plus twenty is exactly thirty.
+
+00:01:05.959 --> 00:01:08.096
+Now the request gets a good answer.
+
+00:01:08.096 --> 00:01:11.434
+One page, only your rows, and exact amounts.
+
+00:01:12.118 --> 00:01:14.355
+But do not build everything at once.
+
+00:01:14.355 --> 00:01:15.718
+Go in small steps,
+
+00:01:15.718 --> 00:01:16.543
+and end each one
+
+00:01:16.543 --> 00:01:18.855
+with something that you can see working.
+
+00:01:18.855 --> 00:01:20.693
+First, the skeleton.
+
+00:01:20.693 --> 00:01:21.968
+It is done when Alembic
+
+00:01:21.968 --> 00:01:23.930
+builds an empty database.
+
+00:01:23.930 --> 00:01:26.255
+Then one table, transactions.
+
+00:01:26.255 --> 00:01:29.068
+The limit and the whole paise belong here.
+
+00:01:29.554 --> 00:01:31.692
+Then users and login.
+
+00:01:31.692 --> 00:01:33.929
+A test proves that user A cannot
+
+00:01:33.929 --> 00:01:35.604
+see the transactions of user B.
+
+00:01:35.604 --> 00:01:37.617
+The summary, the pages,
+
+00:01:37.617 --> 00:01:39.979
+and going online come after that.
+
+00:01:40.542 --> 00:01:42.979
+If you remember one thing, remember this.
+
+00:01:42.979 --> 00:01:45.042
+Take one small step, see it work,
+
+00:01:45.042 --> 00:01:46.592
+and then take the next.

@@ -1,0 +1,38 @@
+{
+  "about": "how React draws a screen from data. Shipments go through a component and become cards, then a form changes its state, and a page loads its list from the API.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "passages": [
+    {"pause": 1.0, "lines": [
+      {"id": "know", "text": "You know views in a database.", "shows": {"views": "View"}},
+      {"id": "table", "text": "You change a table, and the view on top of it follows.", "shows": {"table": "Table"}},
+      {"id": "same", "text": "React has the same idea. The screen is calculated from the data.", "shows": {"screen": "Screen", "data": "Data"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "page", "text": "This screen has to show three shipments."},
+      {"id": "comp", "text": "Each one is drawn by a component, called ShipmentCard.", "shows": {"component": "a component", "ShipmentCard": "ShipmentCard"}},
+      {"id": "func", "text": "A component is a function that returns a piece of the screen."},
+      {"id": "props", "text": "The inputs of this function are called props. Here, that is the shipment to show.", "shows": {"props": "props"}},
+      {"id": "books", "text": "The books go in, and a card for the books comes out."},
+      {"id": "more", "text": "The same function draws the shoes, and then the lamps."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "form", "text": "Now a form. It has one value that can change, the chosen status.", "shows": {"form": "Form", "status": "status"}},
+      {"id": "state", "text": "React calls such a value state.", "shows": {"state": "State"}},
+      {"id": "choose", "text": "The user chooses in transit. This click does not change the screen. It changes the state.", "shows": {"click": "the click"}},
+      {"id": "again", "text": "When the state changes, React runs the function again, with the new value, and draws the screen again."},
+      {"id": "never", "text": "You do not write code that finds a line on the screen and changes it.", "shows": {"finds": "find it, change it"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "from", "text": "But where do the shipments come from? From the API.", "shows": {"API": "API"}},
+      {"id": "ask", "text": "The page asks for them, and the answer takes time.", "shows": {"asks": "request"}},
+      {"id": "load", "text": "Until it comes, there is no data, so the page says loading.", "shows": {"data": "data: undefined", "loading": "Loading..."}},
+      {"id": "json", "text": "Then the JSON arrives, and the data is new.", "shows": {"JSON": "JSON"}},
+      {"id": "redraw", "text": "So React draws the screen again, and now the list is there."},
+      {"id": "nobody", "text": "Nobody removed the word loading. It is the same function, with new data."}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "cents", "text": "In 2cents, components, props and state are the same.", "shows": {"2cents": "In 2cents"}},
+      {"id": "end", "text": "If you remember one thing, remember this. You change the data, and React draws the screen again."}
+    ]}
+  ]
+}

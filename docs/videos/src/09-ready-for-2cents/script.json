@@ -1,0 +1,51 @@
+{
+  "about": "one request to a finance app, show me my transactions. The query gets a limit, an owner and whole paise, and then six small build steps follow.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "sounds": {
+    "fastAPIShip": {"words": "fast API ship"},
+    "paise": {"say": "pˈIsA"},
+    "50": {"words": "fifty"}
+  },
+  "passages": [
+    {"pause": 0.7, "lines": [
+      {"id": "ready", "text": "Are you ready for 2cents? Yes.", "shows": {"2cents": "2cents"}},
+      {"id": "ask", "text": "Take one request. Show me my transactions."},
+      {"id": "one", "text": "Every read in fastAPIShip gets one row, by its id.", "shows": {"fastAPIShip": "fastAPIShip", "row": "one row"}},
+      {"id": "list", "text": "This request wants a list, and that brings three new questions.", "shows": {"list": "a list"}}
+    ]},
+    {"pause": 0.9, "lines": [
+      {"id": "ask3", "text": "How many rows? Whose rows? And how is the money stored?", "shows": {"many": "How many rows?", "Whose": "Whose rows?", "money": "How is money stored?"}}
+    ]},
+    {"pause": 0.9, "lines": [
+      {"id": "grow", "text": "First, how many. A finance app is mostly lists, and they grow with every transaction."},
+      {"id": "limit", "text": "So the query sorts by date, newest first, and stops at a limit. Here, 50 rows.", "shows": {"limit": "  .limit(limit)"}},
+      {"id": "offset", "text": "The offset jumps to the next 50.", "shows": {"offset": "  .offset(offset)"}}
+    ]},
+    {"pause": 0.9, "lines": [
+      {"id": "login", "text": "Second, whose rows. Login answers, who are you? It does not answer, is this yours?"},
+      {"id": "mixed", "text": "Without a filter, your rows are mixed with the rows of other people."},
+      {"id": "filter", "text": "So every query must also filter by the logged in user.", "shows": {"filter": "  .where(Transaction.user_id == user.id)"}},
+      {"id": "yours", "text": "Now only your rows come back."}
+    ]},
+    {"pause": 0.9, "lines": [
+      {"id": "money", "text": "Third, the money. Never use a float for it.", "shows": {"float": "# rupees as float"}},
+      {"id": "error", "text": "As a float, ten paise plus twenty paise is a tiny bit more than thirty. Small errors like this add up.", "shows": {"bit": "0.1 + 0.2 = 0.30000000000000004"}},
+      {"id": "whole", "text": "So store whole paise, as an integer. Then ten plus twenty is exactly thirty.", "shows": {"whole": "# whole paise as int", "exactly": "10 + 20 = 30"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "answer", "text": "Now the request gets a good answer. One page, only your rows, and exact amounts."}
+    ]},
+    {"pause": 0.8, "lines": [
+      {"id": "small", "text": "But do not build everything at once. Go in small steps, and end each one with something that you can see working.", "shows": {"working": "Done when"}},
+      {"id": "s1", "text": "First, the skeleton. It is done when Alembic builds an empty database.", "shows": {"skeleton": "Skeleton", "empty": "Alembic builds an empty database"}},
+      {"id": "s2", "text": "Then one table, transactions. The limit and the whole paise belong here.", "shows": {"table": "One table: transactions", "limit": "with a limit and whole paise"}}
+    ]},
+    {"pause": 0.9, "lines": [
+      {"id": "s3", "text": "Then users and login. A test proves that user A cannot see the transactions of user B.", "shows": {"users": "Users and login", "cannot": "user A cannot see user B's rows"}},
+      {"id": "later", "text": "The summary, the pages, and going online come after that.", "shows": {"summary": "Monthly summary", "pages": "Two real pages", "online": "Put it online"}}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. Take one small step, see it work, and then take the next."}
+    ]}
+  ]
+}

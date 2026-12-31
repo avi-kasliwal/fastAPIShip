@@ -1,0 +1,6 @@
+#!/bin/sh
+# Run one of the scripts here with the packages it needs, outside the project.
+# The voice model is already on this Mac, so do not contact its server.
+[ -d "$HOME/.cache/huggingface/hub/models--hexgrad--Kokoro-82M" ] && export HF_HUB_OFFLINE=1
+exec env PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=ignore HF_HUB_DISABLE_PROGRESS_BARS=1 \
+  uv run --quiet --no-project --python 3.12 --with-requirements "$(dirname "$0")/requirements.txt" python "$@"

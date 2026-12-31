@@ -1,0 +1,154 @@
+WEBVTT
+
+00:00:00.555 --> 00:00:01.805
+In an Airflow DAG,
+
+00:00:01.805 --> 00:00:03.155
+the last task does not
+
+00:00:03.155 --> 00:00:05.130
+start the tasks before it.
+
+00:00:05.130 --> 00:00:07.180
+It only says which ones it needs,
+
+00:00:07.180 --> 00:00:08.980
+and Airflow runs them first,
+
+00:00:08.980 --> 00:00:10.368
+in the right order.
+
+00:00:10.368 --> 00:00:13.980
+An endpoint in FastAPI works the same way.
+
+00:00:14.438 --> 00:00:16.301
+This one creates a shipment.
+
+00:00:16.301 --> 00:00:18.463
+The data comes with the request.
+
+00:00:18.463 --> 00:00:20.613
+But the function also needs a service,
+
+00:00:20.613 --> 00:00:22.513
+and the seller who is calling.
+
+00:00:22.513 --> 00:00:24.113
+It creates neither of them.
+
+00:00:24.113 --> 00:00:25.551
+It only asks.
+
+00:00:25.551 --> 00:00:28.363
+Behind each of these two names is Depends.
+
+00:00:28.363 --> 00:00:30.188
+It means, run this first,
+
+00:00:30.188 --> 00:00:31.788
+and give me the result.
+
+00:00:32.297 --> 00:00:34.547
+So the endpoint is the last task,
+
+00:00:34.547 --> 00:00:36.222
+and FastAPI looks at
+
+00:00:36.222 --> 00:00:38.059
+what must run before it.
+
+00:00:38.059 --> 00:00:40.584
+The service comes from get_shipment_service,
+
+00:00:40.584 --> 00:00:42.384
+and that needs a session.
+
+00:00:42.384 --> 00:00:44.847
+The seller comes from get_current_seller.
+
+00:00:44.847 --> 00:00:47.034
+It needs a checked login token,
+
+00:00:47.034 --> 00:00:48.897
+and it needs a session too.
+
+00:00:48.897 --> 00:00:50.797
+And the token must first be taken
+
+00:00:50.797 --> 00:00:52.647
+from the header of the request.
+
+00:00:53.380 --> 00:00:56.305
+Now a request arrives, and the graph runs.
+
+00:00:56.305 --> 00:00:58.955
+First, get_session opens a session.
+
+00:00:58.955 --> 00:01:01.430
+With that session, the service is built.
+
+00:01:01.430 --> 00:01:03.255
+Next comes the login.
+
+00:01:03.255 --> 00:01:05.705
+One step takes the token from the header.
+
+00:01:05.705 --> 00:01:07.355
+The next step checks it.
+
+00:01:07.771 --> 00:01:08.983
+Then get_current_seller
+
+00:01:08.983 --> 00:01:10.296
+must load the seller,
+
+00:01:10.296 --> 00:01:12.221
+and for that it needs a session.
+
+00:01:12.221 --> 00:01:14.458
+But get_session does not run again.
+
+00:01:14.458 --> 00:01:16.771
+In one request it runs only once,
+
+00:01:16.771 --> 00:01:19.221
+and both sides share the result.
+
+00:01:19.221 --> 00:01:21.008
+Now both inputs are ready,
+
+00:01:21.008 --> 00:01:22.696
+and your function runs.
+
+00:01:23.366 --> 00:01:25.716
+This also keeps changes small.
+
+00:01:25.716 --> 00:01:27.141
+When the shipment service began
+
+00:01:27.141 --> 00:01:28.729
+to need a partner service,
+
+00:01:28.729 --> 00:01:31.154
+only this one recipe changed.
+
+00:01:31.154 --> 00:01:33.666
+The shipment endpoints did not need to know.
+
+00:01:33.666 --> 00:01:36.166
+And in a test, you swap one box,
+
+00:01:36.166 --> 00:01:38.916
+and the whole graph uses a test database.
+
+00:01:39.574 --> 00:01:42.024
+If you remember one thing, remember this.
+
+00:01:42.024 --> 00:01:44.136
+Your function says what it needs.
+
+00:01:44.136 --> 00:01:47.249
+FastAPI builds it first, in the right order,
+
+00:01:47.249 --> 00:01:48.574
+and hands it over.

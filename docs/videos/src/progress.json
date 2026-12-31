@@ -1,0 +1,19 @@
+[
+  {"id": "picture", "title": "The app in one picture", "video": "01-app-in-one-picture", "state": "done", "length": 92},
+  {"id": "request", "title": "One request, from start to end", "video": "02-one-request", "state": "done", "length": 120},
+  {"id": "stitch", "title": "How the pieces are stitched together", "video": "03-stitched-together", "state": "done", "length": 110},
+  {"id": "python", "title": "The Python ideas", "video": "04-python-ideas", "state": "done", "length": 103},
+  {"id": "fastapi", "title": "The FastAPI ideas", "video": "05-fastapi-ideas", "state": "done", "length": 91},
+  {"id": "database", "title": "The database ideas", "video": "06-database-ideas", "state": "done", "length": 116},
+  {"id": "auth", "title": "Login and logout", "video": "07-login-and-logout", "state": "done", "length": 103},
+  {"id": "r-err", "title": "Handle things in one place: errors and middleware", "video": "14-errors-and-middleware", "state": "done", "length": 97},
+  {"id": "r-test", "title": "Prove that it works: pytest and API testing", "video": "15-pytest", "state": "done", "length": 97},
+  {"id": "layout", "title": "Why the code is laid out like this", "video": "08-code-layout", "state": "done", "length": 104},
+  {"id": "twocents", "title": "Are you ready for 2cents?", "video": "09-ready-for-2cents", "state": "done", "length": 108},
+  {"id": "r-event", "title": "Keep a history: shipment event", "video": "10-shipment-event", "state": "done", "length": 78},
+  {"id": "r-slow", "title": "Do slow work later: email, SMS and Celery", "video": "11-slow-work-later", "state": "done", "length": 112},
+  {"id": "r-link", "title": "Send a link that can be trusted: four topics, one trick", "video": "12-trusted-links", "state": "done", "length": 107},
+  {"id": "r-m2m", "title": "Many to many", "video": "13-many-to-many", "state": "done", "length": 67},
+  {"id": "r-react", "title": "Show it to people: React and the frontend", "video": "16-react", "state": "done", "length": 90},
+  {"id": "r-ship", "title": "Put it on a server: Docker, deployment, API gateway", "video": "17-docker-and-deployment", "state": "done", "length": 94}
+]

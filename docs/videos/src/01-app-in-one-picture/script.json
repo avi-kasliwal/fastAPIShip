@@ -1,0 +1,41 @@
+{
+  "about": "the app in one picture. A request travels from the client through the router, service and session to Postgres, and the answer comes back.",
+  "voice": "af_heart",
+  "speed": 0.93,
+  "lead": 0.5,
+  "poster_at": -0.3,
+  "passages": [
+    {"pause": 0.7, "lines": [
+      {"id": "pipeline", "text": "A data pipeline wakes up on a schedule, moves a lot of rows, and goes back to sleep."},
+      {"id": "backend", "text": "A backend is different. It is always awake, and it waits for requests."},
+      {"id": "small", "text": "Each request touches only a few rows."},
+      {"id": "many", "text": "But many can arrive at the same moment, and a person is waiting for each answer."}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "layers", "text": "So the work is split into layers. Each layer has one job."},
+      {"id": "client", "shows": {"client": "Client"}, "text": "The client sends the request. It can be a browser, or the documentation page."},
+      {"id": "router", "shows": {"router": "Router"}, "text": "The router speaks HTTP."},
+      {"id": "service", "shows": {"service": "Service"}, "text": "The service knows the business rules."},
+      {"id": "session", "shows": {"session": "Session"}, "text": "The session speaks SQL. Every request gets its own session."},
+      {"id": "postgres", "shows": {"Postgres": "Postgres"}, "text": "And Postgres keeps the data."}
+    ]},
+    {"pause": 0.8, "lines": [
+      {"id": "schemas", "shows": {"Schemas": "Schemas"}, "text": "Three helpers stand at the side. Schemas check the data going in and out."},
+      {"id": "models", "shows": {"Models": "Models"}, "text": "Models describe the tables."},
+      {"id": "deps", "shows": {"dependencies": "Dependencies"}, "text": "And dependencies create the service and the session for each request, and hand them over."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "request", "shows": {"shipment": "POST /shipment/"}, "text": "Now watch one request. A seller creates a shipment, with POST /shipment/."},
+      {"id": "check", "shows": {"checked": "login"}, "text": "At the router, first the login is checked, and then the data."},
+      {"id": "rules", "text": "The service adds the status and the delivery date, and chooses a delivery partner."},
+      {"id": "insert", "shows": {"INSERT": "INSERT"}, "text": "The session turns the shipment into an INSERT, and Postgres saves the row."}
+    ]},
+    {"pause": 0.8, "lines": [
+      {"id": "back", "shows": {"JSON": "200 OK"}, "text": "Then the answer travels back up, layer by layer, and the client gets JSON, with status 200."}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. Each box knows only the box next to it."},
+      {"id": "end", "text": "The router never writes SQL. And the session knows nothing about HTTP."}
+    ]}
+  ]
+}

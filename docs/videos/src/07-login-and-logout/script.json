@@ -1,0 +1,48 @@
+{
+  "about": "one login token, from login to logout. The app makes and signs it, checks it on every call, and blocks it in Redis at logout.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "sounds": {
+    "JWT_SECRET": {"words": "JWT secret"},
+    "exp": {"words": "E X P"},
+    "jti": {"words": "J T I"}
+  },
+  "passages": [
+    {"pause": 0.7, "lines": [
+      {"id": "none", "text": "HTTP has no memory."},
+      {"id": "stranger", "text": "Each request arrives as a stranger.", "shows": {"stranger": "Who is this?"}},
+      {"id": "forgot", "text": "A seller logs in, and one second later the app does not know who is calling."}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "login", "text": "So at login, the app checks the password once, and makes a token.", "shows": {"login": "email and password", "token": "Token"}},
+      {"id": "sign", "text": "It signs the token with JWT_SECRET, and gives it to the seller.", "shows": {"JWT_SECRET": "has JWT_SECRET"}},
+      {"id": "keep", "text": "The app does not keep a copy."}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "inside", "text": "Inside is the user, with a name and an id. Then exp, the time when the token ends. And jti, the id of the token itself.", "shows": {"name": "user.name", "exp": "exp", "jti": "jti"}},
+      {"id": "read", "text": "The token is signed, not hidden. Anybody who has it can read all of this.", "shows": {"signed": "Signed, not hidden"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "change", "text": "But nobody can change it. Say someone writes another user id."},
+      {"id": "wrong", "text": "Now the signature does not match, and the app answers 401.", "shows": {"match": "does not match", "401": "Invalid access token"}},
+      {"id": "secret", "text": "A new signature needs JWT_SECRET, and only the app has it.", "shows": {"only": "Only the app can sign"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "carry", "text": "So the seller shows the token with every call."},
+      {"id": "verify", "text": "The app checks the signature and the date. Then it asks Redis if this token is blocked.", "shows": {"date": "date", "Redis": "Redis"}},
+      {"id": "load", "text": "It is not. So the app loads the seller from Postgres, and the call goes on.", "shows": {"Postgres": "Postgres"}}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "problem", "text": "Logout is harder. The token is valid for one day, and you cannot take it back.", "shows": {"valid": "Valid for one day"}},
+      {"id": "block", "text": "So logout writes the jti into Redis, in a list of blocked tokens.", "shows": {"logout": "POST /seller/logout"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "again", "text": "The same token comes again. The signature is fine, and the date is fine."},
+      {"id": "stop", "text": "But the jti is in the list, so the answer is 401.", "shows": {"list": "blocked"}},
+      {"id": "fast", "text": "Every call asks this list, so it must be fast. That is why it is in memory, and not in Postgres.", "shows": {"memory": "The list is in memory"}}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. The user carries the proof."},
+      {"id": "rule2", "text": "The app checks the signature, and remembers only the tokens that were logged out."}
+    ]}
+  ]
+}

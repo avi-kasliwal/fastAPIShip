@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.549 --> 00:00:02.399
+You know views in a database.
+
+00:00:02.399 --> 00:00:03.599
+You change a table,
+
+00:00:03.599 --> 00:00:05.724
+and the view on top of it follows.
+
+00:00:05.724 --> 00:00:07.874
+React has the same idea.
+
+00:00:07.874 --> 00:00:10.324
+The screen is calculated from the data.
+
+00:00:11.030 --> 00:00:13.668
+This screen has to show three shipments.
+
+00:00:13.668 --> 00:00:15.605
+Each one is drawn by a component,
+
+00:00:15.605 --> 00:00:17.218
+called ShipmentCard.
+
+00:00:17.218 --> 00:00:18.830
+A component is a function that
+
+00:00:18.830 --> 00:00:21.005
+returns a piece of the screen.
+
+00:00:21.005 --> 00:00:21.880
+The inputs of this
+
+00:00:21.880 --> 00:00:23.805
+function are called props.
+
+00:00:23.805 --> 00:00:26.293
+Here, that is the shipment to show.
+
+00:00:26.293 --> 00:00:27.355
+The books go in,
+
+00:00:27.355 --> 00:00:29.343
+and a card for the books comes out.
+
+00:00:29.343 --> 00:00:31.543
+The same function draws the shoes,
+
+00:00:31.543 --> 00:00:32.855
+and then the lamps.
+
+00:00:33.590 --> 00:00:34.640
+Now a form.
+
+00:00:34.640 --> 00:00:36.590
+It has one value that can change,
+
+00:00:36.590 --> 00:00:38.415
+the chosen status.
+
+00:00:38.415 --> 00:00:40.640
+React calls such a value state.
+
+00:00:40.640 --> 00:00:42.703
+The user chooses in transit.
+
+00:00:42.703 --> 00:00:45.090
+This click does not change the screen.
+
+00:00:45.090 --> 00:00:46.790
+It changes the state.
+
+00:00:46.790 --> 00:00:48.203
+When the state changes,
+
+00:00:48.203 --> 00:00:50.065
+React runs the function again,
+
+00:00:50.065 --> 00:00:51.040
+with the new value,
+
+00:00:51.040 --> 00:00:52.853
+and draws the screen again.
+
+00:00:52.853 --> 00:00:54.440
+You do not write code that finds a
+
+00:00:54.440 --> 00:00:56.690
+line on the screen and changes it.
+
+00:00:57.291 --> 00:00:58.941
+But where do the shipments come from?
+
+00:00:58.941 --> 00:01:00.466
+From the API.
+
+00:01:00.466 --> 00:01:01.791
+The page asks for them,
+
+00:01:01.791 --> 00:01:03.666
+and the answer takes time.
+
+00:01:03.666 --> 00:01:05.491
+Until it comes, there is no data,
+
+00:01:05.491 --> 00:01:07.328
+so the page says loading.
+
+00:01:07.328 --> 00:01:10.166
+Then the JSON arrives, and the data is new.
+
+00:01:10.166 --> 00:01:12.041
+So React draws the screen again,
+
+00:01:12.041 --> 00:01:13.953
+and now the list is there.
+
+00:01:13.953 --> 00:01:16.066
+Nobody removed the word loading.
+
+00:01:16.066 --> 00:01:18.691
+It is the same function, with new data.
+
+00:01:19.342 --> 00:01:20.979
+In 2cents, components,
+
+00:01:20.979 --> 00:01:23.017
+props and state are the same.
+
+00:01:23.017 --> 00:01:25.454
+If you remember one thing, remember this.
+
+00:01:25.454 --> 00:01:26.617
+You change the data,
+
+00:01:26.617 --> 00:01:28.767
+and React draws the screen again.

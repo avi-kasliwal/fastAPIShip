@@ -1,0 +1,35 @@
+{
+  "about": "from a laptop to another computer. The app is packed into an image, four containers start together, and the data stays in a volume when the database container is replaced.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "sounds": {"db": {"words": "D B"}},
+  "passages": [
+    {"pause": 0.7, "lines": [
+      {"id": "run", "text": "On your laptop, the app runs. Python and all the packages are already there.", "shows": {"laptop": "Your laptop", "app": "The app", "Python": "Python", "packages": "Packages"}},
+      {"id": "other", "text": "Now it must run on another computer. There, all of that is missing.", "shows": {"computer": "Another computer"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "pack", "text": "So you pack the app together with Python and all its packages. That is an image.", "shows": {"image": "Image"}},
+      {"id": "copy", "text": "Now the other computer can run it. A running copy of an image is a container.", "shows": {"running": "a running copy", "container": "Container"}}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "four", "text": "The course backend has four containers, and Compose starts them together.", "shows": {"Compose": "Compose"}},
+      {"id": "api", "text": "The first one runs the API.", "shows": {"API": "api"}},
+      {"id": "celery", "text": "The second one is the Celery worker. It uses the same image, with a different start command.", "shows": {"Celery": "celery", "image": "Same image", "different": "other start command"}},
+      {"id": "stores", "text": "Then there is one for Postgres, and one for Redis.", "shows": {"Postgres": "db", "Redis": "redis"}},
+      {"id": "find", "text": "How does the API find the database? By its container name, db.", "shows": {"name": "POSTGRES_SERVER: db"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "old", "text": "Now replace the database container. The old one goes away, with everything that was inside it."},
+      {"id": "vol", "text": "But the data was not inside. It is in a volume, which stays when the container is replaced.", "shows": {"volume": "Volume"}},
+      {"id": "fresh", "text": "The new container opens the same volume, and every shipment is still there.", "shows": {"container": "new container"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "deploy", "text": "Deployment is this same setup, on a computer that is always on.", "shows": {"computer": "on a computer that is always on"}},
+      {"id": "ask", "text": "The new questions are not about Python. Where are the secrets? Who runs the migrations? Is there HTTPS? Is there a backup, and did you ever try to restore it?", "shows": {"secrets": "Secrets?", "migrations": "Migrations?", "HTTPS": "HTTPS?", "backup": "Backup?", "restore": "ever restored?"}},
+      {"id": "gate", "text": "With many services, you would also put one door in front of them, an API gateway. 2cents has one API, so it does not need one.", "shows": {"gateway": "API gateway"}}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. A container can be replaced at any time. The data must live outside it, in a volume."}
+    ]}
+  ]
+}

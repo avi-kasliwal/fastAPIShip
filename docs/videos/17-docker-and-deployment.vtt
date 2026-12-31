@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.532 --> 00:00:02.695
+On your laptop, the app runs.
+
+00:00:02.695 --> 00:00:04.357
+Python and all the packages
+
+00:00:04.357 --> 00:00:05.633
+are already there.
+
+00:00:05.633 --> 00:00:08.020
+Now it must run on another computer.
+
+00:00:08.020 --> 00:00:10.157
+There, all of that is missing.
+
+00:00:10.544 --> 00:00:11.944
+So you pack the app together
+
+00:00:11.944 --> 00:00:14.469
+with Python and all its packages.
+
+00:00:14.469 --> 00:00:15.894
+That is an image.
+
+00:00:15.894 --> 00:00:18.082
+Now the other computer can run it.
+
+00:00:18.082 --> 00:00:20.869
+A running copy of an image is a container.
+
+00:00:21.516 --> 00:00:23.641
+The course backend has four containers,
+
+00:00:23.641 --> 00:00:25.754
+and Compose starts them together.
+
+00:00:25.754 --> 00:00:28.129
+The first one runs the API.
+
+00:00:28.129 --> 00:00:30.391
+The second one is the Celery worker.
+
+00:00:30.391 --> 00:00:31.991
+It uses the same image,
+
+00:00:31.991 --> 00:00:33.829
+with a different start command.
+
+00:00:33.829 --> 00:00:35.604
+Then there is one for Postgres,
+
+00:00:35.604 --> 00:00:37.204
+and one for Redis.
+
+00:00:37.204 --> 00:00:39.566
+How does the API find the database?
+
+00:00:39.566 --> 00:00:42.066
+By its container name, db.
+
+00:00:42.360 --> 00:00:44.897
+Now replace the database container.
+
+00:00:44.897 --> 00:00:46.260
+The old one goes away,
+
+00:00:46.260 --> 00:00:48.460
+with everything that was inside it.
+
+00:00:48.460 --> 00:00:50.585
+But the data was not inside.
+
+00:00:50.585 --> 00:00:52.035
+It is in a volume,
+
+00:00:52.035 --> 00:00:54.922
+which stays when the container is replaced.
+
+00:00:54.922 --> 00:00:57.585
+The new container opens the same volume,
+
+00:00:57.585 --> 00:00:59.885
+and every shipment is still there.
+
+00:01:00.513 --> 00:01:02.438
+Deployment is this same setup,
+
+00:01:02.438 --> 00:01:04.688
+on a computer that is always on.
+
+00:01:04.688 --> 00:01:07.125
+The new questions are not about Python.
+
+00:01:07.125 --> 00:01:08.525
+Where are the secrets?
+
+00:01:08.525 --> 00:01:10.213
+Who runs the migrations?
+
+00:01:10.213 --> 00:01:12.038
+Is there HTTPS?
+
+00:01:12.038 --> 00:01:12.963
+Is there a backup,
+
+00:01:12.963 --> 00:01:15.038
+and did you ever try to restore it?
+
+00:01:15.038 --> 00:01:16.188
+With many services,
+
+00:01:16.188 --> 00:01:17.425
+you would also put one door
+
+00:01:17.425 --> 00:01:18.288
+in front of them,
+
+00:01:18.288 --> 00:01:20.138
+an API gateway.
+
+00:01:20.188 --> 00:01:23.713
+2cents has one API, so it does not need one.
+
+00:01:24.318 --> 00:01:27.030
+If you remember one thing, remember this.
+
+00:01:27.030 --> 00:01:29.755
+A container can be replaced at any time.
+
+00:01:29.755 --> 00:01:32.743
+The data must live outside it, in a volume.

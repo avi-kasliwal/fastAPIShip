@@ -1,0 +1,97 @@
+WEBVTT
+
+00:00:00.559 --> 00:00:02.859
+A shipment of books needs two tags,
+
+00:00:02.859 --> 00:00:04.684
+fragile and express.
+
+00:00:04.684 --> 00:00:07.409
+And the tag fragile is on many shipments.
+
+00:00:07.409 --> 00:00:08.784
+But a foreign key column
+
+00:00:08.784 --> 00:00:10.596
+can hold only one value.
+
+00:00:10.596 --> 00:00:12.759
+So the second tag does not fit.
+
+00:00:13.427 --> 00:00:15.652
+You know the answer as a bridge table.
+
+00:00:15.652 --> 00:00:17.215
+It sits in the middle.
+
+00:00:17.215 --> 00:00:19.152
+Each row is one connection,
+
+00:00:19.152 --> 00:00:21.002
+this shipment with this tag.
+
+00:00:21.002 --> 00:00:23.127
+Now one shipment can have two rows,
+
+00:00:23.127 --> 00:00:25.027
+and one tag can have many.
+
+00:00:25.335 --> 00:00:28.047
+Both columns together are the primary key.
+
+00:00:28.047 --> 00:00:30.885
+So the same tag cannot be added twice.
+
+00:00:31.605 --> 00:00:33.817
+The new part is in Python.
+
+00:00:33.817 --> 00:00:36.217
+The relationship gets one more setting,
+
+00:00:36.217 --> 00:00:37.330
+link_model.
+
+00:00:37.330 --> 00:00:39.667
+It tells SQLModel which table
+
+00:00:39.667 --> 00:00:40.892
+is in the middle.
+
+00:00:40.892 --> 00:00:42.080
+Then you append a tag
+
+00:00:42.080 --> 00:00:43.880
+to the tags of a shipment.
+
+00:00:43.880 --> 00:00:44.880
+When you commit,
+
+00:00:44.880 --> 00:00:46.167
+the row in the middle table
+
+00:00:46.167 --> 00:00:47.505
+is written for you.
+
+00:00:48.171 --> 00:00:51.121
+In 2cents, this fits tags on transactions,
+
+00:00:51.121 --> 00:00:53.183
+like holiday or office.
+
+00:00:53.183 --> 00:00:55.696
+Give the tag table a user_id too,
+
+00:00:55.696 --> 00:00:57.496
+because tags are private.
+
+00:00:58.115 --> 00:01:00.852
+If you remember one thing, remember this.
+
+00:01:00.852 --> 00:01:02.315
+Each connection is a row
+
+00:01:02.315 --> 00:01:03.465
+in the middle table,
+
+00:01:03.465 --> 00:01:05.640
+and append writes that row for you.

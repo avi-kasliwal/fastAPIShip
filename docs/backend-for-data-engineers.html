@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backend development for a data engineer: what fastAPIShip taught you</title>
+<style>
+:root{
+  --bg:#faf9f6; --ink:#33373b; --soft:#686c70; --rule:#e3e1dc; --code:#f1efea; --accent:#1f766e;
+  --serif:Charter,"Bitstream Charter","Iowan Old Style",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light dark; --side:0px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#1d1f21; --ink:#c6c9cb; --soft:#959a9e; --rule:#383b3e; --code:#26292b; --accent:#62b5a9;}
+  video{filter:brightness(.85)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.65 var(--serif);-webkit-text-size-adjust:100%}
+main{max-width:680px;margin:0 auto;padding:72px 20px 120px}
+h1,h2,h3{font-family:var(--sans);line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:40px;margin:0 0 14px}
+h2{font-size:28px;margin:76px 0 14px;scroll-margin-top:24px}
+h3{font-size:20px;margin:40px 0 8px;scroll-margin-top:24px}
+p,ul,ol{margin:0 0 20px}
+li{margin-bottom:7px}
+ul,ol{padding-left:24px}
+a{color:var(--accent);text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+.sub{font-size:21px;line-height:1.5;color:var(--soft);margin-bottom:24px}
+.by{font:14px/1.5 var(--sans);color:var(--soft);padding-bottom:26px;border-bottom:1px solid var(--rule);margin-bottom:34px}
+code{font:.8em/1.5 var(--mono);background:var(--code);padding:2px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font:14px/1.6 var(--mono);background:var(--code);padding:16px 18px;border-radius:4px;overflow-x:auto;margin:0 0 24px;tab-size:4}
+pre code{font:inherit;background:none;padding:0;overflow-wrap:normal}
+.file{font:13px/1.4 var(--sans);color:var(--soft);margin:0 0 6px}
+.toc{font-family:var(--sans);font-size:16px;line-height:1.5;padding-left:22px;margin-bottom:0}
+.toc li{margin-bottom:5px}
+table{border-collapse:collapse;width:100%;font:15px/1.5 var(--sans)}
+th{text-align:left;font-weight:600;border-bottom:1px solid var(--ink);padding:8px 16px 8px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:11px 16px 11px 0;vertical-align:top}
+th:last-child,td:last-child{padding-right:0}
+.wide{width:min(960px,calc(100vw - var(--side) - 40px));margin:28px 0 32px 50%;transform:translateX(-50%)}
+.scroll{overflow-x:auto;margin-bottom:28px}
+.dag .scroll{margin-bottom:0}
+.scroll table{min-width:600px}
+figure{margin:28px 0 32px}
+figcaption{font:14px/1.5 var(--sans);color:var(--soft);margin-top:12px}
+video{display:block;width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--ink);font:14px var(--sans)}
+svg .m{font:12px var(--mono)}
+svg .s{fill:var(--soft);font-size:13px}
+svg .box{fill:var(--bg);stroke:var(--ink)}
+svg .ln{fill:none;stroke:var(--ink);stroke-width:1.2}
+svg .dash{stroke-dasharray:5 4;stroke:var(--soft)}
+button,select{font:15px/1.3 var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:8px 13px;cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{color:var(--soft);opacity:.55;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px;font:15px/1.4 var(--sans)}
+.bar .lab{color:var(--soft);margin-right:4px}
+button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+/* request tracer */
+.trace{display:grid;grid-template-columns:300px 1fr;gap:32px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:20px 0}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{margin:0;counter-increment:s}
+.steps button{width:100%;text-align:left;border:0;border-left:2px solid var(--rule);border-radius:0;padding:7px 12px;display:flex;gap:10px}
+.steps button::before{content:counter(s);color:var(--soft);min-width:18px;font-variant-numeric:tabular-nums}
+.steps button[aria-current=step]{border-left-color:var(--accent);font-weight:600}
+.steps button:disabled{text-decoration:line-through}
+.panel{min-width:0;min-height:430px;display:flex;flex-direction:column}
+.panel h4{font:600 19px/1.3 var(--sans);margin:0 0 4px}
+.panel p{font-size:17px;line-height:1.6;margin-bottom:14px}
+.panel pre{font-size:13px;margin-bottom:16px}
+.panel .nav{margin-top:auto;display:flex;gap:8px;align-items:center}
+.stop{font-weight:600}
+/* dependency graph */
+.dag .n rect{fill:var(--bg);stroke:var(--rule)}
+.dag .n text{fill:var(--soft)}
+.dag .n.on rect{stroke:var(--accent);stroke-width:1.8}
+.dag .n.on text{fill:var(--ink)}
+.dag path{fill:none;stroke:var(--rule);stroke-width:1.2}
+.dag path.on{stroke:var(--accent);stroke-width:1.8}
+.dag svg{min-width:860px}
+.order{font:15px/1.6 var(--sans);margin:14px 0 0}
+/* layout story */
+.story{display:grid;grid-template-columns:minmax(0,412px) 1fr;gap:32px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:22px 0}
+.story pre{margin:0;font-size:13px}
+@media (min-width:761px){#evo .story pre{min-height:400px}}
+.story h4{font:600 19px/1.3 var(--sans);margin:0 0 4px}
+.story p{font-size:17px;line-height:1.6;margin-bottom:14px}
+.story b{font-family:var(--sans);font-size:15px}
+/* auth rows */
+.flow{display:grid;grid-template-columns:86px 1fr;row-gap:14px;font:15px/1.45 var(--sans);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:18px 0}
+.flow dt{font-weight:600;padding-top:6px}
+.flow dd{margin:0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.flow span{border:1px solid var(--rule);border-radius:4px;padding:5px 10px}
+.flow i{font-style:normal;color:var(--soft)}
+.lanes{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:20px 0;font:15px/1.5 var(--sans)}
+.lane{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;margin-bottom:12px}
+.track{display:flex;align-items:center;gap:10px;min-width:0}
+.track i{display:block;height:14px;background:var(--ink);border-radius:2px;flex:none}
+.track i.bg{background:none;border:1px dashed var(--soft)}
+.lanes p{font:17px/1.6 var(--serif);margin:16px 0 0}
+.lanes b,.story b{font-family:var(--sans);font-size:15px}
+details{border-bottom:1px solid var(--rule);padding:14px 0}
+summary{cursor:pointer;font-family:var(--sans);font-size:17px;line-height:1.45}
+details p{margin:12px 0 4px}
+@media (max-width:760px){
+  body{font-size:18px} main{padding-top:40px} h1{font-size:32px} h2{font-size:25px;margin-top:60px}
+  .trace,.story{grid-template-columns:minmax(0,1fr);gap:20px}
+  .steps button{padding:5px 12px;font-size:14px}
+  .panel,.story pre{min-height:0}
+  .lane{grid-template-columns:1fr;gap:4px}
+  .flow{grid-template-columns:1fr;row-gap:6px} .flow dd{margin-bottom:10px}
+}
+/* sidebar: always there on wide windows, behind the Contents button on narrow ones */
+#side{inset:0 auto 0 0;width:270px;height:100%;max-height:none;margin:0;border:0;border-right:1px solid var(--rule);padding:28px 14px 28px 20px;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);font:14px/1.4 var(--sans)}
+#side::backdrop{background:rgba(0,0,0,.35)}
+#side ol{list-style:none;margin:0;padding:0}
+#side li{margin:0}
+#side a{display:flex;gap:8px;padding:5px 10px;border-left:2px solid transparent;color:var(--soft);text-decoration:none}
+#side a:hover{color:var(--ink)}
+#side a[aria-current]{border-left-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+#side a b{font-weight:400;flex:none;width:1.3em;font-variant-numeric:tabular-nums}
+#side ol ol a{padding-left:calc(18px + 1.3em)}
+#side .top{color:var(--ink);font-weight:600;margin-bottom:10px}
+#open{position:fixed;right:16px;bottom:16px;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+@media (min-width:1100px){
+  :root{--side:270px} body{padding-left:var(--side)}
+  #side{display:block;position:fixed} #open{display:none}
+}
+@media (max-width:1099px){#side{width:min(320px,86vw);font-size:16px}}
+@media print{#side,#open{display:none} body{padding-left:0}}
+</style>
+</head>
+<body>
+<button type="button" id="open" popovertarget="side">Contents</button>
+<nav id="side" popover aria-label="Contents">
+<a class="top" href="#top">Backend, for a data engineer</a>
+<ol>
+<li><a href="#picture"><b>1</b><span>The app in one picture</span></a></li>
+<li><a href="#request"><b>2</b><span>One request, start to end</span></a></li>
+<li><a href="#stitch"><b>3</b><span>How it is stitched together</span></a></li>
+<li><a href="#python"><b>4</b><span>The Python ideas</span></a></li>
+<li><a href="#fastapi"><b>5</b><span>The FastAPI ideas</span></a></li>
+<li><a href="#database"><b>6</b><span>The database ideas</span></a></li>
+<li><a href="#auth"><b>7</b><span>Login and logout</span></a></li>
+<li><a href="#layout"><b>8</b><span>Why this code layout</span></a></li>
+<li><a href="#twocents"><b>9</b><span>Ready for 2cents?</span></a></li>
+<li><a href="#rest"><b>10</b><span>The rest of the course</span></a>
+<ol>
+<li><a href="#r-event">Shipment event</a></li>
+<li><a href="#r-slow">Email, SMS and Celery</a></li>
+<li><a href="#r-link">Links that can be trusted</a></li>
+<li><a href="#r-m2m">Many to many</a></li>
+<li><a href="#r-err">Errors and middleware</a></li>
+<li><a href="#r-test">Pytest and API testing</a></li>
+<li><a href="#r-react">React and the frontend</a></li>
+<li><a href="#r-ship">Docker and deployment</a></li>
+</ol>
+</li>
+<li><a href="#check"><b>11</b><span>Check yourself</span></a></li>
+</ol>
+</nav>
+<main>
+
+<h1>Backend development, for a data engineer</h1>
+<p class="sub">What fastAPIShip has taught you so far, how the pieces fit together, whether you can start 2cents now, and the rest of the course explained.</p>
+<p class="by">Written from the code at commit <code>3edd362</code>, 31 December 2026. The SQL, status codes and timings are from real runs on a separate test database. Part 10 is based on the instructor's final code.</p>
+
+<p><strong>The short answer: yes, start 2cents now.</strong> You already know how to take a request, check it, log a user in, save data and change tables safely. That is most of a small finance app. Of the topics left in the course, watch error handling and pytest first. Many of the rest can wait, and some you can skip. <a href="#twocents">Part 9</a> sorts them, and <a href="#rest">part 10</a> explains each one.</p>
+
+<p>But first, make sure the base is solid. This is the order:</p>
+<ol class="toc">
+<li><a href="#picture">The app in one picture</a></li>
+<li><a href="#request">One request, from start to end</a></li>
+<li><a href="#stitch">How the pieces are stitched together</a></li>
+<li><a href="#python">The Python ideas</a></li>
+<li><a href="#fastapi">The FastAPI ideas</a></li>
+<li><a href="#database">The database ideas</a></li>
+<li><a href="#auth">Login and logout</a></li>
+<li><a href="#layout">Why the code is laid out like this</a></li>
+<li><a href="#twocents">Are you ready for 2cents?</a></li>
+<li><a href="#rest">The rest of the course, explained</a></li>
+<li><a href="#check">Check yourself</a></li>
+</ol>
+
+<h2 id="picture">1. The app in one picture</h2>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/01-app-in-one-picture.jpg" aria-label="Video: the app in one picture. A request travels from the client through the router, service and session to Postgres, and the answer comes back.">
+<source src="videos/01-app-in-one-picture.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 32 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+
+<p>A pipeline wakes up on a schedule, moves a lot of rows, and goes back to sleep. A backend is always awake. It waits for requests, and each request touches only a few rows. But many requests can arrive at the same moment, and a person is waiting for each answer.</p>
+
+<p>That is the biggest change in thinking. You are moving from <em>"how do I process ten million rows in one go?"</em> to <em>"how do I handle one row correctly, quickly, while 200 other people do the same?"</em></p>
+
+<figure>
+<svg viewBox="0 0 680 400" role="img" aria-label="A request goes from client to router to service to session to Postgres. Schemas check data at the router. Dependencies build the service and the session.">
+<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="var(--ink)"/></marker></defs>
+<g>
+<rect class="box" x="230" y="6" width="220" height="44" rx="3"/><text x="340" y="33" text-anchor="middle">Client (browser, /docs)</text>
+<rect class="box" x="230" y="92" width="220" height="50" rx="3"/><text x="340" y="113" text-anchor="middle">Router</text><text class="s" x="340" y="131" text-anchor="middle">speaks HTTP</text>
+<rect class="box" x="230" y="184" width="220" height="50" rx="3"/><text x="340" y="205" text-anchor="middle">Service</text><text class="s" x="340" y="223" text-anchor="middle">knows the business rules</text>
+<rect class="box" x="230" y="276" width="220" height="50" rx="3"/><text x="340" y="297" text-anchor="middle">Session</text><text class="s" x="340" y="315" text-anchor="middle">speaks SQL, one per request</text>
+<rect class="box" x="230" y="360" width="220" height="36" rx="3"/><text x="340" y="383" text-anchor="middle">Postgres</text>
+<path class="ln" d="M340 50V90" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<path class="ln" d="M340 142V182" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<path class="ln" d="M340 234V274" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<path class="ln" d="M340 326V358" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<text x="0" y="112">Schemas</text><text class="s" x="0" y="131">check data going in and out</text>
+<path class="ln dash" d="M172 117H228"/>
+<text x="520" y="205">Dependencies</text><text class="s" x="520" y="224">build these parts and</text><text class="s" x="520" y="241">hand them over</text>
+<path class="ln dash" d="M514 210H452M514 216C480 220 480 296 452 299M514 204C480 200 480 122 452 119"/>
+<text x="0" y="205">Models</text><text class="s" x="0" y="224">describe the tables</text>
+<path class="ln dash" d="M130 210H228M130 216C190 220 180 296 228 299"/>
+</g>
+</svg>
+<figcaption>Each box knows only the box next to it. The router never writes SQL, and the session knows nothing about HTTP.</figcaption>
+</figure>
+
+<p>You already know many of these ideas under other names:</p>
+
+<div class="scroll"><table>
+<thead><tr><th>In this project</th><th>What you know from data work</th><th>Where the comparison stops</th></tr></thead>
+<tbody>
+<tr><td>Pydantic schema</td><td>A data contract, or a quality check at the landing layer</td><td>It checks one record and tells the sender at once what is wrong</td></tr>
+<tr><td>Service</td><td>The transform step, where the business rules live</td><td>It also decides when to save</td></tr>
+<tr><td><code>Depends</code></td><td>Upstream tasks in an Airflow DAG</td><td>The whole graph runs again for every request, in milliseconds, with no retries</td></tr>
+<tr><td>Engine</td><td>Your Spark session or warehouse connection: slow to make, so make it once</td><td>It holds a pool of connections and lends them out</td></tr>
+<tr><td>Session</td><td>A staging area plus a transaction</td><td>It is small and short-lived</td></tr>
+<tr><td>Relationship</td><td>A join that is defined once and reused</td><td>It can run queries that you did not write</td></tr>
+<tr><td>Alembic</td><td>Numbered DDL scripts in git</td><td>It can write a first draft of the script for you</td></tr>
+<tr><td>Redis</td><td>A small lookup table kept in memory</td><td>All running copies of the app can share it</td></tr>
+</tbody></table></div>
+
+<h2 id="request">2. One request, from start to end</h2>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/02-one-request.jpg" aria-label="Video: one request, step by step. Seven steps happen before the function runs, and bad requests are stopped on the way.">
+<source src="videos/02-one-request.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 2 min 0 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+
+<p>If you understand this one request, you understand the project. A seller creates a shipment with <code>POST /shipment/</code>. Click through the steps. Then change the situation to see where a bad request is stopped.</p>
+
+<div class="wide" id="tracer">
+<div class="bar" role="group" aria-label="Choose a situation"><span class="lab">Situation:</span></div>
+<div class="trace"><ol class="steps"></ol><div class="panel" aria-live="polite"></div></div>
+</div>
+
+<p>Three things to notice:</p>
+<ul>
+<li><strong>Most of the work happens before your function runs.</strong> Steps 1 to 7 are done by FastAPI, because of what you wrote in the function's parameters.</li>
+<li><strong>Login is checked before the body.</strong> A request with no token and a bad weight gets 401, not 422.</li>
+<li><strong>The same session is used all the way.</strong> The login check and the insert share one session. This becomes important in part 6.</li>
+</ul>
+
+<h2 id="stitch">3. How the pieces are stitched together</h2>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/03-stitched-together.jpg" aria-label="Video: how FastAPI connects the pieces of the app. The dependencies of one endpoint are drawn as a graph, like an Airflow DAG, and run one by one until the endpoint has all its inputs.">
+<source src="videos/03-stitched-together.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 50 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+
+<p>Look at the router function again. It never creates a session, a service or a seller. It only <em>asks</em> for them:</p>
+
+<p class="file">api/routers/shipment.py</p>
+<pre><code>@router.post("/")
+async def submit_shipment(
+    data: ShipmentCreate,
+    service: ServiceDep,
+    seller: SellerDep,
+) -> Shipment:
+    return await service.add(data, seller)</code></pre>
+
+<p>This is <strong>dependency injection</strong>. The function says what it needs, and somebody else builds it. Here that somebody is FastAPI, and the recipes are in <code>api/dependencies.py</code>.</p>
+
+<p>Think of an Airflow DAG. Your endpoint is the last task. <code>Depends(...)</code> says "this task must run before me, and give me its result". FastAPI reads all of them, works out the order and runs them. If two tasks need the same upstream, it runs only once in that request.</p>
+
+<div class="wide">
+<div class="bar"><label class="lab" for="ep">Show the graph for</label><select id="ep"></select></div>
+<div class="dag"><div class="scroll" tabindex="0" role="group" aria-label="Dependency graph"><svg viewBox="-2 0 964 366" role="img" aria-label="Graph of the dependency functions, highlighted for the chosen endpoint"></svg></div></div>
+<p class="order" id="order" aria-live="polite"></p>
+</div>
+
+<p>Try <code>GET /shipment/</code> and <code>DELETE /shipment/</code>. No login box lights up. In the current code, anybody who has a shipment id can read or delete it. The graph makes this easy to see.</p>
+
+<h3>Why not just create things inside the function?</h3>
+<p>You could write <code>session = async_session()</code> in every endpoint. It would work, but:</p>
+<ul>
+<li>You must remember to close the session every time, also when there is an error.</li>
+<li>If building a service changes, you change every endpoint. When <code>ShipmentService</code> began to need a partner service, you changed only <code>get_shipment_service</code>. The shipment endpoints did not need to know.</li>
+<li>In tests you cannot replace the real database. With dependencies, one line does it: <code>app.dependency_overrides[get_session] = get_test_session</code>.</li>
+</ul>
+
+<h3>The Annotated shortcut</h3>
+<pre><code>ServiceDep = Annotated[ShipmentService, Depends(get_shipment_service)]</code></pre>
+<p>Read it as: "the type is <code>ShipmentService</code>, and the way to get one is <code>get_shipment_service</code>". Your editor uses the first part. FastAPI uses the second. Giving it a name means you write the recipe once.</p>
+
+<h2 id="python">4. The Python ideas</h2>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/04-python-ideas.jpg" aria-label="Video: async and await, one worker that does not waste its waiting time. Two requests share one worker while Postgres works, but a bcrypt password check blocks everybody until it is finished.">
+<source src="videos/04-python-ideas.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 43 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+
+<h3>Decorators: registering a function</h3>
+<p>In December you wrote <code>custom_fence</code>, a decorator that prints lines around a function. FastAPI's <code>@router.post("/")</code> uses the same syntax for a different job. It does not wrap your function. It writes it down in a list: "for POST on this path, call this function".</p>
+
+<h3>Type hints that do real work</h3>
+<p>Normally Python ignores type hints when it runs. FastAPI reads them. From <code>id: UUID</code> it knows to look in the URL, convert the text to a UUID, and send back a 422 error if it cannot. The same hints also create the <code>/docs</code> page. One line gives you parsing, checking and documentation.</p>
+
+<h3>async and await: do not stand still while waiting</h3>
+<p>Imagine a waiter. A bad waiter gives your order to the kitchen and stands there until the food is ready. A good one serves other tables while the kitchen works. <code>await</code> means "the kitchen is working on this, go and serve someone else".</p>
+<p>This is not Spark. Nothing is running in parallel on many cores. It is <strong>one worker that does not waste its waiting time</strong>. It helps when the time goes to waiting for Postgres or Redis. It does not help when the time goes to calculation.</p>
+<p>Your code has a good example of that limit. Checking a bcrypt password is pure calculation, with no <code>await</code> in it, so the waiter is stuck:</p>
+<div class="scroll"><table style="min-width:0">
+<thead><tr><th>What was measured</th><th>Time</th></tr></thead>
+<tbody>
+<tr><td>One login</td><td>0.29 s</td></tr>
+<tr><td>Five logins at the same time</td><td>1.45 s (they stood in a line)</td></tr>
+<tr><td>Opening the docs page</td><td>3 ms</td></tr>
+<tr><td>Opening the docs page during three logins</td><td>831 ms</td></tr>
+</tbody></table></div>
+<p>Slow hashing is correct, because it makes stolen passwords hard to guess. The fix is to move the work to another thread: <code>await run_in_threadpool(password_context.verify, password, user.password_hash)</code>. For the course project it does not matter. Remember it for 2cents.</p>
+
+<h3>Context managers and yield: setup, use, clean up</h3>
+<p>You have used one pattern three times. Code before <code>yield</code> is setup, and code after it is cleanup:</p>
+<div class="scroll"><table>
+<thead><tr><th>Where</th><th>Before yield</th><th>After yield</th></tr></thead>
+<tbody>
+<tr><td><code>managed_db</code> (old SQLite version)</td><td>Connect, create the table</td><td>Close the connection</td></tr>
+<tr><td><code>lifespan_handler</code> in <code>main.py</code></td><td>Runs once, when the server starts</td><td>Runs once, when it stops</td></tr>
+<tr><td><code>get_session</code></td><td>Runs for each request: open a session</td><td>Close it, even after an error</td></tr>
+</tbody></table></div>
+<pre><code>async def get_session():
+    async with async_session() as session:
+        yield session</code></pre>
+<p>The <code>async with</code> block is what makes sure that the session is closed.</p>
+
+<h3>Inheritance: write the shared part once</h3>
+<p>Every service needs get, create, update and delete. Every kind of user needs signup and login. So the shared code moved up:</p>
+
+<figure>
+<svg viewBox="0 0 680 262" role="img" aria-label="BaseService is the parent of UserService and ShipmentService. UserService is the parent of SellerService and DeliveryPartnerService. ShipmentService holds a DeliveryPartnerService.">
+<rect class="box" x="230" y="4" width="240" height="50" rx="3"/><text class="m" x="350" y="25" text-anchor="middle">BaseService</text><text class="s" x="350" y="43" text-anchor="middle">get, create, update, delete</text>
+<rect class="box" x="80" y="104" width="240" height="50" rx="3"/><text class="m" x="200" y="125" text-anchor="middle">UserService</text><text class="s" x="200" y="143" text-anchor="middle">signup, find by email, login</text>
+<rect class="box" x="440" y="104" width="240" height="50" rx="3"/><text class="m" x="560" y="125" text-anchor="middle">ShipmentService</text><text class="s" x="560" y="143" text-anchor="middle">create and track shipments</text>
+<rect class="box" x="0" y="206" width="180" height="50" rx="3"/><text class="m" x="90" y="227" text-anchor="middle">SellerService</text><text class="s" x="90" y="245" text-anchor="middle">almost empty</text>
+<rect class="box" x="214" y="206" width="220" height="50" rx="3"/><text class="m" x="324" y="227" text-anchor="middle">DeliveryPartnerService</text><text class="s" x="324" y="245" text-anchor="middle">also: assign a shipment</text>
+<path class="ln" d="M350 54V79M200 104V79H560V104M200 154V180M90 206V180H324V206"/>
+<path class="ln dash" d="M560 154V231H438" marker-end="url(#ar)"/><text class="s" x="552" y="196" text-anchor="end">holds one</text>
+</svg>
+<figcaption>Solid line: "is a kind of". Dashed line: "has one and uses it".</figcaption>
+</figure>
+
+<ul>
+<li><code>super().__init__(Seller, session)</code> tells the parent which table to work on. That is how one <code>_get</code> method works for every table.</li>
+<li>Names that start with <code>_</code>, like <code>_create</code>, mean "for this class and its children only". The router should call <code>add</code>, never <code>_create</code>.</li>
+<li><code>ShipmentService</code> does not <em>inherit</em> from the partner service. A shipment service is not a kind of partner service. It only needs one to do its job, so it receives one.</li>
+</ul>
+
+<h3>Small things you now use without thinking</h3>
+<ul>
+<li><strong><code>**data</code></strong> opens a dictionary into named arguments: <code>Shipment(**shipment_create.model_dump(), status=...)</code>.</li>
+<li><strong><code>@property</code></strong> makes a calculated value look like a field. <code>current_handling_capacity</code> is not a column. It is worked out each time from the active shipments, so it can never be out of date.</li>
+<li><strong><code>Enum</code></strong> allows only a fixed list of values. A status of <code>"shiped"</code> is refused in the API and in Postgres too.</li>
+<li><strong>Code at the top level of a module</strong> runs once, on first import. This is why there is one <code>engine</code>, one Redis client and one settings object in the whole app.</li>
+</ul>
+
+<h2 id="fastapi">5. The FastAPI ideas</h2>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/05-fastapi-ideas.jpg" aria-label="Video: one seller&#x27;s data in three shapes. A sign up is checked at the door, stored with a password hash, and the answer goes out with neither the password nor the hash.">
+<source src="videos/05-fastapi-ideas.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 31 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+
+<h3>Where each input comes from</h3>
+<p>FastAPI looks at each parameter and decides where to find its value:</p>
+<div class="scroll"><table>
+<thead><tr><th>You write</th><th>FastAPI looks in</th></tr></thead>
+<tbody>
+<tr><td>A simple type: <code>id: UUID</code></td><td>The URL, after the question mark: <code>?id=...</code></td></tr>
+<tr><td>A simple type that is also in the path: <code>/shipment/{id}</code></td><td>The path itself (you used this in your first version)</td></tr>
+<tr><td>A Pydantic model: <code>data: ShipmentCreate</code></td><td>The JSON body</td></tr>
+<tr><td><code>Depends(...)</code></td><td>The result of another function</td></tr>
+</tbody></table></div>
+
+<h3>Schemas: one shape for each direction</h3>
+<p>Why are there <code>SellerCreate</code> <em>and</em> <code>SellerRead</code> <em>and</em> the <code>Seller</code> table? Because each has different fields:</p>
+<ul>
+<li><code>SellerCreate</code> has a <code>password</code>. The user sends it.</li>
+<li><code>Seller</code> has a <code>password_hash</code>. We store it.</li>
+<li><code>SellerRead</code> has neither. We send it back.</li>
+</ul>
+<p>With <code>response_model=SellerRead</code>, FastAPI removes everything that is not in that shape. The service returns the full row, with the hash, and the client receives only <code>{"name": "A", "email": "a@x.com"}</code>.</p>
+<p>For updates there is one more shape. In <code>ShipmentUpdate</code> every field is optional, and <code>model_dump(exclude_none=True)</code> keeps only the fields that were sent. So changing the status does not wipe the delivery date.</p>
+<p><strong>Careful:</strong> SQLModel classes with <code>table=True</code> do <em>not</em> check their data. <code>Seller(email="not-an-email", ...)</code> is accepted with no error. The checking is done by the schemas at the door, so never skip them.</p>
+
+<h3>Routers: one file for each topic</h3>
+<p>An <code>APIRouter</code> is a small group of endpoints. Each topic has a file with a prefix, such as <code>/seller</code>. <code>api/router.py</code> joins them, and <code>main.py</code> adds the result to the app. When you add a new topic, <code>main.py</code> does not change.</p>
+
+<h3>HTTPException: stop here and tell the client</h3>
+<p>Raising <code>HTTPException</code> ends the request at once, from any depth. The codes that your app sends today:</p>
+<div class="scroll"><table style="min-width:0">
+<tbody>
+<tr><td>400</td><td>PATCH with nothing to change</td></tr>
+<tr><td>401</td><td>No token, bad token, logged-out token, or wrong password</td></tr>
+<tr><td>404</td><td>No shipment with this id, or no user with this email</td></tr>
+<tr><td>406</td><td>No delivery partner for this zip code with free capacity</td></tr>
+<tr><td>422</td><td>The input has the wrong shape. FastAPI sends this by itself.</td></tr>
+</tbody></table></div>
+<p>One weak point: the services raise <code>HTTPException</code>, so they know about HTTP. A background job or a script that uses the same service would get HTTP errors, which makes no sense there. <a href="#r-err">Part 10</a> shows the fix.</p>
+
+<h2 id="database">6. The database ideas</h2>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/06-database-ideas.jpg" aria-label="Video: what the session does between your code and the database. A shipment is added, flushed and committed, two commits leave half of a money transfer behind, and one seller brings all shipments along.">
+<source src="videos/06-database-ideas.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 56 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+
+<h3>Engine and session</h3>
+<p>The <strong>engine</strong> is made once and holds the pool of connections. A <strong>session</strong> is made for each request and holds one conversation with the database. Never share a session between requests, or one person's half-finished work can mix with another's.</p>
+<p>A session is lazy. Creating it does nothing in Postgres. In the test, a request without a token was refused with zero SQL statements.</p>
+
+<h3>add, flush, commit, refresh</h3>
+<ul>
+<li><code>add</code>: "keep an eye on this object". Nothing is sent yet.</li>
+<li><code>flush</code>: send the SQL, but other people cannot see it yet. SQLAlchemy does this for you before a commit.</li>
+<li><code>commit</code>: make it permanent and visible to everybody.</li>
+<li><code>refresh</code>: read the row again, to get what the database now has.</li>
+</ul>
+<p>Now the clever part of the partner code. <code>assign_shipment</code> does only this:</p>
+<pre><code>partner.shipments.append(shipment)</code></pre>
+<p>It never sets <code>deliver_partner_id</code>. The session already knows the partner, so it sees the new shipment in the list and fills in the foreign key when it writes the row. This works because both services share <em>one</em> session.</p>
+<p><strong>Careful:</strong> <code>_create</code> commits every time you call it. So two <code>_create</code> calls are two transactions. If the second one fails, the first stays. Moving money between two accounts needs two rows that are saved together or not at all, so for 2cents, call <code>commit</code> once at the end.</p>
+
+<h3>Relationships, and the queries you do not see</h3>
+<p>A foreign key is a real column. A <code>Relationship</code> is only a Python convenience: <code>shipment.seller</code> gives you the seller object, and <code>back_populates</code> keeps both sides in step.</p>
+<p>In async code, SQLAlchemy cannot quietly go to the database when you touch <code>shipment.seller</code>, because there is no <code>await</code> there. You must load it before. That is why the models have <code>lazy="selectin"</code>: "when you load this, also load the related rows, with one extra query".</p>
+<p>But it is set on the list side as well. Loading one seller, even just to check the login, also loads <strong>all</strong> of that seller's shipments:</p>
+<div class="scroll"><table style="min-width:0">
+<thead><tr><th>Creating one shipment, when the seller and partner have</th><th>Time</th></tr></thead>
+<tbody>
+<tr><td>almost no shipments</td><td>7 ms</td></tr>
+<tr><td>about 5,000 shipments</td><td>142 ms</td></tr>
+</tbody></table></div>
+<p>You know this problem. It is <code>SELECT *</code> on a big table when you needed one number. Keep automatic loading for the "one" side (shipment to seller). For the "many" side, write a query with a limit or a count.</p>
+
+<h3>Migrations with Alembic</h3>
+<p><code>create_all</code> only creates tables that are missing. It never adds a column to a table that exists. Alembic compares your models with the real database and writes the <code>ALTER</code> steps for you. Each file points to the one before it, like a chain:</p>
+<pre><code>94157405b401  initial tables
+      ↓
+731005ae6864  add shipment table      (empty: it does nothing)
+      ↓
+cf0cd46ad2ef  add delivery partner</code></pre>
+<p>The database remembers its place in the chain in a table called <code>alembic_version</code>.</p>
+<p>Two traps, both tested:</p>
+<ul>
+<li><strong>The app still runs <code>create_all</code> at startup.</strong> So two things now manage your tables. On an empty database, if you start the app first and then run <code>alembic upgrade head</code>, it fails with <code>relation "seller" already exists</code>. The opposite also happens: if the app creates a new table first, Alembic sees that it is already there and leaves it out of the migration.</li>
+<li><strong>A new required column fails on a table that has rows.</strong> The last migration adds <code>deliver_partner_id</code> as <code>NOT NULL</code>. With one old shipment in the table, it stops with <code>contains null values</code>. You know the answer from data work: add it as nullable, backfill it, then make it <code>NOT NULL</code>.</li>
+</ul>
+
+<h2 id="auth">7. Login and logout</h2>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/07-login-and-logout.jpg" aria-label="Video: one login token, from login to logout. The app makes and signs it, checks it on every call, and blocks it in Redis at logout.">
+<source src="videos/07-login-and-logout.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 43 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+
+<p>HTTP has no memory. Each request arrives as a stranger. So after login we give the user a signed ticket, and they show it every time.</p>
+
+<dl class="flow">
+<dt>Sign up</dt><dd><span>Password</span><i>→</i><span>bcrypt hash</span><i>→</i><span>Save the hash only</span></dd>
+<dt>Log in</dt><dd><span>Find user by email</span><i>→</i><span>Compare with the hash</span><i>→</i><span>Give a signed token</span></dd>
+<dt>Each call</dt><dd><span>Read token</span><i>→</i><span>Signature and date fine?</span><i>→</i><span>Not in Redis list?</span><i>→</i><span>Load the user</span></dd>
+<dt>Log out</dt><dd><span>Take the token's id</span><i>→</i><span>Put it in the Redis list</span></dd>
+</dl>
+
+<p><strong>Hash.</strong> It goes one way only. You cannot turn it back into the password. You can only hash the new attempt and compare.</p>
+<p><strong>JWT.</strong> The token is signed, <em>not</em> hidden. Anybody who has it can read it. This is what is inside one:</p>
+<pre><code>{
+  "user": {"name": "A", "id": "d7167c41-05ca-..."},
+  "exp": 1798780723,
+  "jti": "5ba703d4c9f742e9beb62900c079d7a1"
+}</code></pre>
+<p>If someone changes the id, the signature no longer matches and the token is refused. To make a valid signature you need <code>JWT_SECRET</code>. That is why the secret matters so much.</p>
+<p><strong>Redis.</strong> A token is valid until <code>exp</code>, and you cannot take it back. So logout writes its id (<code>jti</code>) to a list of blocked tokens. Every request checks the list, so it must be fast. That is why it is in memory and not in Postgres.</p>
+<p><strong>Two kinds of user.</strong> The token does not say "I am a seller". When a seller calls a partner endpoint, the app looks for that id in the <code>delivery_partner</code> table, finds nothing and answers 401. So the seller is refused, but the message does not say why. A <code>role</code> field in the token would be clearer.</p>
+
+<h2 id="layout">8. Why the code is laid out like this</h2>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/08-code-layout.jpg" aria-label="Video: why the code is split into these folders. Everything starts in one file, and each time something hurts, one piece moves to its own place.">
+<source src="videos/08-code-layout.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 44 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+
+<p>Nobody designs all these folders on day one. Your git history shows a better way: each time something started to hurt, one thing moved to a new place. Step through it.</p>
+
+<div class="wide" id="evo">
+<div class="bar"><button id="sp" type="button">Back</button><button id="sn" type="button">Next</button><span class="lab" id="sc"></span></div>
+<div class="story" aria-live="polite"></div>
+</div>
+
+<h3>The rule behind it</h3>
+<p>Put things together when they change for the same reason. Split them when they change for different reasons. If the URL changes, only the router should change. If the rule for choosing a partner changes, only the service should change.</p>
+
+<p>And <strong>do not build the shared version too early</strong>. You wrote <code>SellerService</code> with its own signup and login first. Only when delivery partners needed the same code did you create <code>UserService</code>. That was the right time, because with two real examples you could see what is truly the same.</p>
+
+<h3>Where does new code go?</h3>
+<div class="scroll"><table>
+<thead><tr><th>If the code is about...</th><th>Put it in</th></tr></thead>
+<tbody>
+<tr><td>A URL, a status code, what the client sends</td><td><code>api/routers/</code></td></tr>
+<tr><td>The shape of the JSON, going in or out</td><td><code>api/schemas/</code></td></tr>
+<tr><td>A business rule, or a query</td><td><code>api/services/</code></td></tr>
+<tr><td>"Every endpoint of this kind needs X first"</td><td><code>api/dependencies.py</code></td></tr>
+<tr><td>A table or a column</td><td><code>database/models.py</code>, and then a new migration</td></tr>
+<tr><td>A password, a host name, a setting</td><td><code>.env</code>, read by <code>database/config.py</code></td></tr>
+<tr><td>A small helper that is not about one topic</td><td><code>utils.py</code></td></tr>
+</tbody></table></div>
+
+<p>The last refactor left a few small things behind. <code>password_context</code> is created in three service files but used only in <code>user.py</code>. And <code>UserService.__init__</code> sets its own fields instead of calling <code>super().__init__</code>. It works today, but if <code>BaseService</code> gets a new field, <code>UserService</code> will miss it.</p>
+
+<h2 id="twocents">9. Are you ready for 2cents?</h2>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/09-ready-for-2cents.jpg" aria-label="Video: one request to a finance app, show me my transactions. The query gets a limit, an owner and whole paise, and then six small build steps follow.">
+<source src="videos/09-ready-for-2cents.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 48 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+
+<p><strong>Yes.</strong> Your plan is good: stop adding to fastAPIShip, and use the remaining videos as input for 2cents. You learn more when you must decide things yourself. In a course, every decision is already made for you.</p>
+
+<p>You are also ahead in one area. 2cents already has a Next.js page that calls the API, a Dockerfile for both parts, a Docker Compose file and a guide for putting it online. The API itself is still a hello world with two endpoints and no database.</p>
+
+<h3>Three things to learn early</h3>
+<p>fastAPIShip does not have these yet, but 2cents needs them from the start:</p>
+<ul>
+<li><strong>A list endpoint.</strong> Every read in fastAPIShip gets one row by id. A finance app is mostly lists: filter by month, sort by date, 50 at a time. The course's final code returns all shipments at once. Its version with pages is there, but commented out.</li>
+<li><strong>Ownership.</strong> Login answers "who are you?". It does not answer "is this yours?". In fastAPIShip, any partner can update any shipment. The course fixes this later, by comparing the shipment's partner with the logged-in one. In 2cents, every query must filter by the logged-in user.</li>
+<li><strong>Money.</strong> Never use <code>float</code>, because small errors add up. Store whole paise as an integer.</li>
+</ul>
+<p>Here are all three in one small example. The table and query were tested against Postgres.</p>
+<pre><code>class Transaction(SQLModel, table=True):
+    id: UUID = Field(default_factory=uuid4, primary_key=True)
+    user_id: UUID = Field(foreign_key="app_user.id", index=True)
+    amount_paise: int = Field(sa_column=Column(BigInteger, nullable=False))
+    category: str
+    spent_at: datetime = Field(
+        sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+
+# in TransactionService
+async def list_for(self, user: User, limit: int, offset: int):
+    result = await self.session.scalars(
+        select(Transaction)
+        .where(Transaction.user_id == user.id)   # ownership
+        .order_by(Transaction.spent_at.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+    return result.all()</code></pre>
+
+<h3>The remaining topics, sorted for 2cents</h3>
+<p>I have not seen the videos, but I have read the instructor's final code. Each topic is explained in <a href="#rest">part 10</a>.</p>
+<div class="wide scroll"><table>
+<thead><tr><th style="width:21%">Topic</th><th style="width:19%">When</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Error handling</td><td><strong>Now</strong></td><td>It is easier to set up before you have many services. Services raise your own errors, and one place turns them into HTTP.</td></tr>
+<tr><td>Pytest, API testing</td><td><strong>Now</strong></td><td>Wrong totals in a money app are bad. You also get to see why dependency injection is worth it.</td></tr>
+<tr><td>Shipment event</td><td><strong>Early</strong></td><td>A history of what happened to each shipment. It is an append-only log, close to how a ledger works. Watch it for the idea.</td></tr>
+<tr><td>Many to many</td><td><strong>Early</strong></td><td>Tags on transactions. You already know bridge tables, so only the SQLAlchemy syntax is new.</td></tr>
+<tr><td>React JS, frontend</td><td><strong>With the first real page</strong></td><td>Watch for components, props and state. 2cents uses Next.js, so the project setup and routing will be different from plain React.</td></tr>
+<tr><td>API middleware</td><td>When needed</td><td>Code that runs around every request. Useful for logging and timing.</td></tr>
+<tr><td>Send email, email confirmation, password reset</td><td>Before other people sign up</td><td>If you are the only user, you do not need them. For real users, password reset is a must.</td></tr>
+<tr><td>Celery</td><td>When a request is too slow</td><td>For example, a large CSV import. You know Airflow, so workers and queues will feel familiar. Try FastAPI's own <code>BackgroundTasks</code> first.</td></tr>
+<tr><td>Custom response</td><td>When needed</td><td>For returning something that is not JSON, like a web page or a CSV download.</td></tr>
+<tr><td>Docker, deployment</td><td>Skip for now</td><td>The setup is already in the tinyfoundry repo. What is missing is a Postgres container with a saved volume, a step that runs migrations, and backups.</td></tr>
+<tr><td>API gateway</td><td>Skip</td><td>It is for many services behind one door. You have one API, and Cloudflare Tunnel is already planned in front.</td></tr>
+<tr><td>SMS, review</td><td>Skip</td><td>2cents does not need them. SMS also costs money.</td></tr>
+</tbody></table></div>
+
+<h3>A build order</h3>
+<p>Finish each step before the next one. Each ends with something that you can see working.</p>
+<ol>
+<li><strong>Skeleton.</strong> Settings, engine, session and Alembic, with the same folders as here. Use Alembic from the first table, and leave out <code>create_all</code>. <em>Done when:</em> <code>alembic upgrade head</code> builds an empty database.</li>
+<li><strong>One table: transactions.</strong> Create, list, update, delete, with error handling and tests. No login yet. <em>Done when:</em> the tests pass.</li>
+<li><strong>Users and login.</strong> Reuse your auth code. Add <code>user_id</code> to every query. <em>Done when:</em> a test proves that user A cannot see user B's transactions.</li>
+<li><strong>Categories and a monthly summary.</strong> This is a <code>GROUP BY</code>, so you are at home here. <em>Done when:</em> the totals match a sum that you did by hand.</li>
+<li><strong>Two real pages.</strong> A list of transactions and a form to add one. <em>Done when:</em> you record today's spending from the browser.</li>
+<li><strong>Put it online.</strong> Add Postgres to Docker Compose and use your deploy guide. <em>Done when:</em> you use it from your phone for a week.</li>
+</ol>
+<p>You can leave Redis out at the start. Use a short token life, and let logout delete the token on the web side. Add the block list when you really need it.</p>
+<p>For each video, try this: watch it, close it, and then build the thing in 2cents without looking. If you get stuck, go back. That is the part where you learn.</p>
+
+<h3>What not to copy from fastAPIShip</h3>
+<p>These are normal shortcuts for a course project, and you do not need to fix them here. Just do not take them with you. All were checked in the code or in a test run.</p>
+<div class="wide scroll"><table>
+<thead><tr><th style="width:48%">What happens here</th><th>What to do in 2cents</th></tr></thead>
+<tbody>
+<tr><td>Reading and deleting a shipment needs no login</td><td>Ask for the user in every endpoint, and check ownership</td></tr>
+<tr><td>The same email can sign up twice</td><td><code>unique=True</code> on the email column</td></tr>
+<tr><td><code>.env</code>, with the database password and JWT secret, is in git</td><td>Put <code>.env</code> in <code>.gitignore</code> (the tinyfoundry repo does this) and use new secrets</td></tr>
+<tr><td><code>created_at</code> has no timezone. In one test row it said 10:48 while <code>estimated_delivery</code> was in UTC (05:18)</td><td>Use <code>DateTime(timezone=True)</code> and <code>datetime.now(UTC)</code> everywhere</td></tr>
+<tr><td>Loading a user also loads all their rows</td><td>No <code>selectin</code> on the list side</td></tr>
+<tr><td><code>create_all</code> and Alembic both manage the tables</td><td>Alembic only</td></tr>
+<tr><td>Each helper commits by itself</td><td>One commit at the end of the whole action</td></tr>
+<tr><td>Password hashing blocks all other requests</td><td><code>run_in_threadpool</code></td></tr>
+<tr><td>Blocked tokens stay in Redis for ever</td><td>Give each one an expiry equal to the token's remaining life</td></tr>
+<tr><td>Login says "no user found with this email", so strangers can test which emails exist</td><td>One message for both cases: "wrong email or password"</td></tr>
+</tbody></table></div>
+<p>One more, which you may meet while testing here: in <code>/docs</code>, the Authorize button only knows the <em>partner</em> login. Both login schemes have the same default name, so the second replaces the first. The course fixes it later by giving each a name: <code>OAuth2PasswordBearer(tokenUrl="/seller/login", scheme_name="seller")</code>.</p>
+
+<h2 id="rest">10. The rest of the course, explained</h2>
+
+<p>This part covers the topics you plan to only watch. It is based on the instructor's final code: <a href="https://github.com/mulaRahul/fastship">github.com/mulaRahul/fastship</a>. The file names under each heading are from that repo, inside <code>backend/app/</code> unless they start with <code>backend/</code> or <code>frontend/</code>.</p>
+
+<p>The list looks long, but most of it is a few ideas used again and again:</p>
+<ul>
+<li><a href="#r-event">Keep a history, not only the latest value</a>: shipment event</li>
+<li><a href="#r-slow">Do slow work later</a>: email, SMS, Celery</li>
+<li><a href="#r-link">Send a link that can be trusted</a>: custom response, email confirmation, password reset, review</li>
+<li><a href="#r-m2m">Connect many to many</a>: tags, delivery areas</li>
+<li><a href="#r-err">Handle things in one place</a>: error handling, middleware</li>
+<li><a href="#r-test">Prove that it works</a>: pytest, API testing</li>
+<li><a href="#r-react">Show it to people</a>: React, frontend</li>
+<li><a href="#r-ship">Put it on a server</a>: Docker, deployment, API gateway</li>
+</ul>
+
+<h3 id="r-event">Keep a history: shipment event</h3>
+<p class="file">database/models.py, services/shipment_event.py</p>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/10-shipment-event.jpg" aria-label="Video: one shipment and its history. First each change overwrites the status column, then each change adds a row to an event table, and the status now is read from the newest row.">
+<source src="videos/10-shipment-event.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 18 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+<p>In your code, <code>status</code> is a column. When it changes from <code>placed</code> to <code>in_transit</code>, the old value is gone. You cannot say when it changed or where the box was.</p>
+<p>The course adds a <code>shipment_event</code> table. Every change adds a new row with a status, a location, a description and a time. Nothing is overwritten. The <code>status</code> column is removed, and becomes a property that reads the last event:</p>
+<pre><code>@property
+def status(self):
+    return self.timeline[-1].status if self.timeline else None</code></pre>
+<p>You know this well. It is an append-only log, and the current state is "the latest row for each key". The cost is also the same: "show all shipments in transit" now needs the latest event of every shipment. If you ask that often, keep a status column too, and write both in the same transaction.</p>
+<p><strong>Careful, two bugs in the course code:</strong></p>
+<ul>
+<li>The timeline has no fixed order, so "last" depends on how Postgres returns the rows. Add <code>"order_by": "ShipmentEvent.created_at"</code> to the relationship settings.</li>
+<li><code>active_shipments</code> checks <code>status != delivered or status != cancelled</code>. This is true for <em>every</em> status, so finished shipments still count, and a partner's capacity never comes back. It should be <code>status not in (delivered, cancelled)</code>.</li>
+</ul>
+<p><strong>In 2cents:</strong> your transactions are the events. The balance is calculated from them. Nobody types it in.</p>
+
+<h3 id="r-slow">Do slow work later: email, SMS and Celery</h3>
+<p class="file">services/notification.py (first version), worker/tasks.py (final version), templates/</p>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/11-slow-work-later.jpg" aria-label="Video: one slow email, sent in three ways. A timeline shows how long the user waits, and what happens to the email when the app stops.">
+<source src="videos/11-slow-work-later.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 52 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+<p>Sending an email means calling another company's server. It can take seconds, and it can fail. The user should not wait for that. The repo still has two stages of the solution, so you can see why Celery comes in. Compare the three ways, with an email that takes two seconds:</p>
+
+<div class="wide" id="mail">
+<div class="bar" role="group" aria-label="Choose how the email is sent"><span class="lab">Send the email:</span></div>
+<div class="lanes" aria-live="polite"></div>
+</div>
+
+<p>Celery has three parts:</p>
+<dl class="flow">
+<dt>Celery</dt><dd><span>API: <code>send_email.delay(...)</code></span><i>→</i><span>Queue in Redis</span><i>→</i><span>Worker, a separate process</span><i>→</i><span>Mail server</span></dd>
+</dl>
+<p>If you have used Airflow with the Celery executor, this is the same Celery. The API is like the scheduler: it only puts a message in the queue. The worker does the job.</p>
+<pre><code>@app.task
+def send_email(to: str, subject: str, body: str):
+    ...                       # talk to the mail server
+
+# in the service, after the commit
+send_email.delay(user.email, "Welcome", "Thanks for joining")</code></pre>
+<ul>
+<li>The arguments travel through Redis as JSON. So send simple values like an id or an email address, never a session or a model object.</li>
+<li>Celery tasks are normal functions, not <code>async</code>. The course uses <code>async_to_sync</code> to call its async mail library from there.</li>
+<li>The email text is an HTML file with gaps, like <code>{{ seller }}</code>. Jinja fills them in. You know this syntax from dbt.</li>
+</ul>
+<p><strong>SMS</strong> is the same idea with a different company (Twilio). The course uses it for a delivery code: when the box is out for delivery, a six-digit code is saved in Redis and sent to the customer. The partner must type the code to mark the box as delivered. If you build something like this, make the code with Python's <code>secrets</code> module, not <code>random</code>, and give it an expiry.</p>
+<p><strong>Careful:</strong> the course puts the email in the queue <em>before</em> it saves the event. If the save then fails, the customer gets an email about something that never happened. Save first, then send.</p>
+
+<h3 id="r-link">Send a link that can be trusted: four topics, one trick</h3>
+<p class="file">utils.py, services/user.py, api/routers/seller.py, api/routers/shipment.py, templates/</p>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/12-trusted-links.jpg" aria-label="Video: one password reset link, from the email to the new password. A signed token in the link proves that it is real, and the same check serves other links too.">
+<source src="videos/12-trusted-links.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 47 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+<p><strong>Custom response</strong> comes first, because the others need it. FastAPI sends JSON by default, but an endpoint can return anything: a web page, a file, a redirect. A person who clicks a link in an email needs a page, not JSON. So the course returns HTML templates for tracking, password reset and reviews. When that page has a form, the endpoint reads it with <code>Form()</code>, because HTML forms do not send JSON.</p>
+<p>For 2cents, the useful case is a download:</p>
+<pre><code>return Response(
+    content=csv_text,
+    media_type="text/csv",
+    headers={"Content-Disposition": "attachment; filename=transactions.csv"},
+)</code></pre>
+<p>Now the trick. The app needs to know that the person who clicks is the person who got the email. So it puts a small signed token in the link. It works like a JWT: anyone can read it, but nobody can change it. The course makes it with a library called <code>itsdangerous</code>.</p>
+
+<div class="wide" id="links">
+<div class="bar" role="group" aria-label="Choose a link"><span class="lab">The link is for:</span></div>
+<div class="story" aria-live="polite"></div>
+</div>
+
+<p><strong>Careful, four things to do better in 2cents:</strong></p>
+<ul>
+<li><strong>Give every link type its own salt and expiry.</strong> The salt is a label for the purpose. With different salts, a link for one purpose is refused for another. The course does this only for password reset.</li>
+<li><strong>Make reset links work once.</strong> In the course, the same link works again and again for a day. A neat fix is to add the current password hash to the salt. When the password changes, the old link stops working by itself.</li>
+<li><strong>Always give the same answer to "forgot password".</strong> In the course, an unknown email leads to <code>user.id</code> on <code>None</code>, which is a server error. It also tells a stranger that the email is not registered.</li>
+<li><strong>Do not change data with GET.</strong> The course uses GET to log out, cancel a shipment and add a tag. Browsers and email scanners open GET links by themselves. You already changed your logout to POST, which is better.</li>
+</ul>
+
+<h3 id="r-m2m">Many to many</h3>
+<p class="file">database/models.py (ShipmentTag, ServicableLocation)</p>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/13-many-to-many.jpg" aria-label="Video: many to many. A table in the middle connects shipments and tags, and an append in Python writes a row in it.">
+<source src="videos/13-many-to-many.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 7 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+<p>One shipment can have many tags, and one tag can be on many shipments. A foreign key can hold only one value, so you need a table in the middle. You know it as a bridge table.</p>
+<figure>
+<svg viewBox="0 0 680 104" role="img" aria-label="shipment has many rows in shipment_tag, and tag has many rows in shipment_tag">
+<rect class="box" x="1" y="20" width="160" height="62" rx="3"/><text class="m" x="81" y="46" text-anchor="middle">shipment</text><text class="s" x="81" y="66" text-anchor="middle">id</text>
+<rect class="box" x="250" y="20" width="180" height="62" rx="3"/><text class="m" x="340" y="46" text-anchor="middle">shipment_tag</text><text class="s" x="340" y="66" text-anchor="middle">shipment_id, tag_id</text>
+<rect class="box" x="519" y="20" width="160" height="62" rx="3"/><text class="m" x="599" y="46" text-anchor="middle">tag</text><text class="s" x="599" y="66" text-anchor="middle">id, name</text>
+<path class="ln" d="M250 51H163" marker-end="url(#ar)"/><path class="ln" d="M430 51H517" marker-end="url(#ar)"/>
+</svg>
+<figcaption>Each row in the middle table is one connection. Both columns together are the primary key, so the same tag cannot be added twice.</figcaption>
+</figure>
+<p>The only new syntax is <code>link_model</code>. It tells SQLModel which table is in the middle:</p>
+<pre><code>tags: list[Tag] = Relationship(
+    back_populates="shipments",
+    link_model=ShipmentTag,
+)</code></pre>
+<p>Then <code>shipment.tags.append(tag)</code> writes the row in the middle table for you.</p>
+<p>The course also replaces <code>serviceable_zip_codes</code>, which is an array column in your code, with a <code>location</code> table and a bridge table. It is the same choice as a nested array or a bridge table in a warehouse. The array is simpler. The bridge table lets you store facts about each place, such as delivery days, and lets the database check that the place exists.</p>
+<p><strong>In 2cents:</strong> tags on transactions, like "holiday" or "office". Give the tag table a <code>user_id</code> too, because tags are private.</p>
+
+<h3 id="r-err">Handle things in one place: errors and middleware</h3>
+<p class="file">core/exceptions.py, main.py</p>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/14-errors-and-middleware.jpg" aria-label="Video: errors and middleware. A request goes in through the layers around the endpoints and out again, and an error from the service becomes an answer in one place.">
+<source src="videos/14-errors-and-middleware.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 37 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+<p>Some work belongs to every request. You do not want to write it in every endpoint. So you put a layer around all of them:</p>
+<dl class="flow">
+<dt>Going in</dt><dd><span>Middleware</span><i>→</i><span>Error handler</span><i>→</i><span>Dependencies</span><i>→</i><span>Your function</span></dd>
+<dt>Going out</dt><dd><span>Your function</span><i>→</i><span>Error handler, if something failed</span><i>→</i><span>Middleware</span></dd>
+</dl>
+<p><strong>Error handling.</strong> Services should talk about the business, not about HTTP. So they raise your own error, and one function turns it into a response:</p>
+<pre><code>class AppError(Exception):
+    status_code = 400
+    detail = "This request could not be done"
+
+class NotFound(AppError):
+    status_code = 404
+    detail = "Not found"
+
+@app.exception_handler(AppError)
+async def handle(request, error):
+    return JSONResponse(
+        status_code=error.status_code,
+        content={"detail": error.detail},
+    )</code></pre>
+<p>Now a service only says <code>raise NotFound()</code>. A Celery task can use the same service, and no HTTP is involved. The course does the same with a <code>FastShipError</code> parent, and registers a handler for each child class. One handler for the parent is enough, because FastAPI uses it for the children too.</p>
+<p><strong>Careful:</strong> for unexpected errors, the course sends the real error text back in an <code>X-Error</code> header. That helps while you build, but online it shows strangers how your app works inside. Write it to the log instead.</p>
+<p><strong>Middleware.</strong> This is code that runs before and after every request:</p>
+<pre><code>@app.middleware("http")
+async def add_time(request, call_next):
+    start = perf_counter()
+    # everything else happens inside this line
+    response = await call_next(request)
+    response.headers["X-Process-Time"] = f"{perf_counter() - start:.3f}"
+    return response</code></pre>
+<p>Use middleware for things that are the same for <em>all</em> requests, like timing and logs. Use a dependency when only <em>some</em> endpoints need it, like login.</p>
+<p><strong>CORS</strong> is the one middleware left in the course's final code. The React page is at <code>localhost:5173</code> and the API is at <code>localhost:8000</code>. A browser does not let a page read answers from another address unless that address allows it. The CORS settings are the list of allowed pages.</p>
+<p>CORS protects people's browsers. It does not protect your API. In a test, a simple POST from an address that was not allowed still ran the function. Only login protects the API. In 2cents, the Next.js server calls the API, not the browser, so you do not need CORS for now.</p>
+
+<h3 id="r-test">Prove that it works: pytest and API testing</h3>
+<p class="file">tests/ (the files are there, but empty in the final repo)</p>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/15-pytest.jpg" aria-label="Video: one pytest test, from start to end. A fixture prepares a test database, the test sends a delete request without a login, and the wrong answer shows a missing check.">
+<source src="videos/15-pytest.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 37 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+<p>dbt tests check your <em>data</em>. pytest checks your <em>code</em>: "if I send this, do I get that?". The instructor's test files are empty, so this example is written for your project. You can copy it. First, the setup file:</p>
+<p class="file">tests/conftest.py</p>
+<pre><code>import pytest
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlmodel import SQLModel
+
+from database.session import get_session
+from main import app
+
+# a separate, empty database. All its tables are dropped on every run!
+TEST_DB = "postgresql+asyncpg://user:password@localhost:5432/ship_test"
+
+@pytest.fixture(scope="session")
+def anyio_backend():
+    return "asyncio"
+
+@pytest.fixture(scope="session")
+async def client():
+    engine = create_async_engine(TEST_DB)
+    async with engine.begin() as connection:
+        await connection.run_sync(SQLModel.metadata.drop_all)
+        await connection.run_sync(SQLModel.metadata.create_all)
+
+    make_session = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def get_test_session():
+        async with make_session() as session:
+            yield session
+
+    app.dependency_overrides[get_session] = get_test_session
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        yield client
+
+    app.dependency_overrides.clear()
+    await engine.dispose()</code></pre>
+<ul>
+<li>A <strong>fixture</strong> prepares something for a test. It is your old friend: setup, <code>yield</code>, clean up. A test gets it by naming it as a parameter, which is dependency injection again.</li>
+<li><strong><code>dependency_overrides</code></strong> replaces the real database with the test one. No other code changes. This is the reward for part 3.</li>
+<li><strong><code>ASGITransport</code></strong> calls the app directly, so you do not have to start a server.</li>
+</ul>
+<p class="file">tests/test_shipment.py</p>
+<pre><code>import pytest
+
+pytestmark = pytest.mark.anyio
+BOX = {"content": "books", "weight": 2, "destination": 110001}
+
+async def test_login_is_needed(client):
+    reply = await client.post("/shipment/", json=BOX)
+    assert reply.status_code == 401
+
+async def test_strangers_cannot_delete(client):
+    no_such_id = "00000000-0000-0000-0000-000000000000"
+    reply = await client.delete("/shipment/", params={"id": no_such_id})
+    assert reply.status_code == 401</code></pre>
+<p>Install it with <code>uv add --dev pytest</code> and run <code>uv run python -m pytest</code>. Redis must be running for tests that log in.</p>
+<p>I ran six tests like these on a copy of your project. Five passed. The one that failed is <code>test_strangers_cannot_delete</code>: it got 404, not 401. The app went to look for the shipment without asking who is calling. That is the missing login check from part 3, found by a test.</p>
+<p><strong>In 2cents, write these first:</strong> user A cannot see user B's transactions, the monthly total is right to the last paisa, and a bad amount is refused.</p>
+
+<h3 id="r-react">Show it to people: React and the frontend</h3>
+<p class="file">frontend/app/ (contexts/AuthContext.tsx, lib/client.ts, routes/, components/)</p>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/16-react.jpg" aria-label="Video: how React draws a screen from data. Shipments go through a component and become cards, then a form changes its state, and a page loads its list from the API.">
+<source src="videos/16-react.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 30 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+<p>React has one main idea: <strong>the screen is calculated from the data</strong>. You do not write "find the list and add a line". You change the data, and React draws the screen again. Think of a view on top of a table: you change the table, and the view follows.</p>
+<div class="scroll"><table>
+<thead><tr><th>React word</th><th>What it is</th><th>In the course</th></tr></thead>
+<tbody>
+<tr><td>Component</td><td>A function that returns a piece of the screen</td><td><code>ShipmentCard</code></td></tr>
+<tr><td>Props</td><td>The inputs of that function</td><td>The shipment to show</td></tr>
+<tr><td>State, <code>useState</code></td><td>A value that redraws the screen when it changes</td><td>The chosen status in a form</td></tr>
+<tr><td>Effect, <code>useEffect</code></td><td>Code that runs after drawing</td><td>Read the saved token when the page opens</td></tr>
+<tr><td>Context</td><td>A value that all components can read</td><td>Who is logged in</td></tr>
+<tr><td>Query, <code>useQuery</code></td><td>Fetch data and keep it under a name</td><td>The list under <code>["shipments"]</code></td></tr>
+<tr><td>Mutation, <code>useMutation</code></td><td>Send a change to the API</td><td>Submit a shipment</td></tr>
+</tbody></table></div>
+<pre><code>function Transactions() {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["transactions"],
+    queryFn: fetchTransactions,
+  })
+
+  if (isLoading) return &lt;p>Loading...&lt;/p>
+  if (isError) return &lt;p>Could not load your transactions.&lt;/p>
+  return &lt;ul>{data.map((t) => &lt;li key={t.id}>{t.category}&lt;/li>)}&lt;/ul>
+}</code></pre>
+<p>After a change, the course calls <code>invalidateQueries({ queryKey: ["shipments"] })</code>. It means "this data is old now, get it again". You know this as refreshing the downstream tables after a load.</p>
+<p><strong>The best idea to take from this part:</strong> <code>lib/client.ts</code> was not written by hand. A tool (<code>swagger-typescript-api</code>) made it from the API's OpenAPI description, the same one that creates <code>/docs</code>. So your Pydantic schemas become TypeScript types. If you rename a field and make the file again, the type check shows every place in the frontend that breaks. It is a data contract between your two apps.</p>
+<p><strong>Careful:</strong></p>
+<ul>
+<li>The course keeps the login token in <code>localStorage</code>, where any script on the page can read it. In 2cents, let the Next.js server keep it in an <code>httpOnly</code> cookie, which scripts cannot read.</li>
+<li>The course uses React Router and 2cents uses Next.js. Components, props and state are the same. Pages, routing and data loading are different, so learn those from the Next.js docs.</li>
+<li>If you run the instructor's frontend, the dashboard will not work as downloaded. It uses helper functions, such as <code>getShipmentsCountForStatus</code>, that are missing from <code>lib/utils.ts</code>.</li>
+</ul>
+
+<h3 id="r-ship">Put it on a server: Docker, deployment, API gateway</h3>
+<p class="file">backend/Dockerfile, backend/compose.yaml, frontend/Dockerfile</p>
+
+<figure class="video">
+<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/17-docker-and-deployment.jpg" aria-label="Video: from a laptop to another computer. The app is packed into an image, four containers start together, and the data stays in a volume when the database container is replaced.">
+<source src="videos/17-docker-and-deployment.mp4" type="video/mp4">
+</video>
+<figcaption>Video, 1 min 34 s. The voice is computer-made. The captions are part of the picture.</figcaption>
+</figure>
+<p>An <strong>image</strong> is your app packed together with Python and all its packages. A <strong>container</strong> is a running copy of it. <strong>Compose</strong> starts several containers together. The course has four in the backend:</p>
+<div class="scroll"><table>
+<thead><tr><th>Container</th><th>Job</th><th>Worth noticing</th></tr></thead>
+<tbody>
+<tr><td><code>api</code></td><td>Runs FastAPI</td><td>Finds the database by its container name: <code>POSTGRES_SERVER: db</code></td></tr>
+<tr><td><code>celery</code></td><td>Runs the worker</td><td>Same image as the API, but a different start command</td></tr>
+<tr><td><code>db</code></td><td>Postgres</td><td>Has a volume, so the data stays when the container is replaced</td></tr>
+<tr><td><code>redis</code></td><td>Queue, blocked tokens, codes</td><td>Uses a different database number for each job</td></tr>
+</tbody></table></div>
+<p><strong>Careful:</strong> as downloaded, the course setup will not start. The image leaves out <code>.env</code> and the migrations, and Compose passes only two settings. When I loaded the settings file with just those two, it stopped with "missing" errors. Your 2cents version needs both. This is an outline to add to your Compose file. I checked that the file is valid, but did not start it:</p>
+<pre><code>services:
+  2cents-db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: twocents
+    volumes:
+      - 2cents-db:/var/lib/postgresql/data      # keeps the data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d twocents"]
+      interval: 5s
+
+  2cents-api:
+    # ...what you have now, plus:
+    env_file: .env
+    environment:
+      POSTGRES_SERVER: 2cents-db
+    command: sh -c "alembic upgrade head &amp;&amp; fastapi run main.py --port 8000"
+    depends_on:
+      2cents-db:
+        condition: service_healthy
+
+volumes:
+  2cents-db:</code></pre>
+<p>Your current start command in the 2cents Dockerfile also has <code>--host</code> and <code>--proxy-headers</code> options. Keep them when you write the new one.</p>
+<p><strong>Deployment</strong> is this same setup on a computer that is always on. The new questions are not about Python: Where are the secrets? Who runs the migrations? Is there HTTPS? Is there a backup, and did you ever try to restore it? Your own <code>DEPLOY.md</code> covers going online. Backups are still open.</p>
+<p><strong>API gateway.</strong> There is nothing about it in the repo, so this is general. When a company has many services, it puts one door in front of them. The door sends each request to the right service, and can also check logins and limit how many requests one person makes. You have one API, so you do not need one. Cloudflare Tunnel already does the part you need: it sends each web address to the right container.</p>
+
+<h2 id="check">11. Check yourself</h2>
+<p>Try to answer out loud before you open each one. If one is hard, go back to that part.</p>
+
+<details><summary>Why does the router not create the session itself?</summary><p>So that opening and closing is written once, always happens, and can be replaced in tests. The router only says that it needs one.</p></details>
+<details><summary>What is the difference between the engine and a session?</summary><p>The engine is made once and holds the pool of connections. A session is made for each request and holds one unit of work.</p></details>
+<details><summary>A request has no token and a weight of 100. Which error comes back?</summary><p>401. Dependencies run before the body is checked, so it never reaches the 422.</p></details>
+<details><summary>Why do we need SellerCreate, SellerRead and Seller?</summary><p>The user sends a password, we store a hash, and we send back neither. Three jobs, three shapes.</p></details>
+<details><summary>Does async make a heavy calculation faster?</summary><p>No. It only uses waiting time better. A heavy calculation blocks everybody, as the bcrypt numbers show.</p></details>
+<details><summary>How does a shipment get its deliver_partner_id, if no code sets it?</summary><p>The shipment is added to <code>partner.shipments</code>. The session sees the relationship and fills in the foreign key when it writes the row.</p></details>
+<details><summary>A JWT is signed. Can you put a secret in it?</summary><p>No. Anyone who has the token can read it. The signature only proves that nobody changed it.</p></details>
+<details><summary>You add a required column to a table with a million rows. What are the steps?</summary><p>Add it as nullable, fill the old rows, then set <code>NOT NULL</code>. A plain autogenerated migration would fail.</p></details>
+<details><summary>Why send an email through a queue, and not inside the request?</summary><p>The user does not have to wait, and the message is still in the queue if the API or the worker stops before it is picked up.</p></details>
+<details><summary>What is the salt in a signed link for?</summary><p>It ties the link to one purpose. A link for confirming an email is then refused when someone uses it to reset a password.</p></details>
+<details><summary>When do you use middleware, and when a dependency?</summary><p>Middleware for something that every request needs, like timing. A dependency for something that only some endpoints need, like login.</p></details>
+<details><summary>How do tests avoid the real database?</summary><p><code>app.dependency_overrides</code> replaces <code>get_session</code> with a function that opens a session on the test database.</p></details>
+
+</main>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+
+/* ---------- sidebar: mark the topic on the screen ---------- */
+const side=$("#side"),links=[...side.querySelectorAll("ol a")],heads=links.map(a=>$(a.getAttribute("href")));
+let now=-1,waiting=false;
+function mark(){
+  waiting=false;
+  const end=innerHeight+scrollY>=document.documentElement.scrollHeight-2;
+  const i=end?heads.length-1:heads.findLastIndex(h=>h.getBoundingClientRect().top<innerHeight*.3);
+  if(i===now)return;
+  links[now]?.removeAttribute("aria-current");links[now=i]?.setAttribute("aria-current","true");
+  show();
+}
+// scroll only the sidebar itself, so the page does not move
+function show(){
+  const a=links[now]?.getBoundingClientRect(),b=side.getBoundingClientRect();
+  if(a&&b.height&&(a.top<b.top+20||a.bottom>b.bottom-20))side.scrollTop+=a.top-b.top-b.height/2;
+}
+const later=()=>{if(!waiting){waiting=true;requestAnimationFrame(mark)}};
+addEventListener("scroll",later,{passive:true});addEventListener("resize",later);
+side.addEventListener("toggle",show);
+side.addEventListener("click",e=>{if(e.target.closest("a")&&side.matches(":popover-open"))side.hidePopover()});
+
+/* ---------- 1. request tracer ---------- */
+const STEPS=[
+{t:"Find the function",f:"api/router.py, api/routers/shipment.py",
+ d:"FastAPI compares the method and the path with its list of endpoints. POST and /shipment/ belong to submit_shipment. It then reads that function's parameters to see what must be prepared.",
+ c:'router = APIRouter(prefix="/shipment", tags=["Shipment"])\n\n@router.post("/")\nasync def submit_shipment(data, service, seller): ...'},
+{t:"Open a session",f:"database/session.py",
+ d:"A new session is made for this request only. Nothing is sent to Postgres yet. It connects when the first query runs.",
+ c:"async def get_session():\n    async with async_session() as session:\n        yield session"},
+{t:"Build the service",f:"api/dependencies.py",
+ d:"The shipment service receives the session. It also receives a partner service, which gets the same session.",
+ c:"def get_shipment_service(session: SessionDep):\n    return ShipmentService(\n        session,\n        DeliveryPartnerService(session),\n    )"},
+{t:"Read the token",f:"api/core/security.py",
+ d:"This looks for the header \"Authorization: Bearer ...\" and takes out the token. It does not check if the token is good.",
+ c:'oauth2_scheme_seller = OAuth2PasswordBearer(\n    tokenUrl="/seller/login"\n)',
+ s:{k:"none",m:'401  {"detail": "Not authenticated"}',w:"There is no token, so the request stops here. No SQL was run."}},
+{t:"Check the token",f:"api/dependencies.py, utils.py, database/redis.py",
+ d:"First the signature and the expiry date are checked. Then Redis is asked whether this token was logged out.",
+ c:'data = decode_access_token(token)\n\nif data is None or await is_jti_blacklisted(data["jti"]):\n    raise HTTPException(status_code=401, ...)',
+ s:{k:"out",m:'401  {"detail": "Invalid access token"}',w:"The token's id is in the Redis list, so the request stops here."}},
+{t:"Load the seller",f:"api/dependencies.py",
+ d:"The id in the token becomes a real Seller object. This is the first SQL of the request. The second query loads all of the seller's shipments, because of lazy=\"selectin\".",
+ c:"SELECT ... FROM seller WHERE seller.id = $1\nSELECT ... FROM shipment WHERE shipment.seller_id IN ($1)"},
+{t:"Check the body",f:"api/schemas/shipment.py",
+ d:"The JSON is turned into a ShipmentCreate object, and every rule is checked.",
+ c:'class BaseShipment(BaseModel):\n    content: str = Field(max_length=25)\n    weight: float = Field(le=25, ge=0.5)\n    destination: int',
+ s:{k:"bad",m:'422  "Input should be less than or equal to 25"',w:"A weight of 100 breaks the rule. FastAPI writes the error by itself, and your function is never called."}},
+{t:"Your function runs",f:"api/routers/shipment.py",
+ d:"Everything is ready, so the router has only one line. It passes the work to the service.",
+ c:"return await service.add(data, seller)"},
+{t:"Build the row",f:"api/services/shipment.py",
+ d:"The client's fields are joined with the fields that only the server may decide: status, delivery date and seller.",
+ c:"new_shipment = Shipment(\n    **shipment_create.model_dump(),\n    status=ShipmentStatus.placed,\n    estimated_delivery=datetime.now(UTC) + timedelta(days=3),\n    seller_id=seller.id,\n)"},
+{t:"Pick a partner",f:"api/services/delivery_partner.py",
+ d:"The service finds partners who deliver to this zip code, and takes the first one with free capacity.",
+ c:"SELECT ... FROM delivery_partner\n  WHERE $1 = ANY (serviceable_zip_codes)\nSELECT ... FROM shipment\n  WHERE shipment.deliver_partner_id IN ($1)",
+ s:{k:"full",m:'406  {"detail": "No delivery partner found"}',w:"Nobody is free, so the service raises an error. Nothing was saved."}},
+{t:"Save it",f:"api/services/base.py",
+ d:"The row is written and committed. Then refresh reads it back.",
+ c:"INSERT INTO shipment (...) VALUES (...)\nCOMMIT\nSELECT ... FROM shipment WHERE shipment.id = $1"},
+{t:"Answer, then clean up",f:"api/routers/shipment.py, database/session.py",
+ d:"The object becomes JSON and goes to the client with status 200. After that, the code after yield closes the session. You will see ROLLBACK in the log. This is not an error: the row is already committed, and only the last SELECT's transaction is being closed.",
+ c:'200  {"id": "98438dd3-...", "status": "placed", ...}\nROLLBACK'}
+];
+const CASES=[["ok","All good"],["none","No token"],["out","Logged out"],["bad","Weight is 100"],["full","No partner free"]];
+let kase="ok",cur=0;
+const T=$("#tracer"),bar=$(".bar",T),list=$(".steps",T),panel=$(".panel",T);
+CASES.forEach(([k,n])=>bar.append(el("button",{type:"button",textContent:n,onclick(){kase=k;cur=k==="ok"?0:stopAt();draw()}})));
+STEPS.forEach((s,i)=>list.append(el("li",{},el("button",{type:"button",textContent:s.t,onclick(){cur=i;draw()}}))));
+function stopAt(){const i=STEPS.findIndex(s=>s.s&&s.s.k===kase);return i<0?STEPS.length-1:i}
+function draw(){
+  const end=stopAt(),s=STEPS[cur],stopped=s.s&&s.s.k===kase;
+  [...bar.querySelectorAll("button")].forEach((b,i)=>b.setAttribute("aria-pressed",CASES[i][0]===kase));
+  [...list.querySelectorAll("button")].forEach((b,i)=>{b.disabled=i>end;i===cur?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current")});
+  const nav=el("div",{className:"nav"},
+    el("button",{type:"button",textContent:"Back",disabled:cur===0,onclick(){cur--;draw()}}),
+    el("button",{type:"button",textContent:"Next",disabled:cur>=end,onclick(){cur++;draw()}}));
+  panel.replaceChildren(el("h4",{textContent:s.t}),el("p",{className:"file",textContent:s.f}),el("p",{textContent:s.d}),el("pre",{},el("code",{textContent:s.c})));
+  if(stopped)panel.append(el("p",{},el("span",{className:"stop",textContent:"Stops here. "}),s.s.w),el("pre",{},el("code",{textContent:s.s.m})));
+  panel.append(nav);
+}
+draw();
+
+/* ---------- 2. dependency graph ---------- */
+const N={
+ ses:[0,80,190,"get_session"],os:[0,240,190,"oauth2_scheme_seller"],op:[0,310,190,"oauth2_scheme_partner"],
+ shs:[235,20,215,"get_shipment_service"],ses2:[235,80,215,"get_seller_service"],dps:[235,140,215,"get_delivery_partner_service"],
+ st:[235,240,215,"get_seller_access_token"],pt:[235,310,215,"get_partner_access_token"],
+ cs:[500,240,190,"get_current_seller"],cp:[500,310,190,"get_current_partner"],end:[745,130,215,""]};
+const E=[["ses","shs"],["ses","ses2"],["ses","dps"],["ses","cs",205],["ses","cp",205],["os","st"],["op","pt"],["st","cs"],["pt","cp"],
+ ["shs","end"],["ses2","end"],["dps","end"],["cs","end"],["cp","end"],["st","end",215],["pt","end",295]];
+const EP=[
+ ["POST /shipment/",["ses","shs","os","st","cs"],["shs","cs"],"Sellers only."],
+ ["GET /shipment/",["ses","shs"],["shs"],"No login check."],
+ ["PATCH /shipment/",["op","pt","ses","cp","shs"],["cp","shs"],"Partners only."],
+ ["DELETE /shipment/",["ses","shs"],["shs"],"No login check."],
+ ["POST /seller/signup",["ses","ses2"],["ses2"],"Open to everybody, as it should be."],
+ ["POST /seller/login",["ses","ses2"],["ses2"],"It also reads the login form with OAuth2PasswordRequestForm."],
+ ["POST /seller/logout",["os","st"],["st"],"No session at all. Logout only talks to Redis."],
+ ["POST /partner/signup",["ses","dps"],["dps"],"Open to everybody, as it should be."],
+ ["POST /partner/login",["ses","dps"],["dps"],"It also reads the login form with OAuth2PasswordRequestForm."],
+ ["POST /partner/",["op","pt","ses","cp","dps"],["cp","dps"],"Partners only, and only their own row."],
+ ["POST /partner/logout",["op","pt"],["pt"],"No session at all. Logout only talks to Redis."]];
+const svg=$(".dag svg"),H=40,sv=(t,a,txt)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;return e};
+const edges=E.map(([a,b,lane])=>{
+  const A=N[a],B=N[b],x1=A[0]+A[2],y1=A[1]+H/2,x2=B[0],y2=B[1]+H/2;
+  let d;
+  if(lane){const l=a==="ses"?235:x1+45,r=x2-50;d=`M${x1} ${y1}C${(x1+l)/2} ${y1} ${(x1+l)/2} ${lane} ${l} ${lane}H${r}C${r+25} ${lane} ${r+25} ${y2} ${x2} ${y2}`}
+  else{const m=Math.max(x1,x2-70),q=(m+x2)/2;d=`M${x1} ${y1}H${m}C${q} ${y1} ${q} ${y2} ${x2} ${y2}`}
+  const p=sv("path",{d});svg.append(p);return {a,b,p}});
+const nodes={};
+for(const k in N){const [x,y,w,t]=N[k],g=sv("g",{class:"n"});g.append(sv("rect",{x,y,width:w,height:H,rx:3}),sv("text",{x:x+w/2,y:y+H/2+4,"text-anchor":"middle",class:"m"},t));svg.append(g);nodes[k]=g}
+const sel=$("#ep");EP.forEach((e,i)=>sel.append(new Option(e[0],i)));
+function graph(){
+  const [name,on,last,note]=EP[sel.value];
+  for(const k in nodes)nodes[k].classList.toggle("on",k==="end"||on.includes(k));
+  nodes.end.querySelector("text").textContent=name;
+  edges.forEach(({a,b,p})=>{const y=b==="end"?last.includes(a):on.includes(a)&&on.includes(b);p.classList.toggle("on",y);p.style.display=b==="end"&&!y?"none":"";if(y)svg.insertBefore(p,nodes.ses)});
+  $("#order").textContent="Runs in this order: "+on.map(k=>N[k][3]).join(", then ")+". "+note;
+}
+sel.onchange=graph;graph();
+
+/* ---------- 3. layout story ---------- */
+const ST=[
+{h:"Everything in one file",w:"4 to 5 December",tree:"main.py          161 lines\ndecorators.py    practice",
+ a:"Nothing yet. For seven shipments in a dictionary, one file is the right choice.",
+ b:"Endpoints, data and checks were all in main.py. The weight check was an if inside the endpoint."},
+{h:"Schemas move out",w:"5 December",tree:"main.py          115 lines\nschemas.py       new: shapes of the data",
+ a:"The endpoint took any dictionary. Each check was written by hand, and nothing described what the client should send.",
+ b:"Pydantic models hold the rules. The checks left the endpoints, and /docs now shows the right fields."},
+{h:"Storage moves out",w:"5 December",tree:"main.py           59 lines\nschemas.py\ndatabase.py      new: SQL and connection\nsqlite.db",
+ a:"Every restart lost the data. A JSON file came first, then SQLite with SQL written by hand.",
+ b:"A Database class kept the SQL away from the endpoints. The context manager made sure that the connection was closed."},
+{h:"Tables become classes",w:"5 December",tree:"main.py\nschemas.py\ndatabase/\n    models.py    new: the tables\n    session.py   new: engine, session",
+ a:"Rows came back as tuples, so the code said result[0] and result[1]. A new column meant changing every query.",
+ b:"SQLModel maps a class to a table. The session arrives through Depends for the first time."},
+{h:"Layers",w:"7 December",tree:"main.py           25 lines\napi/\n    router.py        HTTP\n    dependencies.py  wiring\n    schemas/\n        shipment.py\n    services/\n        shipment.py  business rules\ndatabase/\n    config.py        settings from .env\n    models.py\n    session.py",
+ a:"Endpoints were doing HTTP work and database work together. The app also moved to async Postgres, so every database line had to change anyway.",
+ b:"main.py now only starts the app. It has stayed at 25 lines ever since, however much you added. This is the biggest step of all."},
+{h:"One router for each topic",w:"13 December",tree:"api/\n    router.py        joins the routers\n    routers/         new\n        seller.py\n        shipment.py\n    schemas/\n        seller.py    new\n        shipment.py\n    services/\n        seller.py    new\n        shipment.py",
+ a:"Sellers arrived. One router file for two topics would keep growing.",
+ b:"router.py went from 63 lines to 8. Now a new topic always means the same thing: one router, one schema file, one service."},
+{h:"Login",w:"16 December",tree:"api/\n    core/\n        security.py  new: where the token is\n    dependencies.py  grows: who is calling?\n    ...\ndatabase/\n    redis.py         new: logged-out tokens\n    ...\nutils.py             new: make and read tokens",
+ a:"Endpoints needed to know who is calling. That check must not be copied into each of them.",
+ b:"The check became a dependency. An endpoint is protected by adding one parameter: seller: SellerDep. Alembic came on the same day."},
+{h:"Shared parents",w:"31 December",tree:"api/\n    routers/\n        delivery_partner.py  new\n    schemas/\n        delivery_partner.py  new\n    services/\n        base.py              new: CRUD\n        user.py              new: signup, login\n        delivery_partner.py  new\n        seller.py            59 lines, now 21\n        shipment.py\nmigrations/\n    versions/                one more file",
+ a:"Delivery partners need the same signup and login as sellers. Copying them would mean fixing every bug twice.",
+ b:"The shared code moved to UserService and BaseService. SellerService is now almost empty, and a third kind of user would be only a few lines."}
+];
+let si=0;const story=$("#evo .story");
+function tell(){
+  const s=ST[si];
+  story.replaceChildren(el("pre",{},el("code",{textContent:s.tree})),el("div",{},el("h4",{textContent:s.h}),el("p",{className:"file",textContent:s.w}),
+    el("p",{},el("b",{textContent:"What hurt. "}),s.a),el("p",{},el("b",{textContent:"What changed. "}),s.b)));
+  $("#sc").textContent=`Stage ${si+1} of ${ST.length}`;$("#sp").disabled=si===0;$("#sn").disabled=si===ST.length-1;
+}
+$("#sp").onclick=()=>{si--;tell()};$("#sn").onclick=()=>{si++;tell()};tell();
+
+/* ---------- 4. three ways to send an email ---------- */
+const pick=(bar,items,draw)=>{let n=0;const bs=items.map((x,i)=>el("button",{type:"button",textContent:x.n,onclick(){n=i;go()}}));
+  const go=()=>{bs.forEach((b,i)=>b.setAttribute("aria-pressed",i===n));draw(items[n])};bar.append(...bs);go()};
+pick($("#mail .bar"),[
+ {n:"Inside the request",w:[100,"2.05 s"],e:[0,100],d:"The user looks at a spinner while your server talks to the mail server. If the mail server is down, the signup fails too.",c:"The user sees an error, and does not know if the account was made."},
+ {n:"BackgroundTasks",w:[.4,"0.002 s"],e:[.4,99],d:"FastAPI answers first and sends the email after that, in the same process. Nothing new to install. This is the course's first version, and a good start for 2cents.",c:"The email is lost. In the test, the API was stopped just after it answered, and nothing was ever sent."},
+ {n:"Celery",w:[3.5,"0.08 s"],e:[3.5,96],d:"The API puts a message in Redis and answers. A separate worker process picks it up. It needs one more process to run and watch.",c:"A message that is still waiting is safe in Redis. In the test, the API and the worker were both stopped, and the email was sent when the worker came back."}
+],x=>{
+  const lane=(t,off,w,cls,txt)=>{const tr=el("div",{className:"track"});const b=el("i",{className:cls});b.style.width=`max(3px, calc(${w}% * .8))`;b.style.marginLeft=`calc(${off}% * .8)`;tr.append(b,txt);return el("div",{className:"lane"},el("span",{textContent:t}),tr)};
+  $("#mail .lanes").replaceChildren(lane("The user waits",0,x.w[0],"",x.w[1]),lane("The email is sent",x.e[0],x.e[1],"bg","2 s"),
+    el("p",{textContent:x.d}),el("p",{},el("b",{textContent:"If the server crashes: "}),x.c));
+});
+
+/* ---------- 5. signed links ---------- */
+pick($("#links .bar"),[
+ {n:"Email confirmation",t:'GET /seller/verify?token=...\n\ninside the token\n  {"id": "the seller\'s id"}\n\nsalt      none\nexpiry    none',h:"Is this really your email?",
+  a:"At signup, the new user has email_verified = False. The link goes to the address they typed.",b:"The endpoint reads the id from the token and sets email_verified to True. Until then, login is refused.",u:"Needed when strangers can sign up. Without it, people can use an address that is not theirs."},
+ {n:"Password reset",t:'GET  /seller/reset_password_form?token=...\nPOST /seller/reset_password?token=...\n\ninside the token\n  {"id": "the seller\'s id"}\n\nsalt      "password-reset"\nexpiry    1 day',h:"I forgot my password",
+  a:"The user types an email, and the link goes there. Only the owner of that mailbox can open it.",b:"The link opens an HTML form. The form sends the new password together with the token. The token is checked, and a new hash is saved.",u:"Needed before you have real users. The old password is never sent, because nobody knows it."},
+ {n:"Review",t:'GET  /shipment/review?token=...\nPOST /shipment/review?token=...\n\ninside the token\n  {"id": "the shipment\'s id"}\n\nsalt      none\nexpiry    none',h:"How was your delivery?",
+  a:"The customer has no account at all. When the box is delivered, they get a link for that one shipment.",b:"The link opens a form with stars from 1 to 5. The rating is saved in a review table that points to the shipment.",u:"2cents has no reviews. But the idea is useful: let someone do one thing without an account, like opening a shared report."}
+],x=>$("#links .story").replaceChildren(el("pre",{},el("code",{textContent:x.t})),el("div",{},el("h4",{textContent:x.h}),
+  el("p",{},el("b",{textContent:"Sent. "}),x.a),el("p",{},el("b",{textContent:"Clicked. "}),x.b),el("p",{},el("b",{textContent:"In 2cents. "}),x.u))));
+mark();
+</script>
+</body>
+</html>

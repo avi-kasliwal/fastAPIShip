@@ -1,0 +1,142 @@
+WEBVTT
+
+00:00:00.549 --> 00:00:02.886
+HTTP has no memory.
+
+00:00:02.886 --> 00:00:05.474
+Each request arrives as a stranger.
+
+00:00:05.474 --> 00:00:07.011
+A seller logs in,
+
+00:00:07.011 --> 00:00:08.499
+and one second later the app
+
+00:00:08.499 --> 00:00:10.424
+does not know who is calling.
+
+00:00:10.805 --> 00:00:11.780
+So at login,
+
+00:00:11.780 --> 00:00:13.630
+the app checks the password once,
+
+00:00:13.630 --> 00:00:15.155
+and makes a token.
+
+00:00:15.155 --> 00:00:18.105
+It signs the token with JWT_SECRET,
+
+00:00:18.105 --> 00:00:19.843
+and gives it to the seller.
+
+00:00:19.843 --> 00:00:21.905
+The app does not keep a copy.
+
+00:00:22.304 --> 00:00:24.979
+Inside is the user, with a name and an id.
+
+00:00:24.979 --> 00:00:28.229
+Then exp, the time when the token ends.
+
+00:00:28.229 --> 00:00:31.616
+And jti, the id of the token itself.
+
+00:00:31.616 --> 00:00:34.041
+The token is signed, not hidden.
+
+00:00:34.041 --> 00:00:36.654
+Anybody who has it can read all of this.
+
+00:00:37.036 --> 00:00:38.886
+But nobody can change it.
+
+00:00:38.886 --> 00:00:40.849
+Say someone writes another user id.
+
+00:00:40.849 --> 00:00:42.911
+Now the signature does not match,
+
+00:00:42.911 --> 00:00:45.524
+and the app answers 401.
+
+00:00:45.524 --> 00:00:48.411
+A new signature needs JWT_SECRET,
+
+00:00:48.411 --> 00:00:50.211
+and only the app has it.
+
+00:00:50.885 --> 00:00:52.310
+So the seller shows the token
+
+00:00:52.310 --> 00:00:53.785
+with every call.
+
+00:00:53.785 --> 00:00:56.422
+The app checks the signature and the date.
+
+00:00:56.422 --> 00:00:59.360
+Then it asks Redis if this token is blocked.
+
+00:00:59.360 --> 00:01:00.560
+It is not.
+
+00:01:00.560 --> 00:01:02.935
+So the app loads the seller from Postgres,
+
+00:01:02.935 --> 00:01:04.560
+and the call goes on.
+
+00:01:05.267 --> 00:01:06.842
+Logout is harder.
+
+00:01:06.842 --> 00:01:08.842
+The token is valid for one day,
+
+00:01:08.842 --> 00:01:10.667
+and you cannot take it back.
+
+00:01:10.667 --> 00:01:13.467
+So logout writes the jti into Redis,
+
+00:01:13.467 --> 00:01:15.442
+in a list of blocked tokens.
+
+00:01:15.820 --> 00:01:17.795
+The same token comes again.
+
+00:01:17.795 --> 00:01:20.870
+The signature is fine, and the date is fine.
+
+00:01:20.870 --> 00:01:22.770
+But the jti is in the list,
+
+00:01:22.770 --> 00:01:25.107
+so the answer is 401.
+
+00:01:25.107 --> 00:01:26.745
+Every call asks this list,
+
+00:01:26.745 --> 00:01:28.420
+so it must be fast.
+
+00:01:28.420 --> 00:01:30.007
+That is why it is in memory,
+
+00:01:30.007 --> 00:01:31.695
+and not in Postgres.
+
+00:01:32.348 --> 00:01:34.935
+If you remember one thing, remember this.
+
+00:01:34.935 --> 00:01:36.910
+The user carries the proof.
+
+00:01:36.910 --> 00:01:38.723
+The app checks the signature,
+
+00:01:38.723 --> 00:01:39.735
+and remembers only the
+
+00:01:39.735 --> 00:01:41.673
+tokens that were logged out.

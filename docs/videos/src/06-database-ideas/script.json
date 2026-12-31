@@ -1,0 +1,54 @@
+{
+  "about": "what the session does between your code and the database. A shipment is added, flushed and committed, two commits leave half of a money transfer behind, and one seller brings all shipments along.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "sounds": {
+    "_create": {"words": "create"},
+    "deliver_partner_id": {"words": "deliver partner id"},
+    "SQLAlchemy": {"words": "SQL alchemy"},
+    "7": {"words": "seven"},
+    "142": {"words": "one hundred forty two"},
+    "5000": {"words": "five thousand"}
+  },
+  "passages": [
+    {"pause": 0.7, "lines": [
+      {"id": "make", "text": "Your service makes a shipment.", "shows": {"service": "Service", "shipment": "Shipment"}},
+      {"id": "py", "text": "For now it is only a Python object. Postgres knows nothing about it.", "shows": {"Python": "a Python object", "Postgres": "Postgres"}},
+      {"id": "ses", "text": "Between them is the session. Each request gets its own.", "shows": {"session": "Session"}},
+      {"id": "stage", "text": "It works like a staging area. Changes wait here, before anybody else sees them.", "shows": {"staging": "a staging area"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "add", "text": "First, add. The session now watches the object, but nothing is sent.", "shows": {"add": "add", "watches": "watched, not sent"}},
+      {"id": "flush", "text": "Then, flush. The SQL goes to Postgres, but other people cannot see the row yet.", "shows": {"flush": "flush", "people": "Other people", "cannot": "cannot see it yet"}},
+      {"id": "commit", "text": "Then, commit. Now the row is permanent, and everybody can see it.", "shows": {"commit": "commit", "permanent": "permanent", "can": "can see it"}},
+      {"id": "auto", "text": "You do not have to write flush. SQLAlchemy does it for you, before a commit.", "shows": {"SQLAlchemy": "done for you"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "two", "text": "In our code, two services work on this shipment, and both use the same session.", "shows": {"two": "ShipmentService", "services": "DeliveryPartnerService", "same": "shared by both"}},
+      {"id": "knows", "text": "The session already knows the partner.", "shows": {"partner": "DeliveryPartner"}},
+      {"id": "list", "text": "The code only puts the shipment in the partner's list. It never sets deliver_partner_id.", "shows": {"list": "its shipments + 1", "deliver_partner_id": "not set"}},
+      {"id": "fill", "text": "But the session sees that list, and fills in the column when it writes the row.", "shows": {"fills": "filled in"}},
+      {"id": "why", "text": "This works because the session is shared."}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "risk", "text": "Now look at when it commits."},
+      {"id": "each", "text": "Our _create function commits every time. So two calls are two transactions.", "shows": {"_create": "_create(account_a)", "transactions": "two transactions"}},
+      {"id": "money", "text": "Say you move money between two accounts. The first row is saved. Then the second one fails.", "shows": {"accounts": "Account A", "saved": "saved", "fails": "failed"}},
+      {"id": "half", "text": "The first one stays, and everybody can see half of the move.", "shows": {"half": "can see half"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "once", "text": "So add both rows, and call commit once, at the end.", "shows": {"add": "add(account_a)", "commit": "commit()", "once": "one transaction"}},
+      {"id": "both", "text": "Then both are saved, or none."}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "more", "text": "The session can also read more than you need."},
+      {"id": "load", "text": "Load one seller, just to check the login, and all shipments of that seller come too.", "shows": {"seller": "Seller", "all": "all shipments"}},
+      {"id": "models", "text": "Our models ask for this, so the extra query is easy to miss.", "shows": {"models": "lazy=\"selectin\""}},
+      {"id": "few", "text": "Creating one shipment took 7 ms, when the seller and the partner had almost no shipments.", "shows": {"Creating": "Creating one shipment", "7": "7 ms"}},
+      {"id": "many", "text": "With about 5000 shipments, it took 142 ms.", "shows": {"5000": "about 5,000 shipments", "142": "142 ms"}},
+      {"id": "own", "text": "For a long list, write your own query, with a limit or a count.", "shows": {"limit": "a limit or a count"}}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. The session works quietly for you. Know what it does, and commit once, at the end."}
+    ]}
+  ]
+}

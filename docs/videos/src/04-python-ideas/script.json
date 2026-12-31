@@ -1,0 +1,39 @@
+{
+  "about": "async and await, one worker that does not waste its waiting time. Two requests share one worker while Postgres works, but a bcrypt password check blocks everybody until it is finished.",
+  "voice": "af_heart", "speed": 0.93, "lead": 0.5, "poster_at": -0.3,
+  "passages": [
+    {"pause": 0.7, "lines": [
+      {"id": "spark", "text": "A Spark job is fast because many cores work at the same time.", "shows": {"Spark": "Spark", "cores": "many cores"}},
+      {"id": "app", "text": "Your FastAPI app is different. One worker serves all the requests.", "shows": {"FastAPI": "Your FastAPI app", "worker": "one worker"}},
+      {"id": "wait", "text": "And often this worker has to wait, for Postgres or for Redis.", "shows": {"wait": "waits for Postgres or Redis"}}
+    ]},
+    {"pause": 0.7, "lines": [
+      {"id": "two", "text": "Take two requests. Each one works a little, waits for Postgres, and works a little more.", "shows": {"waits": "waits for Postgres"}},
+      {"id": "stand", "text": "If the worker stands still while it waits, the second request starts only when the first one is finished.", "shows": {"stands": "Standing still"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "await", "text": "Now put await in front of the waiting. It means, Postgres is working on this, go and serve someone else.", "shows": {"await": "With await", "Postgres": "Postgres is working"}},
+      {"id": "share", "text": "So the worker starts the second request while the first one waits."},
+      {"id": "early", "text": "It is still one worker. But both requests are done earlier, because the waiting time is not wasted.", "shows": {"earlier": "done earlier"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "login", "text": "Now look at your login. First, it asks Postgres for the user.", "shows": {"login": "This login", "Postgres": "Postgres finds the user"}},
+      {"id": "free", "text": "There is an await, so the worker is free for everybody else.", "shows": {"everybody": "Everybody else"}},
+      {"id": "check", "text": "Then bcrypt checks the password. This is pure calculation, with no await in it.", "shows": {"bcrypt": "bcrypt calculates"}},
+      {"id": "stuck", "text": "The worker is stuck, and nobody else is served.", "shows": {"nobody": "nobody is served"}}
+    ]},
+    {"pause": 0.8, "lines": [
+      {"id": "one", "text": "This was measured. One login takes 0.29 seconds.", "shows": {"seconds": "0.29 s"}},
+      {"id": "five", "text": "Five logins at the same time take 1.45 seconds, because they stand in a line.", "shows": {"seconds": "1.45 s"}},
+      {"id": "docs", "text": "Other people feel it too. Opening the docs page takes 3 ms.", "shows": {"docs": "Opening the docs page", "ms": "3 ms"}},
+      {"id": "slow", "text": "During three logins, the same page takes 831 ms.", "shows": {"three": "The same page during three logins", "ms": "831 ms"}}
+    ]},
+    {"pause": 1.0, "lines": [
+      {"id": "right", "text": "The slow hashing is correct. It makes stolen passwords hard to guess."},
+      {"id": "fix", "text": "The fix is to move the calculation to another thread, and to await that thread. Then the worker is free again.", "shows": {"another": "Another thread"}}
+    ]},
+    {"pause": 1.8, "lines": [
+      {"id": "rule", "text": "If you remember one thing, remember this. Await helps while you wait. It does not help while you calculate.", "shows": {"wait": "While you wait", "calculate": "While you calculate"}}
+    ]}
+  ]
+}

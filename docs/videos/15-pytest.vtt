@@ -1,0 +1,142 @@
+WEBVTT
+
+00:00:00.565 --> 00:00:02.890
+A dbt test checks your data.
+
+00:00:02.890 --> 00:00:05.402
+For example, is every id unique?
+
+00:00:05.402 --> 00:00:07.540
+A pytest test checks your code.
+
+00:00:07.540 --> 00:00:09.440
+If I send this, do I get that?
+
+00:00:10.084 --> 00:00:11.859
+Let us follow one test.
+
+00:00:11.859 --> 00:00:12.734
+It asks the app
+
+00:00:12.734 --> 00:00:15.334
+to delete a shipment that does not exist.
+
+00:00:15.334 --> 00:00:17.659
+And it sends no login token.
+
+00:00:17.659 --> 00:00:20.384
+So it expects 401, which means,
+
+00:00:20.384 --> 00:00:21.884
+log in first.
+
+00:00:22.581 --> 00:00:23.781
+Before the test runs,
+
+00:00:23.781 --> 00:00:25.794
+a fixture prepares what it needs.
+
+00:00:25.794 --> 00:00:27.119
+You know this shape.
+
+00:00:27.119 --> 00:00:29.319
+Set up, yield, clean up.
+
+00:00:29.319 --> 00:00:31.006
+The set up makes empty tables
+
+00:00:31.006 --> 00:00:32.931
+in a separate test database.
+
+00:00:33.310 --> 00:00:35.310
+But the app does not know about it.
+
+00:00:35.310 --> 00:00:36.710
+It calls get_session,
+
+00:00:36.710 --> 00:00:39.085
+and that leads to the real database.
+
+00:00:39.085 --> 00:00:42.135
+So the fixture uses dependency_overrides.
+
+00:00:42.135 --> 00:00:45.085
+Now the app gets get_test_session instead.
+
+00:00:45.085 --> 00:00:46.710
+No other code changes,
+
+00:00:46.710 --> 00:00:48.660
+and the real data is safe.
+
+00:00:49.349 --> 00:00:50.474
+The fixture yields,
+
+00:00:50.474 --> 00:00:52.599
+and the test sends its request.
+
+00:00:52.599 --> 00:00:54.549
+A login check should stop it here.
+
+00:00:54.549 --> 00:00:56.186
+But nothing stops it.
+
+00:00:56.186 --> 00:00:57.774
+The app goes to the database,
+
+00:00:57.774 --> 00:00:59.324
+and looks for the shipment.
+
+00:00:59.324 --> 00:01:02.636
+It is not there, so the answer is 404.
+
+00:01:02.636 --> 00:01:03.836
+Not found.
+
+00:01:03.836 --> 00:01:07.024
+The test expected 401, so it fails.
+
+00:01:07.702 --> 00:01:10.127
+After the last test, the fixture cleans up,
+
+00:01:10.127 --> 00:01:11.814
+and the swap is gone.
+
+00:01:11.814 --> 00:01:13.414
+Six tests like these ran
+
+00:01:13.414 --> 00:01:15.227
+on a copy of this project.
+
+00:01:15.227 --> 00:01:16.489
+Five passed.
+
+00:01:16.489 --> 00:01:17.752
+This one failed.
+
+00:01:17.752 --> 00:01:19.789
+And it found a real mistake.
+
+00:01:19.789 --> 00:01:21.227
+The app looked for the shipment,
+
+00:01:21.227 --> 00:01:23.339
+without asking who is calling.
+
+00:01:23.339 --> 00:01:26.077
+The login check on delete is missing.
+
+00:01:26.703 --> 00:01:29.491
+If you remember one thing, remember this.
+
+00:01:29.491 --> 00:01:30.991
+A test sends a request
+
+00:01:30.991 --> 00:01:32.378
+and checks the answer,
+
+00:01:32.378 --> 00:01:33.628
+so it can find the mistake
+
+00:01:33.628 --> 00:01:35.428
+before a stranger does.

@@ -1,0 +1,160 @@
+WEBVTT
+
+00:00:00.555 --> 00:00:02.480
+A seller forgot the password.
+
+00:00:02.480 --> 00:00:04.280
+The app cannot send the old one,
+
+00:00:04.280 --> 00:00:06.030
+because nobody knows it.
+
+00:00:06.030 --> 00:00:08.480
+So the seller types an email address,
+
+00:00:08.480 --> 00:00:11.130
+and the app sends a link to that mailbox.
+
+00:00:11.130 --> 00:00:13.905
+Only the owner of the mailbox can open it.
+
+00:00:14.250 --> 00:00:16.188
+But later, somebody clicks.
+
+00:00:16.188 --> 00:00:17.650
+How does the app know that this
+
+00:00:17.650 --> 00:00:19.650
+is the person who got the email?
+
+00:00:19.650 --> 00:00:22.300
+It puts a small signed token in the link.
+
+00:00:22.300 --> 00:00:24.400
+Inside is the id of the seller,
+
+00:00:24.400 --> 00:00:25.675
+and a signature.
+
+00:00:25.675 --> 00:00:27.863
+It works like the login token.
+
+00:00:27.863 --> 00:00:28.975
+Anybody can read it,
+
+00:00:28.975 --> 00:00:30.775
+but nobody can change it.
+
+00:00:30.775 --> 00:00:32.075
+With another id,
+
+00:00:32.075 --> 00:00:33.800
+the signature does not match,
+
+00:00:33.800 --> 00:00:35.600
+and the link is refused.
+
+00:00:36.068 --> 00:00:37.593
+Now the seller clicks.
+
+00:00:37.593 --> 00:00:39.818
+The answer is a web page with a form,
+
+00:00:39.818 --> 00:00:42.731
+not JSON, because a person will read it.
+
+00:00:42.731 --> 00:00:44.718
+The form sends the new password,
+
+00:00:44.718 --> 00:00:46.506
+together with the token.
+
+00:00:46.506 --> 00:00:48.368
+The app checks the signature.
+
+00:00:48.368 --> 00:00:51.393
+It matches, so the app saves a new hash.
+
+00:00:52.106 --> 00:00:53.818
+There is one weak point.
+
+00:00:53.818 --> 00:00:54.481
+In the course,
+
+00:00:54.481 --> 00:00:56.593
+this link is good for one day.
+
+00:00:56.593 --> 00:00:58.706
+In that day it works once, and again,
+
+00:00:58.706 --> 00:00:59.893
+and again.
+
+00:00:59.893 --> 00:01:01.643
+The fix uses the salt.
+
+00:01:01.643 --> 00:01:03.381
+That is a label for the purpose,
+
+00:01:03.381 --> 00:01:05.218
+and the signature depends on it.
+
+00:01:05.218 --> 00:01:07.256
+Here it says password reset.
+
+00:01:07.256 --> 00:01:09.806
+Now add the hash of the current password.
+
+00:01:10.182 --> 00:01:11.357
+The first click works,
+
+00:01:11.357 --> 00:01:13.095
+and sets a new password.
+
+00:01:13.095 --> 00:01:15.032
+So the hash is new too.
+
+00:01:15.032 --> 00:01:17.432
+The next click brings the old signature.
+
+00:01:17.432 --> 00:01:18.882
+It does not match any more,
+
+00:01:18.882 --> 00:01:21.532
+so the old link stops working by itself.
+
+00:01:22.215 --> 00:01:24.515
+The same trick works for other links.
+
+00:01:24.515 --> 00:01:25.402
+At signup,
+
+00:01:25.402 --> 00:01:28.152
+a link confirms the email address.
+
+00:01:28.152 --> 00:01:29.165
+After a delivery,
+
+00:01:29.165 --> 00:01:31.402
+the customer can review that one shipment,
+
+00:01:31.402 --> 00:01:32.890
+without any account.
+
+00:01:32.890 --> 00:01:35.215
+The id inside can be different.
+
+00:01:35.215 --> 00:01:36.940
+The check is the same.
+
+00:01:37.376 --> 00:01:40.038
+If you remember one thing, remember this.
+
+00:01:40.038 --> 00:01:41.651
+Anybody can read a signed link,
+
+00:01:41.651 --> 00:01:43.301
+but nobody can change it.
+
+00:01:43.301 --> 00:01:45.601
+So the link itself is the proof.
