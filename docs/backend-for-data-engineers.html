@@ -47,6 +47,7 @@ th:last-child,td:last-child{padding-right:0}
 figure{margin:28px 0 32px}
 figcaption{font:14px/1.5 var(--sans);color:var(--soft);margin-top:12px}
 video{display:block;width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+.video iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--rule);background:#fff}
 svg{display:block;width:100%;height:auto}
 svg text{fill:var(--ink);font:14px var(--sans)}
 svg .m{font:12px var(--mono)}
@@ -190,9 +191,7 @@ details p{margin:12px 0 4px}
 <h2 id="picture">1. The app in one picture</h2>
 
 <figure class="video">
-<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/01-app-in-one-picture.jpg" aria-label="Video: the app in one picture. A request travels from the client through the router, service and session to Postgres, and the answer comes back.">
-<source src="videos/01-app-in-one-picture.mp4" type="video/mp4">
-</video>
+<iframe src="https://www.youtube-nocookie.com/embed/o2z8Gn00t18?rel=0" title="Video: the app in one picture. A request travels from the client through the router, service and session to Postgres, and the answer comes back." loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 <figcaption>Video, 1 min 32 s. The voice is computer-made. The captions are part of the picture.</figcaption>
 </figure>
 
@@ -242,9 +241,7 @@ details p{margin:12px 0 4px}
 <h2 id="request">2. One request, from start to end</h2>
 
 <figure class="video">
-<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/02-one-request.jpg" aria-label="Video: one request, step by step. Seven steps happen before the function runs, and bad requests are stopped on the way.">
-<source src="videos/02-one-request.mp4" type="video/mp4">
-</video>
+<iframe src="https://www.youtube-nocookie.com/embed/9acX1yJSwrQ?rel=0" title="Video: one request, step by step. Seven steps happen before the function runs, and bad requests are stopped on the way." loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 <figcaption>Video, 2 min 0 s. The voice is computer-made. The captions are part of the picture.</figcaption>
 </figure>
 
@@ -265,9 +262,7 @@ details p{margin:12px 0 4px}
 <h2 id="stitch">3. How the pieces are stitched together</h2>
 
 <figure class="video">
-<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/03-stitched-together.jpg" aria-label="Video: how FastAPI connects the pieces of the app. The dependencies of one endpoint are drawn as a graph, like an Airflow DAG, and run one by one until the endpoint has all its inputs.">
-<source src="videos/03-stitched-together.mp4" type="video/mp4">
-</video>
+<iframe src="https://www.youtube-nocookie.com/embed/jh5Qn8IftVA?rel=0" title="Video: how FastAPI connects the pieces of the app. The dependencies of one endpoint are drawn as a graph, like an Airflow DAG, and run one by one until the endpoint has all its inputs." loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 <figcaption>Video, 1 min 50 s. The voice is computer-made. The captions are part of the picture.</figcaption>
 </figure>
 
@@ -309,9 +304,7 @@ async def submit_shipment(
 <h2 id="python">4. The Python ideas</h2>
 
 <figure class="video">
-<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/04-python-ideas.jpg" aria-label="Video: async and await, one worker that does not waste its waiting time. Two requests share one worker while Postgres works, but a bcrypt password check blocks everybody until it is finished.">
-<source src="videos/04-python-ideas.mp4" type="video/mp4">
-</video>
+<iframe src="https://www.youtube-nocookie.com/embed/6sRC2AcRxIo?rel=0" title="Video: async and await, one worker that does not waste its waiting time. Two requests share one worker while Postgres works, but a bcrypt password check blocks everybody until it is finished." loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 <figcaption>Video, 1 min 43 s. The voice is computer-made. The captions are part of the picture.</figcaption>
 </figure>
 
@@ -382,9 +375,7 @@ async def submit_shipment(
 <h2 id="fastapi">5. The FastAPI ideas</h2>
 
 <figure class="video">
-<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/05-fastapi-ideas.jpg" aria-label="Video: one seller&#x27;s data in three shapes. A sign up is checked at the door, stored with a password hash, and the answer goes out with neither the password nor the hash.">
-<source src="videos/05-fastapi-ideas.mp4" type="video/mp4">
-</video>
+<iframe src="https://www.youtube-nocookie.com/embed/g0yKc-C5FN8?rel=0" title="Video: one seller&#x27;s data in three shapes. A sign up is checked at the door, stored with a password hash, and the answer goes out with neither the password nor the hash." loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 <figcaption>Video, 1 min 31 s. The voice is computer-made. The captions are part of the picture.</figcaption>
 </figure>
 
@@ -428,9 +419,7 @@ async def submit_shipment(
 <h2 id="database">6. The database ideas</h2>
 
 <figure class="video">
-<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/06-database-ideas.jpg" aria-label="Video: what the session does between your code and the database. A shipment is added, flushed and committed, two commits leave half of a money transfer behind, and one seller brings all shipments along.">
-<source src="videos/06-database-ideas.mp4" type="video/mp4">
-</video>
+<iframe src="https://www.youtube-nocookie.com/embed/New3F6R8Hjg?rel=0" title="Video: what the session does between your code and the database. A shipment is added, flushed and committed, two commits leave half of a money transfer behind, and one seller brings all shipments along." loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 <figcaption>Video, 1 min 56 s. The voice is computer-made. The captions are part of the picture.</figcaption>
 </figure>
 
@@ -479,9 +468,7 @@ cf0cd46ad2ef  add delivery partner</code></pre>
 <h2 id="auth">7. Login and logout</h2>
 
 <figure class="video">
-<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/07-login-and-logout.jpg" aria-label="Video: one login token, from login to logout. The app makes and signs it, checks it on every call, and blocks it in Redis at logout.">
-<source src="videos/07-login-and-logout.mp4" type="video/mp4">
-</video>
+<iframe src="https://www.youtube-nocookie.com/embed/jjvtGxGRz54?rel=0" title="Video: one login token, from login to logout. The app makes and signs it, checks it on every call, and blocks it in Redis at logout." loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 <figcaption>Video, 1 min 43 s. The voice is computer-made. The captions are part of the picture.</figcaption>
 </figure>
 
@@ -508,9 +495,7 @@ cf0cd46ad2ef  add delivery partner</code></pre>
 <h2 id="layout">8. Why the code is laid out like this</h2>
 
 <figure class="video">
-<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/08-code-layout.jpg" aria-label="Video: why the code is split into these folders. Everything starts in one file, and each time something hurts, one piece moves to its own place.">
-<source src="videos/08-code-layout.mp4" type="video/mp4">
-</video>
+<iframe src="https://www.youtube-nocookie.com/embed/o1jUxCcfqR8?rel=0" title="Video: why the code is split into these folders. Everything starts in one file, and each time something hurts, one piece moves to its own place." loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 <figcaption>Video, 1 min 44 s. The voice is computer-made. The captions are part of the picture.</figcaption>
 </figure>
 
@@ -544,9 +529,7 @@ cf0cd46ad2ef  add delivery partner</code></pre>
 <h2 id="twocents">9. Are you ready for 2cents?</h2>
 
 <figure class="video">
-<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/09-ready-for-2cents.jpg" aria-label="Video: one request to a finance app, show me my transactions. The query gets a limit, an owner and whole paise, and then six small build steps follow.">
-<source src="videos/09-ready-for-2cents.mp4" type="video/mp4">
-</video>
+<iframe src="https://www.youtube-nocookie.com/embed/t_X3dIvuwUE?rel=0" title="Video: one request to a finance app, show me my transactions. The query gets a limit, an owner and whole paise, and then six small build steps follow." loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 <figcaption>Video, 1 min 48 s. The voice is computer-made. The captions are part of the picture.</figcaption>
 </figure>
 
@@ -652,9 +635,7 @@ async def list_for(self, user: User, limit: int, offset: int):
 <p class="file">database/models.py, services/shipment_event.py</p>
 
 <figure class="video">
-<video controls preload="metadata" playsinline width="1920" height="1080" poster="videos/10-shipment-event.jpg" aria-label="Video: one shipment and its history. First each change overwrites the status column, then each change adds a row to an event table, and the status now is read from the newest row.">
-<source src="videos/10-shipment-event.mp4" type="video/mp4">
-</video>
+<iframe src="https://www.youtube-nocookie.com/embed/U_9lRzq6Vaw?rel=0" title="Video: one shipment and its history. First each change overwrites the status column, then each change adds a row to an event table, and the status now is read from the newest row." loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 <figcaption>Video, 1 min 18 s. The voice is computer-made. The captions are part of the picture.</figcaption>
 </figure>
 <p>In your code, <code>status</code> is a column. When it changes from <code>placed</code> to <code>in_transit</code>, the old value is gone. You cannot say when it changed or where the box was.</p>
